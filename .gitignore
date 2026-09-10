@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# 环境与密钥
+.env
+*.pem
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+
+# 大文件与数据（可公开的小样本除外）
+*.log
+data/raw/
