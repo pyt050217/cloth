@@ -1,0 +1,9 @@
+=== app.log 日志级别统计 ===
+INFO  行数: 90
+WARN  行数: 90
+ERROR 行数: 20
+
+=== ERROR 出现次数最多的模块 Top3 ===
+      7 cache
+      7 api
+      5 db

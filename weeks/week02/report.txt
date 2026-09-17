@@ -1,0 +1,2 @@
+12K	logs/app.log
+12K	logs
