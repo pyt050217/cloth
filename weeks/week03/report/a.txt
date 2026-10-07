@@ -1,0 +1,10 @@
+== 各级别数量 ==
+     90 WARN
+     90 INFO
+     20 ERROR
+== ERROR最多模块 ==
+      7 cache
+      7 api
+      5 db
+== 总行数 ==
+200 data/a.log

@@ -1,0 +1,9 @@
+== 各级别数量 ==
+    140 INFO
+     10 ERROR
+== ERROR最多模块 ==
+      1 user=user90
+      1 user=user75
+      1 user=user60
+== 总行数 ==
+150 data/c.log

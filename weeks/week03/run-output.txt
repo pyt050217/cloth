@@ -1,0 +1,9 @@
+正在处理：data/a.log
+正在处理：data/b.log
+正在处理：data/c.log
+正在处理：data/d.log
+失败：data/d.log
+exit code: 1
+exit code: 1
+exit code: 1
+exit code: 1
