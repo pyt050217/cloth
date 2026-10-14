@@ -8,3 +8,4 @@
 ## 改动约定
 - 每次修改代码，在 weeks/week04/CHANGELOG.md 末尾追加一行：- 日期 改了什么
 - 只改 stats.py 和 CHANGELOG.md，不要改数据文件
+- 完成修改后运行 `bash weeks/week04/check.sh`，只有输出 PASS 才算完成。

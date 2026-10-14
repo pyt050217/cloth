@@ -1,4 +1,5 @@
 import sys
+import math
 
 def load(path):
     values = []
@@ -7,8 +8,14 @@ def load(path):
         if not line:
             continue  # 空行静默跳过
         try:
-            # 欧洲写法：逗号当小数点，3,5 即 3.5
-            values.append(float(line.replace(",", ".")))
+            token = line
+            # 欧洲写法：逗号当小数点，点当千分位；如 3,5 -> 3.5，1.234,5 -> 1234.5
+            if "," in token:
+                token = token.replace(".", "").replace(",", ".")
+            value = float(token)
+            if not math.isfinite(value):
+                raise ValueError  # nan/inf 不算可用数据
+            values.append(value)
         except ValueError:
             print(f"WARN 第{lineno}行: {line}", file=sys.stderr)
     return values

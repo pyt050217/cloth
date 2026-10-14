@@ -1,0 +1,40 @@
+diff --git a/weeks/week04/CHANGELOG.md b/weeks/week04/CHANGELOG.md
+index 4591f22..3ec5c23 100644
+--- a/weeks/week04/CHANGELOG.md
++++ b/weeks/week04/CHANGELOG.md
+@@ -1,2 +1,3 @@
+ # CHANGELOG
+ 
++- 2026-10-15 修复逗号小数点解析（3,5→3.5），并按约定处理空行、坏行和空数据
+diff --git a/weeks/week04/stats.py b/weeks/week04/stats.py
+index e348f6f..ec2b647 100644
+--- a/weeks/week04/stats.py
++++ b/weeks/week04/stats.py
+@@ -2,11 +2,15 @@ import sys
+ 
+ def load(path):
+     values = []
+-    for line in open(path):
++    for lineno, line in enumerate(open(path), start=1):
++        line = line.strip()
++        if not line:
++            continue  # 空行静默跳过
+         try:
+-            values.append(float(line))
+-        except Exception:
+-            pass
++            # 欧洲写法：逗号当小数点，3,5 即 3.5
++            values.append(float(line.replace(",", ".")))
++        except ValueError:
++            print(f"WARN 第{lineno}行: {line}", file=sys.stderr)
+     return values
+ 
+ def mean(xs):
+@@ -18,4 +22,7 @@ def variance(xs):
+ 
+ if __name__ == "__main__":
+     xs = load(sys.argv[1])
++    if not xs:
++        print("没有可用数据", file=sys.stderr)
++        sys.exit(2)
+     print(f"n={len(xs)} mean={mean(xs):.3f} var={variance(xs):.3f}")

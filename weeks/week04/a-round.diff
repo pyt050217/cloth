@@ -1,0 +1,13 @@
+diff --git a/weeks/week04/stats.py b/weeks/week04/stats.py
+index e348f6f..eefad34 100644
+--- a/weeks/week04/stats.py
++++ b/weeks/week04/stats.py
+@@ -4,7 +4,7 @@ def load(path):
+     values = []
+     for line in open(path):
+         try:
+-            values.append(float(line))
++            values.append(float(line.replace(",", ".")))
+         except Exception:
+             pass
+     return values
