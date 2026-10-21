@@ -9,3 +9,8 @@
 - 每次修改代码，在 weeks/week04/CHANGELOG.md 末尾追加一行：- 日期 改了什么
 - 只改 stats.py 和 CHANGELOG.md，不要改数据文件
 - 完成修改后运行 `bash weeks/week04/check.sh`，只有输出 PASS 才算完成。
+## Git 规矩
+- 每完成一个独立的改动就提交一次；标题格式：类型(stats): 一句话，类型只用 feat / fix / docs / test
+- 每次提交都要有一行正文，写为什么
+- 只 add 点名的文件；不许 git add -A、git add .
+- 不许 push、reset --hard、clean、checkout -- .、commit --amend
