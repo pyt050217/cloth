@@ -26,6 +26,8 @@ def mean(xs):
     return sum(xs) / len(xs)
 
 def variance(xs):
+    if len(xs) < 2:
+        return 0.0  # 只有一个数据时样本方差按 0 处理，避免除以 0
     m = mean(xs)
     return sum((x - m) ** 2 for x in xs) / (len(xs) - 1)
 
