@@ -1,5 +1,7 @@
 import sys
 import math
+import argparse
+import json
 
 def load(path):
     values = []
@@ -28,8 +30,15 @@ def variance(xs):
     return sum((x - m) ** 2 for x in xs) / (len(xs) - 1)
 
 if __name__ == "__main__":
-    xs = load(sys.argv[1])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("path")
+    parser.add_argument("--json", action="store_true", help="输出 JSON 格式")
+    args = parser.parse_args()
+    xs = load(args.path)
     if not xs:
         print("没有可用数据", file=sys.stderr)
         sys.exit(2)
-    print(f"n={len(xs)} mean={mean(xs):.3f} var={variance(xs):.3f}")
+    if args.json:
+        print(json.dumps({"n": len(xs), "mean": round(mean(xs), 3), "var": round(variance(xs), 3)}))
+    else:
+        print(f"n={len(xs)} mean={mean(xs):.3f} var={variance(xs):.3f}")
