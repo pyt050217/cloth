@@ -33,12 +33,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("path")
     parser.add_argument("--json", action="store_true", help="输出 JSON 格式")
+    parser.add_argument("--precision", type=int, default=3, help="小数位数（默认 3）")
     args = parser.parse_args()
     xs = load(args.path)
     if not xs:
         print("没有可用数据", file=sys.stderr)
         sys.exit(2)
     if args.json:
-        print(json.dumps({"n": len(xs), "mean": round(mean(xs), 3), "var": round(variance(xs), 3)}))
+        print(json.dumps({"n": len(xs), "mean": round(mean(xs), args.precision), "var": round(variance(xs), args.precision)}))
     else:
-        print(f"n={len(xs)} mean={mean(xs):.3f} var={variance(xs):.3f}")
+        print(f"n={len(xs)} mean={mean(xs):.{args.precision}f} var={variance(xs):.{args.precision}f}")
