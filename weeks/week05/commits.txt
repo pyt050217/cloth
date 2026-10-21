@@ -1,0 +1,27 @@
+a5d2d7a fix(stats): 只有一个数据时方差输出 0 而非崩溃
+样本方差公式除以 n-1，n=1 时会除 0 抛 ZeroDivisionError；按约定改为输出 0。
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+
+38f2071 feat(stats): 加 --precision N 参数控制小数位数
+默认保持 3 位小数，与既有输出一致，用户可按需调整精度。
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+
+03c9dff feat(stats): 加 --json 参数输出 JSON 统计结果
+方便程序化消费统计结果，不改变默认文本输出，check.sh 仍 PASS。
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>
+
+
+========== check_commits.sh 输出 ==========
+✓ 1 至少三次提交（实际 3 次）
+✓ 2 每个提交标题都是 类型(stats): 说明
+✓ 3 每个提交都有一行正文写为什么
+✓ 4 只改了 stats.py 和 CHANGELOG.md
+✓ 5 第 4 周的 check.sh 仍然 PASS
+✓ 6 --json 和 --precision 都能用
+✓ 7 weeks/week04 下没有没提交的改动
+✓ 8 只有一个数据时输出 var=0.000，不崩溃
+通过 8/8
+PASS
