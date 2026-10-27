@@ -32,6 +32,8 @@ def variance(xs):
     return sum((x - m) ** 2 for x in xs) / (len(xs) - 1)
 
 def median(xs):
+    if not xs:
+        raise ValueError("median() 需要至少一个数据")  # 空输入无定义，显式报错而不是 IndexError
     s = sorted(xs)
     mid = len(s) // 2
     if len(s) % 2:
