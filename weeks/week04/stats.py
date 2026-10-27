@@ -31,17 +31,31 @@ def variance(xs):
     m = mean(xs)
     return sum((x - m) ** 2 for x in xs) / (len(xs) - 1)
 
+def median(xs):
+    s = sorted(xs)
+    mid = len(s) // 2
+    if len(s) % 2:
+        return s[mid]  # 奇数个：取正中间
+    return (s[mid - 1] + s[mid]) / 2  # 偶数个：取中间两个的平均
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("path")
     parser.add_argument("--json", action="store_true", help="输出 JSON 格式")
     parser.add_argument("--precision", type=int, default=3, help="小数位数（默认 3）")
+    parser.add_argument("--median", action="store_true", help="输出中位数")
     args = parser.parse_args()
     xs = load(args.path)
     if not xs:
         print("没有可用数据", file=sys.stderr)
         sys.exit(2)
     if args.json:
-        print(json.dumps({"n": len(xs), "mean": round(mean(xs), args.precision), "var": round(variance(xs), args.precision)}))
+        result = {"n": len(xs), "mean": round(mean(xs), args.precision), "var": round(variance(xs), args.precision)}
+        if args.median:
+            result["median"] = round(median(xs), args.precision)
+        print(json.dumps(result))
     else:
-        print(f"n={len(xs)} mean={mean(xs):.{args.precision}f} var={variance(xs):.{args.precision}f}")
+        out = f"n={len(xs)} mean={mean(xs):.{args.precision}f} var={variance(xs):.{args.precision}f}"
+        if args.median:
+            out += f" median={median(xs):.{args.precision}f}"
+        print(out)
