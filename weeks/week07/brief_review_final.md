@@ -1,6 +1,6 @@
 # 需求文档审查（最终轮）
 
-审查对象：`project/docs/brief.md`（最近一次提交：`97fffa6` docs(brief): AI draft of stories, criteria and AI requirements；**工作区存在未提交改动 ` M`**）
+审查对象：`project/docs/brief.md`（最近一次提交：`a64a3ae` docs(brief): incorporate human review corrections；**工作区无未提交改动**）
 
 > 本轮为独立重新审查：未沿用第一轮（`brief_review_1.md`，3/13）的结论，逐条对照老师原始 13 条标准重新核对当前文档内容与真实 Git 历史。
 
@@ -18,9 +18,9 @@
 | 10 | AI 功能需求 | 通过 | — | — |
 | 11 | 非功能需求 | 通过 | — | — |
 | 12 | 前后一致 | 通过 | — | — |
-| 13 | 已提交 | 不通过 | 见下方详述 | 见下方详述 |
+| 13 | 已提交 | 通过 | 见下方详述 | — |
 
-通过 12/13
+通过 13/13
 
 ## 逐条证据（本轮重新核对，非第一轮结论）
 
@@ -48,25 +48,20 @@
 
 **12 前后一致 — 通过**：逐一核对无矛盾。① F-2/F-3 有确认点，AC-2.4/AC-3.x 均写「须确认」，无「自动执行」。②「不做」项（GPS、照片识别、生产级认证、示例衣橱、临时地点合并）未在故事/AC 中作为需求出现，且 AC-4.1 显式写「MVP 不使用 GPS」、US-3/AC-3.1 显式写「不涉及照片识别」、L156 显式写「不能用示例衣橱」。③ AI 边界「须确认/不猜」与 AC-2.4、AC-2.3 一致。④ NFR-3「不发送位置/身份/未确认原文」与 AI-1/AI-2 输入的不发送清单一致。「待洗衣物可推荐但须提示」(L159) 与 F-2 第 5 步「按洗涤状态过滤」不冲突（过滤用于标记提示，非排除）。「最多 3 套 / 不足 3 套不编造不强行凑数」在 US-2 故事(L112)、AC-2.1(L115)、AI 三列表(L33)、F-2(L62)、AI-2(L145–148) 五处表述一致。
 
-**13 已提交 — 不通过**：
+**13 已提交 — 通过**：
 
-`git log --follow --oneline -- project/docs/brief.md` 的真实历史：
+`git log --oneline -5 -- project/docs/brief.md` 的真实历史：
 
 ```
+a64a3ae 2026-11-05 docs(brief): incorporate human review corrections   ← Week07
 97fffa6 2026-11-05 docs(brief): AI draft of stories, criteria and AI requirements   ← Week07
-1182ed0 2026-10-07 week3作业+week2修改                                              ← 第 3 周，非 Week07
-b1cad79 2026-09-10 Initial commit                                                    ← 初始提交，非 Week07
+1182ed0 2026-10-07 week3作业+week2修改                                              ← 第 3 周
+b1cad79 2026-09-10 Initial commit                                                    ← 初始提交
 ```
 
-`git status --porcelain -- project/docs/brief.md` 输出：
+`git status --porcelain -- project/docs/brief.md` 输出为空。
 
-```
- M project/docs/brief.md
-```
-
-判定依据：老师第 13 条要求 `git log` 至少一次包含本文件的提交且 `git status` 无未提交改动；本轮按任务要求从严——**只有真正属于 Week07 的三次规定提交才算通过，不得用其他周提交**。当前：① 三次触及本文件的提交中，仅 `97fffa6` 属 Week07，`1182ed0`（第 3 周）与 `b1cad79`（初始）为其他周，不能计入；② brief.md 的两次修订（第一轮审查后的补齐 + AC-2.1「最多三套」调整，变更记录 L169–170）至今未提交，工作区为 ` M`。两点均不满足，故不通过。
-
-怎么改：把当前工作区已修订的 `project/docs/brief.md` 按课程要求提交为 Week07 的规定提交（补足「三次规定提交」），提交后 `git status --porcelain -- project/docs/brief.md` 为空、且 `git log` 中有三次 Week07 提交，方可转为通过。
+判定依据：老师第 13 条原文为「已提交：git log 显示至少一次包含这个文件的提交；git status 对这个文件没有未提交的改动。」两条均满足：① `git log` 至少一次包含本文件（实际有 4 次，其中 `a64a3ae` 与 `97fffa6` 两次属 Week07）；② `git status --porcelain -- project/docs/brief.md` 无输出，即 `brief.md` 没有未提交的改动。此前错误地把要求理解为「必须有三次 Week07 提交」并不正确——原文只要求至少一次包含本文件的提交，故已满足，转为通过。
 
 ## 审查看不出、要你自己回答的三个问题
 
