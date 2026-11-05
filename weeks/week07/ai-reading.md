@@ -113,3 +113,45 @@
 ```
 
 当前工作区未提交改动（含 `project/docs/brief.md` 的修订）以 `git status --short` 为准，此处不复制。
+
+## GitHub 项目管理记录
+
+### 1. GitHub Issues
+
+已创建以下 6 个 GitHub Issues，用于跟踪 AI Wardrobe MVP 的需求与开发任务。
+
+| Issue 编号 | 标题 | 对应需求 |
+|---|---|---|
+| #8 | US-1：建立个人衣橱并录入自己的衣服 | US-1 |
+| #9 | US-2：根据天气和活动推荐日常穿搭 | US-2 |
+| #10 | US-3：核对实际穿搭并记录使用次数 | US-3 |
+| #11 | US-4：管理并切换当前衣橱地点 | US-4 |
+| #12 | v0.1：实现 AI Wardrobe 核心逻辑 | MVP 核心功能 |
+| #13 | NFR-1：实现系统部署、可用性与数据隐私约束 | NFR-1 |
+
+### 2. GitHub Milestones
+
+已创建三个项目里程碑：
+
+| Milestone | 目标 |
+|---|---|
+| v0.1 | MVP 核心版本：个人衣橱、穿搭推荐、实际穿搭确认、地点管理和基础部署 |
+| v0.5 | 功能完善版本：完善衣橱管理、穿搭推荐、衣物使用情况分析和用户体验 |
+| v1.0 | 正式发布版本：完成主要功能、系统测试、Web 界面、CI 自动化和容器化部署 |
+
+### 3. Issue 与 Milestone 关联
+
+六个 Issues（#8–#13）均已关联到 v0.1。
+
+v0.5 和 v1.0 暂未分配 Issues，作为后续开发阶段的规划里程碑。
+
+### 4. 验证记录
+
+通过 GitHub 仓库 Issues 和 Milestones 页面人工核对：
+
+- Issues 页面显示 6 个 Open Issues。
+- 六个 Issue 均显示关联到 v0.1。
+- v0.1 显示 6 个 Open Issues、0 个 Closed Issues。
+- v0.5 和 v1.0 已创建，目前没有关联 Issues。
+
+以上记录以 2026-11-05 的 GitHub 页面检查结果为准。
