@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-wardrobe"
+version = "0.1.0"
+description = "AI Wardrobe 穿搭助手后端（骨架）"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    # Web 框架（design.md「分层与模块」的 api 层）
+    "fastapi>=0.110",
+    # ASGI 开发服务器（跑起来用）
+    "uvicorn>=0.29",
+]
+
+[project.optional-dependencies]
+dev = [
+    # 冒烟测试（design.md 要求第 9 周起把验收标准写成测试）
+    "pytest>=8.0",
+    # TestClient 依赖它；后续 api/weather.py 调 Open-Meteo 也用（ADR-0003）
+    "httpx>=0.27",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

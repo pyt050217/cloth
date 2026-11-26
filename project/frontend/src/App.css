@@ -1,0 +1,39 @@
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 40px;
+}
+
+.tagline {
+  margin: 0;
+  color: #4b5563;
+}
+
+.status {
+  margin-top: 32px;
+  padding: 16px 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+
+.status h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.status p {
+  margin: 0;
+}
+
+code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #eef0f3;
+  font-family: ui-monospace, Consolas, monospace;
+}
