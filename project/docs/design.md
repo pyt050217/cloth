@@ -1,83 +1,97 @@
-# 设计：AI Wardrobe 穿搭助手
+# AI Wardrobe 技术设计（与 PRD 1.0-draft 对齐）
 
-> 回答"怎么做"。做什么见 docs/brief.md；这里的每一项都指回 brief 里的某个编号（US、AC、AI、NFR、F）。
-> 数据库、模型服务、天气来源、用户身份、照片存储五个技术选择已由用户决定，见 docs/adr/。
+- 日期：2026-11-29
+- 状态：需求追溯整改稿；具体实现细节需结合现有代码与 ADR 再核验
+- 唯一需求来源：[`PRD.md`](PRD.md)。本文件只说明实现结构，不重新定义产品规则。
 
-## 架构一句话
+## 1. 设计原则
 
-前后端分离：前端 React + TypeScript + Vite 工程（构建成静态文件后由后端托管）；后端 Python（FastAPI）；数据库 PostgreSQL（见 ADR-0001）；模型服务 本地/离线模型（见 ADR-0002）。
+1. 后端认证上下文是用户身份唯一可信来源。
+2. 规则引擎生成候选集，LLM 只能在候选 ID 范围内组合。
+3. `needs_wash` 与 `available` 分开返回；待洗衣物必须有本次用户主动选择记录。
+4. 计划保存与实际穿着 Event 是两个独立写入流程。
+5. Event 确认/撤销、衣物状态联动、计数更新必须事务一致。
+6. 所有写入接口幂等；前端状态不能代替后端权限和事务校验。
 
-## 分层与模块
+## 2. 逻辑组件
 
-| 层 | 目录 | 放什么 | 不放什么 | 依赖谁 |
-|---|---|---|---|---|
-| core 核心库 | backend/src/app/core/ | `garments.py`——衣物录入校验：最低字段（照片、类别、当前位置、洗涤状态）缺失时返回具体缺失项、不写入（F-1 第 3 步、AC-1.1、AC-1.3）；可选字段（风格/颜色/季节/价格）可空并标「待补充」（AC-1.2）；只有满足最低字段的衣物能进候选集（AC-1.4）。`locations.py`——地点规则：恢复上次手动选择的当前地点、仅从当前地点推荐（AC-4.1、AC-4.2、F-2 第 1 步）；地点须已关联城市/坐标才能用于天气推荐，否则提示手动关联、不猜测（AC-4.3、AC-2.3）。`candidates.py`——规则引擎（候选集硬约束）：按地点、洗涤状态、最低字段过滤出候选衣物 ID（F-2 第 5 步）；待洗衣物可进候选但须在结果提示洗涤状态；候选不足 3 套时不编造、不强行凑数（AC-2.1）。`activities.py`——结构化活动项的数据结构与校验、内置活动分类模板（AI-1 输出、AC-2.4）；解析结果须确认后才生效。`outfits.py`——穿搭组合与穿着记录：一次推荐最多 3 套、每套只能含候选衣物 ID（AC-2.1）；计划穿搭 ≠ 实际穿搭，只有确认实际穿搭后才更新穿着次数、标记待洗（F-3 第 3-4 步、AC-3.2、AC-3.3）。`profile.py`——风格偏好画像：可空、不阻塞使用；作为 AI-2 输入之一（AI-2、brief 约束） | 不碰网络、数据库、模型、文件路径 | 什么都不依赖 |
-| ai 模型调用 | backend/src/app/ai/ | `client.py`——唯一调模型服务的模块（本地进程/端点）：超时、重试（次数待定）、失败抛 `ModelUnavailable`，把每次调用元数据（功能、发送摘要、返回、成功/失败、耗时）返回给调用方；不写日志文件、不直接读写数据库。`parse_activity.py`——实现 AI-1（自然语言/模板/手动 → 结构化活动项）。`compose_outfit.py`——实现 AI-2（候选衣物 ID + 已确认活动 + 偏好 → 最多 3 套 + 理由）。`prompts.py`——放提示词 | 不写业务规则；不直接读写数据库；不写日志文件 | core |
-| db 存储 | backend/src/app/db/ | 表定义与读写：user、location、garment、activity、outfit、wear_log、model_call、event_log 八张表；照片本体存文件、表里存路径 | 不写业务规则 | core |
-| api 接口 | backend/src/app/api/ | 路由：garments、locations、activities、outfits、wears、events；请求格式校验；调 core / ai / db；`weather.py` 用 httpx 调天气服务并解析成统一结构（薄 I/O，不含业务规则）；把 ai 返回的调用元数据写 model_call、每次操作写一条 event_log；错误转状态码；日志中间件写 logs/app.log | 不写业务规则 | core、ai、db |
-| cli 命令行 | backend/src/app/cli.py | `garment check`、`candidate list`、`outfit validate`、`wear confirm`、`location current`、`init-db` 等核心操作的命令行入口，用于 v0.1 不经过模型/网页就能验证 core 规则 | 不写业务规则 | core、db |
-| frontend 前端 | frontend/src/ | `api/client.ts` 所有接口调用；`pages/` 衣橱页、推荐页、记录页、地点页；`components/` 复用部件 | 不做规则判断（后端为准） | 只通过 /api 接口和后端说话 |
+| 组件 | 职责 | PRD 追溯 |
+|---|---|---|
+| Auth Context | 从会话解析 user_id；拒绝客户端伪造身份 | US-1、T06–T07 |
+| Wardrobe Service | 衣物 CRUD、地点归属、状态和确认状态管理 | US-1、T03–T08 |
+| Candidate Rule Engine | 生成 available 正常候选与 needs_wash 特殊备选 | US-2、T03–T08 |
+| Weather Adapter | Open-Meteo 查询、缓存、手动天气快照 | US-2、NFR |
+| Outfit Orchestrator | 请求校验、工具编排、结构化 Look 生成 | US-2、T01–T11 |
+| Approval Service | 生成一次性审批凭证并验证 | US-03、T13–T16 |
+| Outfit Plan Service | 幂等保存计划，不创建 Event | US-2、T12–T20 |
+| Wear Event Service | Event 草稿、确认、撤销、每日上限、幂等 | US-4、T17–T20、EVT-01–EVT-14 |
+| Wear Stats Service | 从有效 Event 计算次数与 CPW | US-4、EVT-12–EVT-14 |
+| Audit/Logging | 记录操作主体、对象、时间、结果和 request_id | NFR 数据与日志要求 |
 
-依赖方向只许向下：frontend → api → (ai, db) → core。core 里 `import` 不出现 fastapi、psycopg/asyncpg、sqlalchemy、requests、httpx、openai，也不出现 app.ai、app.db、app.api。天气请求由 api/weather.py 发（网络 I/O 不在 core），core 只决定「地点须已关联城市/坐标、未关联或服务不可用则报错不编造」。
+## 3. 数据流
 
-## 数据模型
+### 3.1 今日 Look 生成
 
-| 实体 | 字段 | 说明 | 来自 |
+1. 前端提交日期、城市、活动、本次偏好和地点 ID。
+2. API 从认证上下文取得 user_id，校验地点属于该用户。
+3. Weather Adapter 查询天气；天气摘要字段（日期、最低/最高温、天气状况、降水概率、来源和更新时间）可发送给模型，不发送 GPS/精确地址。
+4. Candidate Rule Engine 查询当前用户、当前地点、已确认、未删除衣物，拆分 `available` 正常候选与 `needs_wash` 特殊备选。
+5. 只有用户显式勾选的待洗 ID 才加入模型本次允许候选集合；模型不能自行扩大集合。
+6. LLM 返回结构化 Look；后端校验 ID、类别、完整 Look 和天气附加角色。
+7. 前端显示 Look 与待洗标记；用户修改后重新校验。
+
+### 3.2 计划保存
+
+1. 用户查看保存摘要并点击确认。
+2. Approval Service 签发与请求、Look 摘要绑定的 approval_id。
+3. Outfit Plan Service 校验用户、审批、候选 ID、完整性和 idempotency_key。
+4. 事务创建 OutfitPlan；不得创建 WearEvent、不得增加次数、不得改变衣物洗涤状态。
+
+### 3.3 实际穿着 Event
+
+1. 用户从计划或空白表单创建 Event 草稿；计划内容仅作为可编辑预填，不代表实际穿着。
+2. 用户检查日期、活动和实际穿着衣物，明确点击确认。
+3. Wear Event Service 在事务中锁定用户+本地日期计数，校验当前有效 Event 数少于 3。
+4. 对 EventItem 去重；记录衣物确认前状态和 state_version。
+5. 创建/确认 Event，将衣物置为 needs_wash，更新统计投影和审计日志。
+6. 重复确认按 event_id + confirm 操作键返回原结果。
+
+### 3.4 Event 撤销
+
+1. 用户请求撤销所属 Event。
+2. 服务端校验权限，按 event_id + revoke 操作键幂等。
+3. 事务将 Event 置为 revoked，次数/CPW 重算。
+4. 对每件衣物仅在当前 state_version 与 Event 写入后的版本一致、状态仍为系统设置的 needs_wash 时恢复确认前状态；否则保留用户后来修改的状态并产生提示。
+5. 释放当日有效 Event 名额。
+
+## 4. 建议接口边界
+
+| API/工具 | 读写 | 幂等/审批 | 关键校验 |
 |---|---|---|---|
-| user | id, sid, created_at | 简化身份标识（学号/用户名，无密码）；衣橱数据按它隔离 | 范围「不做生产级认证」；NFR-3/NFR-4 身份信息；ADR-0004 |
-| location | id, user_id, name, city, latitude, longitude, is_current, created_at | 衣橱地点；city/latitude/longitude 手动关联天气区域（可空）；is_current 记住上次选择 | F-4；AC-4.1、AC-4.2、AC-4.3 |
-| garment | id, user_id, location_id, photo_path, category, wash_status, style, color, season, price, supplement_flags, wear_count, created_at | 衣服；最低字段 photo/category/location/wash_status；可选字段可空并标「待补充」；wear_count 确认实际穿搭后累加 | F-1；AC-1.1~AC-1.4；F-3/AC-3.2；ADR-0005 |
-| activity | id, user_id, raw_text, items(JSON), status(draft/confirmed), created_at | 活动解析结果（结构化活动项）；须确认后（confirmed）才用于推荐 | F-2 第 2-3 步；AC-2.4；AI-1 |
-| outfit | id, user_id, location_id, activity_id, garment_ids(JSON), reason, adopted, created_at | 计划穿搭（一套）；一次推荐最多 3 套，每套只含候选衣物 ID | F-2 第 6-7 步；AC-2.1；AI-2 |
-| wear_log | id, user_id, outfit_id, garment_ids(JSON), confirmed, worn_at | 实际穿搭；只有 confirmed 才写穿着次数与待洗 | F-3；AC-3.1、AC-3.2、AC-3.3 |
-| model_call | id, user_id, feature(AI-1/AI-2), sent_summary, response, ok, error, elapsed_ms, created_at | 模型调用记录；只存摘要，不存未确认原文/身份信息/完整提示词 | NFR-4；ADR-0002 |
-| event_log | id, request_id, user_id, action, ok, error, elapsed_ms, created_at | 操作记录 | NFR-4 |
+| `get_weather_forecast` | 外部只读 | 不适用 | 城市、日期、超时 |
+| `list_available_clothes` | DB 只读 | 不适用 | 会话 user_id、地点归属、状态、confirmed |
+| `save_outfit_plan` | DB 写 | approval_id + idempotency_key | 所有权、Look 完整、候选集 |
+| `create_or_confirm_wear_event` | DB 写 | event_id + confirm key | 所有权、每日上限、衣物去重、状态版本 |
+| `revoke_wear_event` | DB 写 | event_id + revoke key | 所有权、当前状态、事务回算 |
 
-## 接口清单
+## 5. 天气与模型边界
 
-| 接口 | 方法与路径 | 请求 | 响应（成功 / 失败） | 对应 |
-|---|---|---|---|---|
-| 进入系统/恢复当前地点 | GET /api/session | — | 200 {user, current_location} / 404 {"error": "还没有衣橱地点"} | AC-4.1 |
-| 衣橱列表 | GET /api/garments?location_id= | — | 200 [{garment}] | F-1 第 4 步；US-1 |
-| 添加衣服 | POST /api/garments | multipart：photo、category、location_id、wash_status、[style, color, season, price] | 201 {garment} / 400 {"error": "缺少…", "missing": ["category", …]} | AC-1.1、AC-1.3；F-1 第 2-4 步 |
-| 补全可选字段 | PUT /api/garments/{id} | {style?, color?, season?, price?} | 200 {garment} / 404 | AC-1.2 |
-| 地点列表 | GET /api/locations | — | 200 [{location}] | F-4 |
-| 新增地点 | POST /api/locations | {name, city?, latitude?, longitude?} | 201 {location} / 400 | F-4 |
-| 切换当前地点 | PUT /api/locations/{id}/current | — | 200 {location} / 404 | AC-4.2 |
-| 关联天气区域 | PUT /api/locations/{id}/weather | {city} 或 {latitude, longitude} | 200 {location} / 400 | AC-4.3 |
-| 获取天气 | GET /api/locations/{id}/weather | — | 200 {weather} / 400 {"error": "该地点未关联城市/坐标"} / 503 {"error": "天气服务不可用"} | AC-2.2、AC-2.3、AC-4.3 |
-| 解析活动 | POST /api/activities/parse | {"text": …} | 200 {items: […], needs_confirm: true} / 503 {"error": "活动解析暂时不可用，请手动录入或重试"} | AC-2.4；AI-1；NFR-2 |
-| 确认活动 | PUT /api/activities/{id} | {items: […], confirm: true} | 200 {activity(status: confirmed)} / 400 | AI-1；AC-2.4 |
-| 生成穿搭推荐 | POST /api/outfits | {activity_id, location_id} | 200 {outfits: [≤3], weather, insufficient_note} / 400 / 503 {"error": "推荐暂时不可用，可重试"} | AC-2.1、AC-2.2、AC-1.4；F-2 第 5-6 步；AI-2；NFR-2 |
-| 采纳穿搭 | PUT /api/outfits/{id} | {adopted: true} | 200 {outfit} / 404 | F-2 第 7 步 |
-| 查看计划衣物清单 | GET /api/outfits/{id} | — | 200 {garments: […]} / 404 | AC-3.1 |
-| 确认实际穿搭 | POST /api/outfits/{id}/wears | {garment_ids: […], confirm: true} | 201 {wear_log} / 400 {"error": "请先确认实际穿搭"} | AC-3.2、AC-3.3 |
-| 操作记录 | GET /api/events | — | 200 [{created_at, action, ok, elapsed_ms, error}] | NFR-4 |
+天气服务首选 Open-Meteo，缓存默认 30 分钟。天气查询超时 8 秒。天气不可用时保留输入，用户可手动提供天气，来源标记为 user_provided。
 
-## 故事到层的映射
+运行时模型名称尚待实际 API 验证并由 ADR 冻结；项目资料中提及的 DeepSeek V4 Pro 是开发模型背景，不能直接推定为运行时 API 模型。LLM 超时 25 秒。当前不做任何衣物/穿搭图像识别，因此模型验证仅覆盖文本理解、Function Calling、结构化输出、候选 ID 遵循和延迟。
 
-| 故事 | core | ai | db | api | cli（v0.1） | frontend |
-|---|---|---|---|---|---|---|
-| US-1 建立衣橱并录入衣服 | garments.py（最低字段校验、待补充、候选资格） | — | garment | POST/GET/PUT /api/garments | `garment check`（AC-1.1、AC-1.3、AC-1.4）；`init-db` | 衣橱页 |
-| US-2 获得当日穿搭推荐 | candidates.py（规则引擎）、activities.py（确认才生效）、outfits.py（≤3、只候选 ID）、locations.py（天气区域） | AI-1 parse_activity；AI-2 compose_outfit | activity、outfit、location | parse、确认活动、获取天气、生成推荐 | `candidate list`、`outfit validate`（AC-2.1、F-2 第 5 步） | 推荐页 |
-| US-3 记录实际穿搭 | outfits.py（计划 ≠ 实际、确认才更新） | — | wear_log、garment（穿着次数/待洗） | 查看计划清单、确认实际穿搭 | `wear confirm`（AC-3.2、AC-3.3） | 记录页 |
-| US-4 管理并切换衣橱地点 | locations.py（恢复/切换、天气区域关联） | — | location | GET/POST/PUT /api/locations、关联天气区域 | `location current`（AC-4.1、AC-4.2、AC-4.3） | 地点页 |
+## 6. 数据与隐私
 
-v0.1（第 10 周）只做 core 和 cli 两列（第 9 周先把它们的验收标准写成测试），加 `init-db`。ai 第 12 周接，api 和 frontend 第 13 周。
+发送模型的内容仅限当前任务所需的用户输入、请求偏好、天气摘要和合法候选衣物必要字段。不得发送密钥、认证令牌、其他用户数据或无关个人资料。日志记录 request_id、工具名、耗时、错误码、候选数、审批和幂等结果；不得记录 API Key 或完整凭据。
 
-## 非功能需求落到哪
+## 7. 一致性约束
 
-| 编号 | 设计上怎么满足 |
-|---|---|
-| NFR-1 容器部署 | 两个容器：后端（托管 frontend 构建出的 dist/）+ 数据库；第 14 周之后用 compose 一起起；浏览器走完 F-2 与 F-3 |
-| NFR-2 模型不可用 | ai/client.py 超时或出错抛 `ModelUnavailable`；api 捕获后：活动解析、生成推荐返回 503 和提示，保留用户输入、可重试/手动录入；录入（F-1）、地点管理（F-4）、查看衣橱不经过 ai，仍可用；core、db 不依赖 ai |
-| NFR-3 发送边界 | 只有 ai/client.py 能调模型；发送内容由 ai/parse_activity.py、ai/compose_outfit.py 拼装，仅含已确认活动项、候选衣物 ID 与必要属性（类别/季节/颜色）、用户已填风格偏好；不传衣物位置、学号/用户名、未确认原文、候选集之外衣物；天气只展示给用户、不发给模型 |
-| NFR-4 日志 | 运行日志：api 中间件给每个请求发编号，用标准库 logging 写一行 JSON 到 logs/app.log（按天滚动，开发时同时打到终端）：时间、级别、请求号、用户、路径、状态码、耗时、失败原因。操作记录写 event_log；模型调用写 model_call（ai/client.py 返回元数据、api 写入）；GET /api/events 按用户查这两张表；日志与表只存 sent_summary，不存未确认活动原文、身份信息、完整提示词 |
+- Event 的 `event_id` 唯一；EventItem 对 `(event_id,item_id)` 建唯一约束。
+- 每日 3 条限制必须通过数据库事务/锁或等效并发控制实现。
+- 确认/撤销、衣物状态联动和统计变更必须原子提交，或采用 transactional outbox。
+- CPW 不作为独立累加真相；从已核对价格与有效 Event 数计算。
+- 计划保存绝不触发实际穿着流程。
 
-## 未决
+## 8. 与 ADR 的关系
 
-- 本地模型的具体引擎、超时阈值与重试次数上限（NFR-2/NFR-4 中的数字，第 12 周接 ai 时定）。
-- 衣物照片尺寸上限与保留期限（数字，第 10 周做 core/db 时定）。
-- 「结合天气给出建议」与 NFR-3「不向模型发送天气」的边界：本设计把天气只展示给用户、不发给模型，由活动类型 + 衣物季节属性承担「穿多厚」判断；是否还需要一条温度 → 厚度的规则需与需求方确认。
-- 衣物「位置」是否要层级（地点/房间/衣柜/层）：MVP 先扁平为单一「当前位置」=衣橱地点，层级细节之后再做。
-- 内置活动模板/分类的具体集合（第 10 周定）。
+现有 ADR 应逐项复核：数据库需支持事务、唯一约束和并发控制；模型服务 ADR 应验证目标 API 模型和 Function Calling；天气 ADR 需记录 Open-Meteo 的非商业原型边界；用户身份 ADR 必须坚持服务端会话身份；照片存储 ADR 在当前 MVP 不启用图片上传时应标记为未来能力，不得据此引入图像识别。
