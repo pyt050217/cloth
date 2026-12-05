@@ -66,11 +66,29 @@ test-plan↔formal: sha256 一致（0ca3eb2d…1e5ea）
 template↔formal:  sha256 一致（c927c41b…b7e96）
 ```
 
-## 审查结束后的三个问题（本人回答，待填写）
+## 审查结束后的三个问题
 
-1. 选一条业务用例：它的期望由哪项独立依据确认？（**待本人填写**，建议 C-23 或 C-01）
-2. 选一条红：证据怎样排除测试/环境/CLI 参数错误？（**待本人填写**，可用 CLI-03 的 traceback：`unrecognized arguments` 不在 stderr、失败是“子命令尚未实现”）
-3. 哪些 AC 还不能靠这批测试证明，后续在哪层/哪周？（**待本人填写**，见 test-plan §5.5）
+> 状态：下列为**技术答复（代理据现有测试、PRD 与 test-plan 整理，待负责人确认）**，不代替负责人的主观评价与签字。原文「待本人填写」的确认标记保留在每问末尾。
+
+1. 选一条业务用例：它的期望由哪项独立依据确认？
+
+   **技术答复：** 以 **C-23**（`tests/test_core_wear_stats.py::test_cpw_normal`）为例。期望 `value == Decimal("100")` 来自两处 PRD 原文而非运行被测函数：PRD §6.5 公式「实际 CPW = 已核对的购买价格 / 有效 confirmed Event 穿着次数」（PRD.md:221），以及 EVT-12 夹具「300 CNY / 3 次 → 100 CNY/次」（PRD.md:579），手算 300 ÷ 3 = 100。夹具的 CNY 只用于构造输入，不写入期望（PRD 未规定默认币种，PRD.md:547），故断言只比数值、不校验币种。**未调用 `actual_cpw` 生成期望**。同类独立依据另有 4 条：C-01（由 PRD §6.1 `WardrobeItem` 字段表逐列扣除系统字段得出 `missing`）、C-10（由 §5.1 结构枚举人工穷举）、C-09（由 §4.3 + AGENTS.md Result 约定直接推出）、C-08（由 PRD 非空约束逐字段比对）。详见 test-plan §3.4①–⑤。**（待本人确认）**
+
+2. 选一条红：证据怎样排除测试/环境/CLI 参数错误？
+
+   **技术答复：** 以 **CLI-03**（`tests/test_cli.py::test_candidate_list_filters`）为例：(a) 全量 `pytest --collect-only -q` 为 **50 collected、EXIT=0**，排除收集/导入/语法/fixture 错误；(b) 失败类型是 `AssertionError: assert 1 == 0`（对 `returncode==0` 的断言），不是 `ImportError`/`TypeError`，排除测试自身写错；(c) stderr 为「错误: 子命令 candidate list 尚未实现」，**不含** `unrecognized arguments`，退出码为 1 而非用法错误 2，故参数可正常解析，排除 CLI 参数/用法错误；(d) 子进程通过真实 `python -m app` 与 `tmp_path` 夹具运行、不连 DB/网络；(e) 对照 `pytest tests/test_smoke.py -q` 为 **3 passed、EXIT=0**，证明解释器与 pytest 环境正常。Core 侧的红同理为骨架函数的 `NotImplementedError`，定位到具体未实现函数，而非测试或环境噪声。**（待本人确认）**
+
+3. 哪些 AC 还不能靠这批测试证明，后续在哪层/哪周？
+
+   **技术答复：** 本批只覆盖 W10 Core 纯规则与 W10 只读 CLI。**不能证明**、按 test-plan §5.5 转下层的包括：
+   - **DB / Service（W11）**：事务原子性、并发上限（EVT-04）、事务回滚（EVT-14）、`(event_id,item_id)` 唯一约束、`create_wear_event_draft` 不计数不改状态（EVT-01）、已确认 Event 不允许直接编辑（EVT-08，Service 侧拒绝）、所有权校验与拒绝零副作用（AUTH-3～AUTH-7）、`init-db` 与 `wear confirm`（CLI-07/08）。
+   - **AI / 编排（W12）**：天气附加角色（原 C-11）、候选 ID 遵循率、搭配理由可追溯、超时/降级、发送边界。
+   - **API（W13）**：身份隔离（T06/T07）、审批流（T13–T18，含 T14/T15/T16/T17）、天气降级（T09/10/19）、EVT-08 的对外表现（无编辑端点、修改已确认 Event 被拒且零写入）、状态码与幂等。
+   - **页面（W13）**：今日穿搭 8 状态、衣橱页、计划详情页（§3.4）、计划≠实际（S-04）。
+   - **生产认证（W13–W14）**：登录/会话/令牌方案；**部署与性能（W14–W15）**：容器化、P95 ≤15s。
+   - **仍待负责人口径决定**：C-25（CPW 精度/舍入/币种/折扣，Q-CPW-1/2/3/5），未定前不写断言、不计入通过。
+   具体归属以 test-plan §5.2 分布表与 §5.5 为准。**（待本人确认）**
+
 
 ## 版本说明（不冒称已审提交内容）
 

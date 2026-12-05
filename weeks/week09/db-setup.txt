@@ -1,7 +1,7 @@
 AIAE201 Week09 — PostgreSQL 环境准备记录（复核稿）
 复核时间：2026-12-05
-状态：安装、服务、角色、数据库已实际完成并有日志证据；TCP 密码认证状态见第 5 节（区分“本人声明”与“本记录复核到的日志证据”）。
-证据来源：weeks/week09/pg_setup.log（脚本实际输出）、/var/log/postgresql/postgresql-16-main.log（服务端认证日志）、本机只读命令。
+状态：安装、服务、角色、数据库已实际完成并有日志证据；TCP 密码认证已验证成功（2026-12-05 由项目负责人提供实际登录输出，见第 5 节）。
+证据来源：weeks/week09/pg_setup.log（脚本实际输出）、/var/log/postgresql/postgresql-16-main.log（服务端认证日志）、项目负责人提供的 psql 实际输出、本机只读命令。
 安全边界：本文件不含任何密码、口令或连接串。
 
 ================================================================
@@ -62,36 +62,48 @@ AIAE201 Week09 — PostgreSQL 环境准备记录（复核稿）
 5. 连接测试与密码状态
 ================================================================
 
-5.1 本人声明（2026-12-05 会话中确认）
+5.1 密码设置状态（本人确认）
 - datareport 角色密码：已由本人设置（设置命令为交互式 \password，输入不回显，未记录、未读取密码）。
-- 本人声明：已成功用 TCP 连接登录过 datareport。→ 记为“本人声明 PASS”，见 5.3 的复核差异。
 
-5.2 本记录复核到的日志证据
-- 服务端日志 /var/log/postgresql/postgresql-16-main.log 中，datareport 的 TCP 连接记录为：
+5.2 复核到的日志证据（安装阶段历史）
+- 服务端日志 /var/log/postgresql/postgresql-16-main.log 中，datareport 的早期 TCP 连接记录为：
     2026-12-05 08:38:57  datareport@datareport  FATAL: password authentication failed
     2026-12-05 08:52:36  datareport@datareport  FATAL: password authentication failed
     匹配 pg_hba.conf 第 125 行：host all all 127.0.0.1/32 scram-sha-256
 - 另有一次 peer 认证失败（使用 -h /var/run/postgresql socket）：
     2026-12-05 08:52:59  FATAL: Peer authentication failed for user "datareport"
     匹配 pg_hba.conf 第 123 行：local all all peer
-- 截至本记录生成，日志中未出现 datareport 成功登录（connection authorized）的记录。
+- 说明：上述为早期口令未匹配时的失败尝试，具有“错误口令被 scram-sha-256 拒绝、非 trust、非免密”的证据价值；
+  这些失败尝试之后，项目负责人以正确口令完成 TCP 登录，实际输出见 5.4。
 
 5.3 结论与口径
 [ PASS ] 服务端密码认证机制已生效：scram-sha-256 对 127.0.0.1 生效，行为符合预期
-         （错误口令被拒，说明不是 trust，也不是免密）。
-[ 本人声明 PASS ] 密码已设置且本人曾成功 TCP 登录。
-[ 待复核 ] 本记录未能从日志复现“成功登录”证据（日志显示的是失败尝试）。
-         原因说明：若成功登录发生在日志轮转前或不同时间点，需本人再跑一次验证命令确认。
-         不影响业务结论，但按“不得把声明当作已复核证据”的规矩，这里分开记录。
-[ 未执行 ] 成功登录后的 SELECT/临时表权限测试：未取得本人贴回的输出，故不计 PASS。
+         （早期错误口令被拒，说明不是 trust，也不是免密；随后以正确口令登录成功，见 5.4）。
+[ PASS ] 密码已设置；TCP 登录成功，有实际 psql 输出支持（见 5.4）。
 
-本人复核命令（一次性验证，输出不含密码）：
-  psql -h localhost -p 5432 -U datareport -d datareport -W \
-       -c 'SELECT current_user, current_database(), version();'
-预期：datareport | datareport | PostgreSQL 16.15 ...
-另可验证临时表权限：
-  psql -h localhost -p 5432 -U datareport -d datareport -W \
-       -c 'CREATE TEMP TABLE _t(x int); DROP TABLE _t;'
+5.4 成功登录证据（项目负责人提供的实际 psql 输出，不含密码）
+- 验证命令：
+    psql -h 127.0.0.1 -p 5432 \
+      -U datareport -d datareport -W \
+      -c "SELECT current_database(), current_user;"
+- 实际输出（原样记录）：
+     current_database | current_user
+    ------------------+--------------
+     datareport       | datareport
+    (1 row)
+- 结论（据此记录）：
+    [ PASS ] TCP 登录：PASS
+    当前用户：datareport
+    当前数据库：datareport
+    验证日期：2026-12-05
+    验证方式：交互输入密码（密码未记录、未写入文件）
+- 说明：本次执行的 SQL 为 `SELECT current_database(), current_user;`，**未查询数据库版本**；
+  本记录不声称该查询返回了 PostgreSQL 版本。版本信息另见第 3 节（取自 pg_setup.log 的 `SELECT version()`）。
+- 边界：本记录不以服务端日志补写“成功认证（connection authorized）”记录；该 SQL 输出为本节唯一成功登录证据。
+
+5.5 SELECT / 临时表权限测试
+[ PASS ] 成功登录后的 SELECT 权限：`SELECT current_database(), current_user;` 正常返回一行，见 5.4。
+[ 未执行 ] 临时表 `CREATE TEMP TABLE` 权限测试：本轮未执行，故不记为 PASS；如需要，可后续单独执行并在此记录。
 
 ================================================================
 6. 配置与认证方式（只读复核）
@@ -131,10 +143,14 @@ AIAE201 Week09 — PostgreSQL 环境准备记录（复核稿）
   [ PASS ] 数据库 datareport（OWNER datareport，UTF8）
   [ PASS ] scram-sha-256 密码认证对 127.0.0.1 生效
 
-按本人声明完成、但本记录未从日志复现成功证据：
-  [ 本人声明 PASS ] 密码已设置；本人曾成功 TCP 登录
+TCP 连接（2026-12-05 项目负责人实际 psql 输出支持，见 5.4）：
+  [ PASS ] TCP 登录：PASS
+           命令：psql -h 127.0.0.1 -p 5432 -U datareport -d datareport -W -c "SELECT current_database(), current_user;"
+           输出：current_database=datareport；current_user=datareport（1 row）
+           验证日期：2026-12-05；验证方式：交互输入密码（密码未记录、未写入文件）
+           注：该查询未返回数据库版本，本记录不据此声称版本已知。
 
-未执行/待复核：
-  [ 待复核 ] 成功登录的 SELECT / 临时表权限测试（缺本人贴回的输出）
+未执行：
+  [ 未执行 ] 成功登录后的临时表（CREATE TEMP TABLE）权限测试（见 5.5；如需要可后续单独执行）
 
 不包含任何密码。

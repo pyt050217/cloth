@@ -69,11 +69,28 @@ npm run build (frontend)          → ✓ built, EXIT=0
 
 未用 `skip`/`xfail` 隐藏未实现功能；未用 `raises(Exception)` 接受占位函数；未删除失败测试；未为转绿改业务规则或容差。
 
-## 审查结束后的三个问题（本人回答，待填写）
+## 审查结束后的三个问题
 
-1. 一条业务用例的期望由哪项独立依据确认？（**待本人填写**）
-2. 一条红怎样排除测试/环境/CLI 参数错误？（**待本人填写**）
-3. 哪些 AC 还不能靠这批测试证明，后续在哪层/哪周？（**待本人填写**，参考 test-plan §5.5）
+> 状态：下列为**技术答复（代理据现有测试、PRD 与 test-plan 整理，待负责人确认）**，不代替负责人的主观评价与签字。原文「待本人填写」的确认标记保留在每问末尾。
+
+1. 一条业务用例的期望由哪项独立依据确认？
+
+   **技术答复：** 以 **C-01**（`tests/test_core_garments.py::test_missing_required_fields`）为例。期望 `missing == {category, wardrobe_location_id}` 由 PRD §6.1 `WardrobeItem` 字段表逐列读取得出（PRD.md:233–249）：必填「是」为 `item_id/user_id/wardrobe_location_id/name/category/status/confirmed/created_at/updated_at`，扣除系统生成项 `item_id/created_at/updated_at` 后，用户可提供的必填集为 `name/category/wardrobe_location_id/status/confirmed`；`photo` 不在表中且按 D4 非必填。输入缺 `category/wardrobe_location_id`，故期望该二元集合。**由表格逐项对照得出，未调用 `validate_garment`。** 另一例 C-23 由 §6.5 公式手算 300 ÷ 3 = 100（见 test-plan §3.4②）。两条都用「PRD 原文推导」而非被测函数输出作为期望来源。详见 test-plan §3.4①–⑤。**（待本人确认）**
+
+2. 一条红怎样排除测试/环境/CLI 参数错误？
+
+   **技术答复：** 以 **CLI-05**（`tests/test_cli.py::test_outfit_validate_rejects_out_of_set`）为代表：(a) `pytest --collect-only -q` 为 **50 collected、EXIT=0**，排除收集/导入/语法/fixture 错误；(b) 失败类型是 `AssertionError`（`returncode` 断言），非 `ImportError`/`TypeError`，排除测试自身缺陷；(c) stderr 为「错误: 子命令 outfit validate 尚未实现」，**显式排除** `unrecognized arguments`，且未出现用法错误（退出码 2）的形态，故 `--fixture`/`--fixture-user` 参数已按 §2.2.3 正确传入、参数解析正常；(d) 用例通过真实 `python -m app` 子进程与 `tmp_path` 夹具执行，不连 DB/网络；(e) `test_smoke.py` **3 passed** 证明环境正常。Core 的 40 条红同理为骨架 `NotImplementedError`，逐条定位到具体未实现函数（test-output.txt 已按用例记录）。**（待本人确认）**
+
+3. 哪些 AC 还不能靠这批测试证明，后续在哪层/哪周？
+
+   **技术答复：** 本批只覆盖 W10 Core 与 W10 只读 CLI，**不能证明**以下 AC，归属按 test-plan §5.2 分布表与 §5.5：
+   - **W11 DB / Service**：事务原子性与并发上限（EVT-04）、回滚（EVT-14）、`(event_id,item_id)` 唯一、EVT-01（draft 不计数不改状态）、EVT-08（已确认 Event 禁止直接编辑，Service 层拒绝）、AUTH-3～AUTH-7（`ActorContext` 归属校验、拒绝零副作用、`--user-id` 不被接受）、`init-db`/`wear confirm`（CLI-07/08）。
+   - **W12 AI / 编排**：天气附加角色（原 C-11）、候选 ID 遵循率、理由可追溯（S-02）、超时/降级（NFR-3/6）、发送边界（PRD §14）。
+   - **W13 API**：身份隔离（T06/T07）、审批流（T13–T18）、天气降级（T09/10/19）、EVT-08 对外表现、状态码与幂等；**W13 页面**：8 状态、衣橱页、计划详情页、计划≠实际（S-04）。
+   - **W13–W14 权限**：生产认证（登录/会话/令牌）；**W14–W15 部署/性能**：容器化、P95 ≤15s、持久化重启验证（NFR-2）。
+   - **待口径决定**：C-25（CPW 精度/舍入/币种/折扣，Q-CPW-1/2/3/5）——未定前不写断言，不计入通过。
+   本批的 3 passed 仅为原冒烟测试，**不得**据此宣称系统 AC 完成。**（待本人确认）**
+
 
 ## 对第 10 周交接
 
