@@ -16,13 +16,15 @@
 - CLI-03：PRD §4.1/§4.2（用户/地点/状态三重过滤 + 待洗单列）；
 - CLI-04：PRD §2.3「仅允许选择已有的衣橱地点标识」（与 C-12 同规则）；
 - CLI-05/06：PRD §4.3（越界 ID 整份拒绝）与 §5.1（完整 Look 结构，与 C-09/C-10 同规则）；
-- CLI-09：F-CLI-07（``current_location_id`` 决定候选地点）+ PRD §4.2 条件 3。
+- CLI-09：F-CLI-08（``candidate list`` 省略 ``--location`` 时由
+  ``current_location_id`` 决定候选地点）+ PRD §4.2 条件 3。
 
 **输入格式（项目负责人冻结，见 test-plan §2.2.3 与附录 C.2/C.5）：**
 - 夹具 JSON 顶层为 ``{"users": [...], "locations": [...], "items": [...]}``：
-  - ``users[]``：``{"user_id", "current_location_id"}``。``current_location_id``
-    是该用户的**当前衣橱地点**（F-CLI-07），CLI 据此确定候选地点，**不加**
-    ``--location`` 参数；
+  - ``users[]``：``{"user_id", "current_location_id"}``。夹具结构由
+    F-CLI-07 定义并被 F-CLI-08 复用；``current_location_id`` 是该用户的
+    **当前衣橱地点**，地点来源规则分别由 F-CLI-07（``outfit validate``）与
+    F-CLI-08（``candidate list``）规定；
   - ``locations[]``：``{"location_id", "name", "user_id"}``。此处的
     ``location_id`` 是**衣橱地点实体自身的主键**，与衣物上的地点外键
     语义不同，不得混用（F-CLI-FIELD）；
@@ -98,8 +100,9 @@ def _candidate_fixture() -> dict:
 
     结构由负责人冻结（test-plan §2.2.3 / §C.5）：
 
-    - ``users[]`` 的 ``current_location_id`` 决定该用户的当前衣橱地点
-      （F-CLI-07），故 U-A 的当前地点是 ``wardrobe-main``；
+    - ``users[]`` 的 ``current_location_id`` 是该用户的当前衣橱地点
+      （夹具结构 F-CLI-07；地点来源规则按命令分别见 F-CLI-07/F-CLI-08），
+      故 U-A 的当前地点是 ``wardrobe-main``；
     - 衣物的地点统一写 ``wardrobe_location_id``（F-CLI-FIELD）；
     - ``deleted_at`` 可空（F-CLI-DELETE），``A-DEL-01`` 故意设为非空，
       用于验证已删除衣物不进入候选集。
@@ -300,10 +303,10 @@ def test_outfit_validate_rejects_out_of_set(tmp_path):
     不在 U-A 的候选内（PRD §4.2 条件 1），故 CLI 必须拒绝并点名该 ID
     （数据事实，非文案）。退出码数值未冻结，只断言非 0；不得出现 Traceback。
 
-    调用形式按 test-plan §2.2.3（Q-CLI-06 + Q-CLI-07 冻结）：
+    调用形式按 test-plan §2.2.3（Q-CLI-06 + F-CLI-07 冻结）：
     ``outfit validate <path> --fixture <file> --fixture-user U-A``。
     **不使用** ``--location``——当前地点由夹具中 U-A 的
-    ``current_location_id`` 决定（F-CLI-07）。
+    ``current_location_id`` 决定（F-CLI-07，仅覆盖 ``outfit validate``）。
 
     反推防护：候选集由 CLI 从同一份夹具独立生成；若实现改为“把 Look 中的
     ID 当作候选集”，则本用例会错误地放行 ``B-TOP-01`` 而使退出码变 0，
@@ -340,8 +343,10 @@ def test_outfit_validate_complete(tmp_path):
 
     独立依据（PRD §5.1 + C-10）：``{top, bottom, shoes}`` 满足方案 A，判定为
     完整。三件 ID 均属 U-A 当前地点 ``wardrobe-main`` 的合法候选，故除结构
-    完整外还通过了候选集校验。CLI-06 只要求输出含 ``complete``，其余措辞
-    未冻结；用大小写归一比较避免绑定未冻结的展示大小写。
+    完整外还通过了候选集校验。CLI-06 要求 stdout 含 ``complete`` 且不含
+    ``incomplete``：后者含有前者的子串，若不显式排除，输出 ``incomplete``
+    时本用例会假通过。其余措辞未冻结，用大小写归一比较避免绑定未冻结的
+    展示大小写。
 
     同 CLI-05：使用**同一** ``_candidate_fixture()`` 构造机制、``--fixture``
     与 ``--fixture-user U-A``，**不使用** ``--location``。
@@ -370,7 +375,10 @@ def test_outfit_validate_complete(tmp_path):
     # 参数解析必须已成功，后续失败才可归因于业务。
     assert "unrecognized arguments" not in result.stderr
     assert result.returncode == 0
-    assert "complete" in result.stdout.lower()
+    normalized = result.stdout.lower()
+    assert "complete" in normalized
+    # "incomplete" 含有 "complete" 子串；不排除它会让 incomplete 输出假通过。
+    assert "incomplete" not in normalized
 
 
 # --- CLI-09：current_location_id 决定候选地点（覆盖漏洞修复） -------------
@@ -412,9 +420,9 @@ def test_candidate_list_uses_current_location(tmp_path):
     """CLI-09：候选地点由夹具 ``users[].current_location_id`` 决定。
 
     独立依据：
-    - **F-CLI-07**（test-plan §C.5，2026-12-04 冻结）：夹具中每个用户带
-      ``current_location_id``，CLI 据此确定当前衣橱地点，**不增加**
-      ``--location`` 参数，**不允许跨地点合并**候选；
+    - **F-CLI-08**（test-plan §C.5，2026-12-04 补充冻结）：``candidate list``
+      省略 ``--location`` 时，使用夹具用户的 ``current_location_id`` 确定
+      当前候选地点，**不跨地点合并**候选；
     - **PRD §4.2 条件 3**：``item.wardrobe_location_id`` 必须等于用户本次
       明确选择的地点 ID；本用例中“本次选择的地点”即 ``current_location_id``。
 
@@ -454,5 +462,5 @@ def test_candidate_list_uses_current_location(tmp_path):
     for item_id in ("MAIN-TOP-01", "MAIN-BOT-01", "MAIN-SHOE-01"):
         assert item_id not in stdout, (
             f"{item_id} 属 wardrobe-main，不得出现在 travel-box 的候选里"
-            "（F-CLI-07：不跨地点合并）"
+            "（F-CLI-08：candidate list 省略 --location 时不跨地点合并）"
         )
