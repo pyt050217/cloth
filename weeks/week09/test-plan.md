@@ -10,7 +10,7 @@
   - 代码基线：`git rev-parse HEAD` = `85e3c47df3ebc12ba602c8bb08563ccc39a32cf2`（分支 `week09-tests`）
 - **审定人及日期：** 待项目负责人审定（第 4 节）
 
-> 本文只写测试安排；**未编写任何测试代码、未执行任何业务测试**。第 5 节列出的基线命令为阶段一已执行的真实输出，本阶段未重跑、未修改 `test-output.txt`。
+> 本文同时是测试安排与执行记录。第 3 节的用例已落成测试代码（`project/backend/tests/`），第 5 节为 2026-12-05 的真实复跑结果（`test-output.txt`）；Core/CLI 业务函数仍为接口骨架，测试按设计为 Red。
 
 ---
 
@@ -221,7 +221,7 @@
 
 ## 2. 本周确认的函数契约与待决问题
 
-> 现行 `design.md` 是需求追溯稿，**已删除旧版 Core 模块清单/数据模型/接口清单**；Issue #12 只给模块名。故以下签名为**代理建议**，规则来源在“依据”列；未定项标 `待确认`，**不写成断言**。Core 硬约束：纯函数、无网络/DB/时钟/文件；`user_id` 由上游可信上下文显式传入（D8）。
+> 现行 `design.md` 是需求追溯稿，**已删除旧版 Core 模块清单/数据模型/接口清单**；Issue #12 只给模块名。本阶段已冻结的接口决定见 **§0.7（F-1～F-3）** 与 **§0.8（F-4～F-6）**，夹具字段与地点来源冻结见 **§C.5（F-CLI-07 / F-CLI-FIELD / F-CLI-DELETE / F-CLI-08）**；§2.1 各表「状态」列仍标「待确认」的行不写成断言。（2026-12-05 订正：原文引用「§0.9」，本文件并无该节，属失效交叉引用；订正只改引用指向，不改任何冻结决定、用例数或接口契约。）Core 硬约束：纯函数、无网络/DB/时钟/文件；`user_id` 由上游可信上下文显式传入（D8）。
 
 > **Validation Result 统一约定（AGENTS.md Week09）：** Core 的业务校验一律返回显式结果对象（如 `Validation(ok, missing/reason, …)`），**不以异常、也不以裸 `True/False` 表达业务拒绝**。异常只用于程序错误、非法调用或基础设施故障。凡下文出现“拒绝/失败”的业务语义，均指 Result 的 `ok=False` 或 `outcome` 取值，不是 `raise`。
 
@@ -609,36 +609,37 @@ PRD §3.2 的输入表只把 `style_preferences` 标为“必填 = 是”，说�
 
 ## 4. 人的审定记录
 
-- 代理草稿提交号：**待记录**（工作区未提交）
-- 采纳 / 不采纳的审查意见及理由：**待审定**
-- 代理按意见修改了什么，相关 diff：**待审定**
-- 首轮 / 终轮审查文件及被审提交号：**待审定**（→ `test_review_1.md`、`test_review_final.md`）
-- 测试基线提交号：**待审定**
-- 本次新增或修订的 brief / design 条目：**待审定**（建议见交付说明；本阶段未改其他文件）
+- 代理草稿提交号：**待记录**（本批测试与文档在工作区整理，提交后回填）
+- 采纳 / 不采纳的审查意见及理由：**待本人审定**
+- 代理按意见修改了什么，相关 diff：**待本人审定**（首轮已记录 P-1～P-4，见 `test_review_1.md`）
+- 首轮 / 终轮审查文件及被审提交号：首轮 `weeks/week09/test_review_1.md`（被审代码=HEAD `85e3c47`，工作区文档未提交，已在报告内注明）；终轮 `weeks/week09/test_review_final.md`
+- 测试基线提交号：**待本人审定**（本次实际复跑样本见 §5.1 与 `test-output.txt`；基线须由本人认可后填写）
+- 本次新增或修订的 brief / design 条目：**待本人审定**（D1–D8/F-*/AUTH-* 目前只在本文档，是否同步 design.md 见首轮 P-1）
 
 ---
 
 ## 5. 运行与第 10 周交接
 
-### 5.1 测试命令与现有基线（阶段一已执行，见 `test-output.txt`）
+### 5.1 测试命令与现有基线（2026-12-05 实际复跑，原始输出见 `test-output.txt`）
 
-在 `project/backend/`、用项目 `.venv`：
+在 `project/backend/`、用项目 `.venv`（`/usr/bin/python3.12`）实际执行：
 
 | 命令 | 结果 | 退出码 |
 |---|---|---|
-| `python -m pytest --collect-only -q` | 3 collected | 0 |
-| `python -m pytest -q` | 3 passed，1 warning | 0 |
-| `python -m app --help` | 正常 | 0 |
+| `python -m pytest --collect-only -q` | **50 collected** | 0 |
+| `python -m pytest -q` | **47 failed, 3 passed, 1 warning**（40 `NotImplementedError` + 7 `AssertionError`） | 1 |
+| `python -m pytest tests/test_smoke.py -q` | **3 passed** | 0 |
+| `python -m app --help` | 正常（含 garment/candidate/outfit 子命令） | 0 |
 | `python -m app --version` | `python -m app 0.1.0` | 0 |
-| `python -m app --check` | `core ping: ok` | 0 |
-| `npm run build`（frontend） | vite 构建成功 | 0 |
-| `garment check` / `candidate list` / `init-db` | `unrecognized arguments` | 2 |
+| `npm run build`（frontend） | vite 构建成功（16 modules，✓ built） | 0 |
 
-> 本阶段未重跑；`test-output.txt` 未修改。
+> 与预期基线一致：**50 collected = 3 冒烟通过 + 40 Core `NotImplementedError`（结构性 Red）+ 7 CLI `AssertionError`（业务断言 Red）**。
+> CLI 红已排除 `unrecognized arguments`：stderr 为“错误: 子命令 … 尚未实现”，失败点是 `returncode==0` 断言（见 `test-output.txt` §6）。
+> 说明：本次复跑时 `--check`（核心冒烟检查）未单列重跑；其覆盖由 `test_smoke.py::test_core_ping_is_pure_and_ok` 保证。
 
 ### 5.2 测试数量与 AC 映射
 
-- **新增测试代码：0**；**已执行通过：** 冒烟 3 + 入口/构建；**已执行失败：0**；**未执行：** 全部草案用例。
+- **新增测试代码：** 50 条测试实例（W10 Core 40 + W10 CLI 7 + 冒烟 3）；**已执行通过：** 冒烟 3 + 入口/构建；**已执行失败：** 47（40 NotImplementedError + 7 AssertionError，均为未实现所致）；**未执行：** W11/W12 及后续层（CLI-07/08、DB/AI/API/页面）。
 - **Core 用例 25 条编号**（C-01～C-25，编号不删不重排）；其中 **C-22 已于 2026-12-03 按 F-4（§0.8）移出 W10 Core 测试范围**，故**在用 24 条**：正常 7 / 错误 4（原 5，C-22 计入者移除）/ 边界 11 / 正常+边界 1（C-10）/ 错误+正常 1（C-08，含空偏好合法路径）。
   - **W10 Core 23 条编号**（C-01～C-10、C-12～C-21、C-23～C-25），其中 `待实现` 22、`待确认` 1（C-25，CPW 口径）；**可编写函数 23 个**（C-08 拆 2；C-25 无路径）。
   - **移出 W10 → W12** 1 条（C-11 天气附加角色，X-2），保留在后续规划。
@@ -750,7 +751,7 @@ PRD §3.2 的输入表只把 `style_preferences` 标为“必填 = 是”，说�
 
 ---
 
-## 附录 A：剩余冲突清单（本阶段未改任何文件，仅建议）
+## 附录 A：剩余冲突清单（冲突涉及的文件未在本阶段修改，仅登记建议）
 
 | # | 文件·条目 | 冲突 | 影响 | 建议（待批准） |
 |---|---|---|---|---|
