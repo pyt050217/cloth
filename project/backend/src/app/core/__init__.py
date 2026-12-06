@@ -4,10 +4,9 @@
 asyncpg、sqlite3、requests、httpx、openai、sqlalchemy 等），也不得 import
 app.ai / app.db / app.api。
 
-W10 按 ``weeks/week09/test-plan.md`` §2.1 建立接口骨架模块：garments.py、
-candidates.py、requests.py、outfits.py、locations.py、wear_events.py、
-wear_stats.py。骨架阶段只声明冻结签名与结果结构，业务规则尚未实现
-（调用抛 ``NotImplementedError``），不返回伪造结果。
+骨架阶段只放一个最小纯函数；真正的衣物/地点/候选集/穿搭规则后续按
+docs/design.md 的模块清单（garments.py、locations.py、candidates.py、
+activities.py、outfits.py、profile.py）加入。
 """
 
 
