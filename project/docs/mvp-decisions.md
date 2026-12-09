@@ -1,6 +1,6 @@
 # AI Wardrobe 两天 MVP — 决策与有意偏离记录
 
-**版本：1.1（批准稿；按开工前要求补充 WearEvent 撤销后的衣物状态恢复协议）**
+**版本：1.2（批准稿；修正模型接入为课程提供的 OpenAI 兼容代理）**
 **状态：已由项目负责人批准；本文件是本期唯一决策记录。原 PRD v2、brief、design.md、ADR 一律不修改。**
 **适用范围：`mvp/two-day` 分支的两天 MVP（US-1 + US-2 + US-4）**
 
@@ -31,7 +31,7 @@
 | # | 事项 | 决定 |
 |---|---|---|
 | D1 | 演示主线 | US-1 + US-2 + US-4；US-3 与 US-5 不做 |
-| D2 | 模型服务 | DeepSeek 云端（OpenAI 兼容协议），密钥只从环境变量 `DEEPSEEK_API_KEY` 读取 |
+| D2 | 模型服务 | 课程提供的 OpenAI 兼容代理（DeepSeek 模型），**不使用 `https://api.deepseek.com`**；地址、密钥、模型名分别只从 `DEEPSEEK_BASE_URL`、`DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL` 读取 |
 | D3 | 数据库 | PostgreSQL；新增依赖仅 `psycopg[binary]` |
 | D4 | 天气 | Open-Meteo（免密钥）；结构化摘要发送给模型，不含城市名、用户标识 |
 | D5 | 需求基线 | PRD v2 为准（见 §1） |
@@ -216,8 +216,13 @@ for item in event.items:
 
 | 项 | 规格 |
 |---|---|
-| 协议 | HTTPS POST `https://api.deepseek.com/chat/completions`，OpenAI 兼容 JSON，`response_format={"type":"json_object"}` |
-| 实现 | 标准库 `urllib.request`，`timeout=15`（单次 socket 操作） |
+| 服务地址 | **课程提供的 OpenAI 兼容代理**，Base URL 取 `DEEPSEEK_BASE_URL`（形如 `http://<代理地址>:3000/v1`），请求拼接 `/chat/completions`。**禁止**请求 `https://api.deepseek.com` |
+| 密钥 | 只从 `DEEPSEEK_API_KEY` 读取，仅放入 `Authorization: Bearer` 头；不打印、不写文件、不写日志、不写 `model_calls` |
+| 模型名 | 只从 `DEEPSEEK_MODEL` 读取（当前值 `deepseek-v4.1-flash`），不得硬编码 |
+| 协议 | HTTP POST `{DEEPSEEK_BASE_URL}/chat/completions`，OpenAI 兼容 JSON，`response_format={"type":"json_object"}` |
+| 思考开关 | 请求体固定携带 `chat_template_kwargs: {"thinking": false}` |
+| 环境变量缺失 | 启动/调用时抛明确错误（`SettingsError`），不猜测默认地址，不回退到任何公网地址 |
+| 实现 | Python 标准库 `urllib.request`，**不新增 `openai` 依赖**；`timeout=15`（单次 socket 操作） |
 | 重试 | 仅对超时、连接错误、HTTP 5xx、429 重试 **1 次**；两次尝试之间检查 `time.monotonic()`，累计超过 20 秒则不再重试 |
 | 实际最坏耗时 | 约 2 × 15 秒 ≈ 30 秒；若上游「慢速滴流」，单次读取仍可能接近 15 秒，**端到端不保证 30 秒硬上限** |
 | 前端「取消」 | 仅 `AbortController` 放弃本次 fetch 的读取。**服务端线程仍会跑完，上游请求不会被取消**；生成接口不写任何数据，故放弃无副作用 |
@@ -262,7 +267,7 @@ for item in event.items:
 | `core/` 纯函数 | 是 | 候选过滤、越界 ID、Look 结构、每日 3 条、按天去重、撤销、CPW |
 | `api/` | 是 | 认证与会话、多用户隔离、越界 ID 整份拒绝、上限、幂等、并发确认 |
 | `ai/` | 是（fake） | 超时、重试 1 次、JSON 解析失败、日志不含敏感字段 |
-| DeepSeek 真实调用 | **否，手工 1 次** | 演示前执行，记录耗时与结果，写入验收报告 |
+| DeepSeek 真实调用 | **否，手工 1 次** | 演示前用 `DEEPSEEK_BASE_URL` / `DEEPSEEK_MODEL` 指向课程代理执行，记录耗时与结果，写入验收报告；**在真实调用通过前不得宣称 AI 接入完成** |
 | 前端 | 手工 | 五步主流程走查 + `npm run build` 通过 |
 
 **所有用例在执行前标注「待执行」；只有真实执行通过后才可标「通过」。**
@@ -280,3 +285,4 @@ AI 图像识别 · 身材照片 · 商品检索与购买建议 · 未拥有单�
 
 - **1.0（2026-12-09）：** 依据阶段一评审 R1–R10 修订；确认 X1–X12 偏离；登记 AGENTS.md 处理口径；确定计数、CPW、模型超时、隐私四项精确语义。
 - **1.1（2026-12-09）：** 按开工前要求重写撤销协议（MVD R4、§6.3）：引入 `wash_state_version`、链起始状态与 `chain_version_baseline`；作废「连撤两条可能停在待洗」的旧行为；新增 4 个强制测试（单事件、多事件、用户手动修改后、重复撤销）。
+- **1.2（2026-12-10）：** 修正模型接入：确认使用课程提供的 OpenAI 兼容代理（Base URL `DEEPSEEK_BASE_URL`），**不再请求 `https://api.deepseek.com`**；D2 与 §7 同步改为三环境变量（`DEEPSEEK_BASE_URL` / `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`）、`chat_template_kwargs={"thinking": false}`、标准库 `urllib`、真实调用通过前不得宣称 AI 接入完成。原 PRD v2 未改动。

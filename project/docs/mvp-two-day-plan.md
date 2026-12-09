@@ -1,6 +1,6 @@
 # AI Wardrobe 两天 MVP — 实施计划
 
-**版本：1.1（已批准；按开工前要求补充撤销状态恢复协议的测试）**
+**版本：1.2（模型接入改为课程 OpenAI 兼容代理；其余任务不变）**
 **状态：已获项目负责人批准，进入 TDD 实施。**
 **决策依据：`project/docs/mvp-decisions.md`（下称 MVD）。本计划不重复产品讨论，只做任务分解。**
 **分支：`mvp/two-day`**
@@ -21,7 +21,7 @@
 | 后端测试 | `cd project/backend && .venv/bin/python -m pytest -q <路径>` |
 | 前端构建 | `cd project/frontend && npm run build` |
 | 数据库 | `DATABASE_URL`（运行库）、`TEST_DATABASE_URL`（测试库），只从环境变量读 |
-| 模型密钥 | `DEEPSEEK_API_KEY`，只从环境变量读 |
+| 模型接入 | **课程提供的 OpenAI 兼容代理**，不使用 `https://api.deepseek.com`。三个环境变量：`DEEPSEEK_BASE_URL`（如 `http://<代理地址>:3000/v1`）、`DEEPSEEK_API_KEY`、`DEEPSEEK_MODEL`（当前 `deepseek-v4.1-flash`）；Endpoint `/chat/completions`；请求固定带 `chat_template_kwargs: {"thinking": false}`；标准库 `urllib`，不新增 `openai` 依赖；超时 15s、重试 1 次、错误抛 `ModelUnavailable`；密钥不打印、不写文件、不写日志 |
 | 日志 | `project/logs/app.log`（JSON 行，已被 `.gitignore` 覆盖） |
 | 提交粒度 | 每个任务完成并测试通过后提交一次，只 `git add` 该任务涉及的文件 |
 | 禁止 | `git add -A/.`、`push`、`reset --hard`、`clean`、`checkout -- .`、`commit --amend`、创建 `.env`、Dockerfile、CI 配置 |
@@ -169,7 +169,7 @@ project/frontend/vite.config.ts   [改] /api 代理
 | ID | 任务 | 涉及文件 | 测试命令 | 依赖 | 验收标准 | 工时 |
 |---|---|---|---|---|---|---|
 | **T4.1** | 提示词与严格解析 | `ai/prompts.py`、`ai/compose.py`、`tests/test_ai_compose.py` | `pytest -q tests/test_ai_compose.py` | T1.3 | 请求体只含 MVD §8.1 白名单字段（断言无用户名/城市/坐标）；解析要求 JSON 对象、3 套数组、字段齐全；**解析阶段不做 ID 过滤**，只做结构校验并把原始 ID 交 core 判定 | 60m |
-| **T4.2** | 传输层 | `ai/client.py`、`tests/test_ai_client.py` | `pytest -q tests/test_ai_client.py` | T4.1 | `urllib` timeout=15；仅超时/连接/5xx/429 重试 1 次；累计 >20s 不再重试；`ModelUnavailable`；**测试断言日志与返回值不含提示词、回复原文、密钥**；密钥出现在异常文本时被脱敏 | 70m |
+| **T4.2** | 传输层 | `ai/client.py`、`settings.py`、`tests/test_ai_client.py` | `pytest -q tests/test_ai_client.py` | T4.1 | 从 `DEEPSEEK_BASE_URL` / `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` 读配置（缺失即报错、不猜测、不回退公网）；`urllib` 拼接 `{BASE_URL}/chat/completions`，`timeout=15`，请求体含 `chat_template_kwargs={"thinking": false}`；仅超时/连接/5xx/429 重试 1 次；累计 >20s 不再重试；`ModelUnavailable`；**fake client 测试断言 URL、请求参数（model / thinking / response_format）与错误处理**；**测试断言日志与返回值不含提示词、回复原文、密钥**；密钥出现在异常文本时被脱敏 | 70m |
 
 ### 阶段 5：API 业务
 
@@ -194,7 +194,7 @@ project/frontend/vite.config.ts   [改] /api 代理
 | ID | 任务 | 涉及文件 | 验证命令 | 依赖 | 验收标准 | 工时 |
 |---|---|---|---|---|---|---|
 | **T7.1** | 演示数据与端到端走查 | `scripts/seed_demo.py` | `.venv/bin/python -m app init-db && .venv/bin/python scripts/seed_demo.py && .venv/bin/python -m pytest -q` | T5.3、T6.5 | 固定衣橱覆盖：正常/待洗/他地/未确认/已删除/缺类别；脚本可重复执行；全量测试绿 | 60m |
-| **T7.2** | 真实 DeepSeek 冒烟（手工，不进自动化） | 无 | `.venv/bin/python scripts/deepseek_smoke.py` | T5.2 | 真实调用 1 次成功或**如实记录失败**；记录耗时、返回套数、是否触发整份拒绝；结果写入验收报告 | 30m |
+| **T7.2** | 真实代理冒烟（手工，不进自动化） | 无 | 环境变量指向课程代理后 `.venv/bin/python scripts/deepseek_smoke.py` | T5.2 | 真实调用 1 次成功或**如实记录失败**；记录 Base URL 主机（不含密钥）、模型名、耗时、返回套数、是否触发整份拒绝；结果写入验收报告；**通过前不得宣称 AI 接入完成** | 30m |
 | **T7.3** | 代码评审（requesting-code-review 手工化） | 无（产出 `weeks/week10/code-review.md`） | 评审清单逐条核对 + `pytest -q` + `npm run build` | T7.1 | 逐条核对 MVD §3 R1–R10 与 §6 不变量；每条给出「文件:行」证据；未通过项列出并修复或明确记为已知缺陷 | 45m |
 | **T7.4** | 完工验证与验收报告 | `weeks/week10/acceptance.md` | `pytest -q`；`npm run build`；五步手工流程 | T7.2、T7.3 | 每个验收用例标注「通过/失败/未执行」并附命令与输出摘要；NFR-1 明确记「未完成」；X1（按天去重）逐字声明为规则变更 | 45m |
 
@@ -344,9 +344,11 @@ T2.5（事务与并发）是本计划最重的一环，宁可多留 30 分钟也
 
 1. **已批准**进入实现；撤销状态恢复协议按 MVD §6.3.1 / §6.3.2 执行。
 2. **T0.1 建库由项目负责人执行**；代理只验证连接。
-3. `DEEPSEEK_API_KEY` 使用 WSL 环境变量注入；真实 API 冒烟测试必须在门禁通过，且通过后才写业务代码。
+3. `DEEPSEEK_BASE_URL` / `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL` 使用 WSL 环境变量注入，指向课程提供的 OpenAI 兼容代理；真实 API 冒烟必须在门禁通过，且通过后才写 ai 业务代码。
 4. 工时处理：**采用并行 + 降前端视觉深度 + 合并 T2.6**；动作 4、5 未批准。
 5. `AGENTS.md` 本期**不改文件**，按 MVD §5.2 解释。
 6. **已批准** `psycopg[binary]>=3.2,<4`，`requirements.lock` 精确锁定实际安装版本。
 
-**开工门禁（全部满足后才能进入 T1）：** 分支为 `mvp/two-day`；工作区清楚；数据库连接已验证；DeepSeek Key 已注入且真实调用通过；MVD 与计划已更新；PRD v2 未改动。
+**开工门禁（全部满足后才能进入 T1）：** 分支为 `mvp/two-day`；工作区清楚；数据库连接已验证；`DEEPSEEK_*` 三个变量已注入课程代理且真实调用通过；MVD 与计划已更新；PRD v2 未改动。
+
+**门禁执行记录（2026-12-10）：** 分支 `mvp/two-day`、工作区干净；`ai_wardrobe` 与 `ai_wardrobe_test` 均可 `select 1`；真实代理调用 HTTP 200、模型 `deepseek-v4.1-flash`、`thinking=false` 生效；`python -m app db-check` 当时尚不存在（由 T0.3 补齐后复跑）。
