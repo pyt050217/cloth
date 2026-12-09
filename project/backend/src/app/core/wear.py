@@ -67,15 +67,18 @@ def count_wear_days_per_garment(events: Iterable[WearEvent]) -> dict[str, int]:
     return {gid: count_wear_days(gid, materialized) for gid in sorted(garment_ids)}
 
 
-# ---- 撤销决策（T1.5 实现） ----
+# ---- 撤销决策（MVD §6.3.1 / §6.3.2、R4） ----
 
 
 @dataclass(frozen=True)
 class GarmentStateChange:
-    """撤销后某件衣物应达到的状态。"""
+    """撤销后某件衣物应达到的状态。
+
+    `new_status is None` 表示衣物数据缺失或事件已撤销，调用方不得写入。
+    """
 
     garment_id: str
-    new_status: WashStatus
+    new_status: WashStatus | None
     version_bump: int
     changed: bool
 
@@ -85,4 +88,69 @@ def revoke_event(
     other_events: Iterable[WearEvent],
     garments: Mapping[str, Garment],
 ) -> tuple[GarmentStateChange, ...]:
-    raise NotImplementedError("T1.5")
+    """逐件决定撤销后衣物状态，逐字对齐 MVD §6.3.1 伪代码。
+
+    对事件内每件衣物：
+    - 事件本身已撤销 → 幂等，不动作。
+    - 还有其他有效事件引用该衣物 → 保持待洗，不改状态、不改版本。
+    - 无其他有效事件且 `wash_state_version == chain_version_baseline`
+      → 恢复到链起始状态 `wash_status_before`，版本 +1。
+    - 版本已变（用户手动改过）→ 不覆盖。
+    """
+    others = [
+        other
+        for other in other_events
+        if other.status == CONFIRMED and other.id != event.id
+    ]
+    already_revoked = event.status != CONFIRMED
+
+    changes: list[GarmentStateChange] = []
+    for item in event.items:
+        garment = garments.get(item.garment_id)
+
+        if already_revoked or garment is None:
+            changes.append(
+                GarmentStateChange(
+                    garment_id=item.garment_id,
+                    new_status=garment.wash_status if garment else None,
+                    version_bump=0,
+                    changed=False,
+                )
+            )
+            continue
+
+        still_referenced = any(
+            any(other_item.garment_id == item.garment_id for other_item in other.items)
+            for other in others
+        )
+        if still_referenced:
+            changes.append(
+                GarmentStateChange(
+                    garment_id=item.garment_id,
+                    new_status=garment.wash_status,
+                    version_bump=0,
+                    changed=False,
+                )
+            )
+            continue
+
+        if garment.wash_state_version == item.chain_version_baseline:
+            changes.append(
+                GarmentStateChange(
+                    garment_id=item.garment_id,
+                    new_status=item.wash_status_before,
+                    version_bump=1,
+                    changed=True,
+                )
+            )
+        else:
+            changes.append(
+                GarmentStateChange(
+                    garment_id=item.garment_id,
+                    new_status=garment.wash_status,
+                    version_bump=0,
+                    changed=False,
+                )
+            )
+
+    return tuple(changes)
