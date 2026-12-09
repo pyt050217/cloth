@@ -13,6 +13,8 @@ dependencies = [
     "fastapi>=0.110",
     # ASGI 开发服务器（跑起来用）
     "uvicorn>=0.29",
+    # PostgreSQL 驱动（唯一的数据库新增依赖，MVD D3/D12；已获批准）
+    "psycopg[binary]>=3.2,<4",
 ]
 
 [project.optional-dependencies]
