@@ -474,6 +474,63 @@ def test_delete_is_404_the_second_time(api, alice):
     )
     resp = client.delete(f"/api/garments/{created['id']}", headers=_csrf(client))
     assert resp.status_code == 404
+    assert resp.json() == {
+        "error": "not_found",
+        "message": "衣物不存在",
+    }
+
+
+def test_repeated_delete_is_indistinguishable_from_an_unknown_id(api, alice):
+    """重复 DELETE 与「从未存在过的 ID」必须完全一致，否则状态差异可用于探测。"""
+    client, _, _ = alice
+    created = _create(client, _location(client))
+    client.delete(f"/api/garments/{created['id']}", headers=_csrf(client))
+
+    second = client.delete(f"/api/garments/{created['id']}", headers=_csrf(client))
+    unknown = client.delete(
+        "/api/garments/00000000-0000-0000-0000-000000000000", headers=_csrf(client)
+    )
+
+    assert second.status_code == unknown.status_code == 404
+    assert second.json() == unknown.json()
+
+
+def test_soft_deleted_garment_cannot_be_fetched_or_updated(api, alice):
+    """软删除后，GET / PATCH / DELETE 三条路径都必须看不见它。"""
+    client, _, _ = alice
+    home = _location(client)
+    created = _create(client, home, color="navy")
+    assert client.delete(f"/api/garments/{created['id']}", headers=_csrf(client)).status_code == 204
+
+    fetched = client.get(f"/api/garments/{created['id']}")
+    patched = client.patch(
+        f"/api/garments/{created['id']}",
+        json={"name": "复活试试", "color": "red"},
+        headers=_csrf(client),
+    )
+
+    assert fetched.status_code == 404
+    assert patched.status_code == 404
+    assert fetched.json() == patched.json()
+
+    rows = _db_rows(api)
+    assert len(rows) == 1
+    assert rows[0][2] == "蓝衬衫"
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select color from garments where id = %s", (created["id"],))
+        assert cur.fetchone()[0] == "navy"
+
+
+def test_soft_deleted_garment_is_hidden_from_the_location_filter(api, alice):
+    client, _, _ = alice
+    home = _location(client)
+    keep = _create(client, home, name="留着")
+    gone = _create(client, home, name="删掉")
+    client.delete(f"/api/garments/{gone['id']}", headers=_csrf(client))
+
+    listed = client.get(f"/api/garments?location_id={home}").json()["garments"]
+
+    assert [g["id"] for g in listed] == [keep["id"]]
 
 
 def test_delete_of_a_referenced_garment_succeeds_and_keeps_the_reference(api, alice):
