@@ -83,10 +83,51 @@ def test_db_check_reports_connection_failure_without_leaking_dsn(
     assert "PaSSw0rd-secret" not in captured.out
 
 
-def test_init_db_is_not_implemented_yet(monkeypatch, capsys):
-    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@h:5432/ai_wardrobe")
+def test_init_db_applies_schema_via_injected_runner(monkeypatch, capsys):
+    dsn = "postgresql://u:PaSSw0rd-secret@127.0.0.1:5432/ai_wardrobe"
+    monkeypatch.setenv("DATABASE_URL", dsn)
+
+    applied = []
+    code = cli.main(["init-db"], apply_schema=applied.append)
+
+    out = capsys.readouterr().out
+    assert code == cli.EXIT_OK
+    assert applied == [dsn]
+    assert "PaSSw0rd-secret" not in out
+    assert "ai_wardrobe" in out
+
+
+def test_init_db_is_safe_to_repeat(monkeypatch, capsys):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@127.0.0.1:5432/ai_wardrobe")
+
+    applied = []
+    cli.main(["init-db"], apply_schema=applied.append)
+    cli.main(["init-db"], apply_schema=applied.append)
+
+    assert len(applied) == 2
+    assert "已存在" in capsys.readouterr().out
+
+
+def test_init_db_without_database_url_explains_and_exits_nonzero(
+    monkeypatch, capsys
+):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
 
     code = cli.main(["init-db"])
 
-    assert code == cli.EXIT_NOT_IMPLEMENTED
-    assert "T2.1" in capsys.readouterr().err
+    assert code == cli.EXIT_ERROR
+    assert "DATABASE_URL" in capsys.readouterr().err
+
+
+def test_init_db_failure_is_reported_without_dsn(monkeypatch, capsys):
+    dsn = "postgresql://u:PaSSw0rd-secret@127.0.0.1:5432/ai_wardrobe"
+    monkeypatch.setenv("DATABASE_URL", dsn)
+
+    def failing(_dsn):
+        raise OSError("boom " + dsn)
+
+    code = cli.main(["init-db"], apply_schema=failing)
+
+    captured = capsys.readouterr()
+    assert code == cli.EXIT_ERROR
+    assert "PaSSw0rd-secret" not in captured.err

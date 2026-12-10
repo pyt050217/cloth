@@ -17,7 +17,6 @@ from app.settings import SettingsError, load_database_url
 
 EXIT_OK = 0
 EXIT_ERROR = 1
-EXIT_NOT_IMPLEMENTED = 3
 
 
 def _redact(text: str, secrets: list[str]) -> str:
@@ -45,6 +44,12 @@ def _default_connect(url: str) -> None:
             cur.execute("select 1")
 
 
+def _default_apply_schema(url: str) -> None:
+    from app.db.schema import apply_schema
+
+    apply_schema(url)
+
+
 def _cmd_db_check(connect: Callable[[str], None]) -> int:
     """连一次运行库；设置了 TEST_DATABASE_URL 时再连一次测试库。"""
     targets = [("DATABASE_URL", load_database_url())]
@@ -54,9 +59,7 @@ def _cmd_db_check(connect: Callable[[str], None]) -> int:
 
     failed = False
     for name, dsn in targets:
-        secrets = [dsn]
-        if urlsplit(dsn).password:
-            secrets.append(urlsplit(dsn).password or "")
+        secrets = _secrets_in(dsn)
         try:
             connect(dsn)
         except Exception as exc:  # noqa: BLE001 - 统一转成人可读错误
@@ -72,9 +75,28 @@ def _cmd_db_check(connect: Callable[[str], None]) -> int:
     return EXIT_ERROR if failed else EXIT_OK
 
 
-def _cmd_init_db() -> int:
-    print("init-db 尚未实现：按计划在 T2.1 提供建表命令。", file=sys.stderr)
-    return EXIT_NOT_IMPLEMENTED
+def _cmd_init_db(apply_schema: Callable[[str], None]) -> int:
+    """建表；schema.sql 全部为 `if not exists`，重复执行安全。"""
+    dsn = load_database_url()
+    secrets = _secrets_in(dsn)
+    try:
+        apply_schema(dsn)
+    except Exception as exc:  # noqa: BLE001 - 统一转成人可读错误
+        print(
+            f"init-db 失败（{_describe_dsn(dsn)}）：{_redact(str(exc), secrets)}",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
+    print(f"init-db 完成（{_describe_dsn(dsn)}）：已存在的表保持不变")
+    return EXIT_OK
+
+
+def _secrets_in(dsn: str) -> list[str]:
+    secrets = [dsn]
+    password = urlsplit(dsn).password
+    if password:
+        secrets.append(password)
+    return secrets
 
 
 def _cmd_serve(host: str, port: int) -> int:
@@ -118,6 +140,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main(
     argv: list[str] | None = None,
     connect: Callable[[str], None] | None = None,
+    apply_schema: Callable[[str], None] | None = None,
 ) -> int:
     args = build_parser().parse_args(argv)
 
@@ -125,7 +148,7 @@ def main(
         if args.command == "db-check":
             return _cmd_db_check(connect or _default_connect)
         if args.command == "init-db":
-            return _cmd_init_db()
+            return _cmd_init_db(apply_schema or _default_apply_schema)
         if args.command == "check":
             return _cmd_check()
     except SettingsError as exc:
