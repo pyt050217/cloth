@@ -413,3 +413,31 @@ def test_weather_is_cached_per_user_on_the_route(api):
 
     bob_client.get(f"/api/locations/{bob_loc}/weather")
     assert len(fake.calls) == 2
+
+
+# ---- P2：阻塞式 urllib 不能跑在事件循环上 ----
+
+
+def _weather_endpoint():
+    from app.api.weather import router
+
+    for route in router.routes:
+        if getattr(route, "path", "") == "/api/locations/{location_id}/weather":
+            return route.endpoint
+    raise AssertionError("找不到天气路由")
+
+
+def test_weather_endpoint_is_sync_so_fastapi_runs_it_in_a_threadpool():
+    """`urllib` 是阻塞调用。同步 `def` 路由会被 FastAPI 放进线程池，
+    不会卡住事件循环；一旦改成 `async def` 就会阻塞整个服务。
+
+    这条测试是防退化用的：它不测行为，只钉住「不要把它改成 async」。
+    """
+    import inspect
+
+    endpoint = _weather_endpoint()
+    assert not inspect.iscoroutinefunction(endpoint), (
+        "天气路由必须是同步 def：它内部是阻塞式 urllib，"
+        "改成 async def 会阻塞事件循环。若确实要异步化，"
+        "应改用非阻塞客户端或显式 run_in_threadpool。"
+    )
