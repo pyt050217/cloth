@@ -201,31 +201,20 @@ create table if not exists event_logs (
 
 create index if not exists event_logs_user_idx on event_logs (user_id, created_at);
 
--- 迁移版本播种。
+-- 簿记表：迁移版本记录。**不在这里播种版本**。
 --
--- 为什么需要：本文件建出的结构**已经包含** 001 的全部成果（组合外键与
--- `(user_id, id)` 唯一键），也就是「结构 = 跑完 001 之后」。但 init-db 原本
--- 不写 schema_migrations，于是新库处于「结构领先于版本记录」的状态；再跑
--- migrate 会重放 001，在
---   alter table locations drop constraint locations_user_id_id_key
--- 处撞上子表组合外键对该索引的依赖而失败。
+-- 为什么不能播种：本文件建出的结构已经包含 001/002/003 的全部成果，但
+-- 「结构长这样」并不等于「这些迁移都在这个库上执行过」。无条件写入全部
+-- 版本会造成两类事故：
+--   1. 已到 002 的库执行 init-db，会把它从未执行过的 003 标记为已应用，
+--      而库里根本没有 003 的约束，且 migrate 之后再也不会补上。
+--   2. 有业务表但没有版本记录的库执行 init-db，会被静默当成全新库。
 --
--- 在这里播种，等于让 init-db 如实产出「结构已到此版本」的库，
--- 使全新库的初始化路径与已有库的升级路径共享同一份版本事实。
---
--- 维护约定：**新增迁移时，必须同时把版本号加进下面的列表**。
---   tests/test_db_init_and_migrate.py::test_schema_seeds_every_discovered_migration
--- 会在忘记同步时立刻失败。
---
--- `on conflict do nothing` 保证 init-db 可重复执行（已有库不会被改动）。
+-- baseline（记录版本）改由 `app.db.schema.apply_schema` 在 Python 里做，
+-- 且只在「库是空的」或「版本记录恰好是当前迁移列表的前缀」时执行；
+-- 其余情况一律抛 `MigrationStateError` 拒绝。详见该函数的文档。
 
 create table if not exists schema_migrations (
     version     text primary key,
     applied_at  timestamptz not null default now()
 );
-
-insert into schema_migrations (version) values
-    ('001_multi_user_integrity.sql'),
-    ('002_drop_session_expiry_check.sql'),
-    ('003_locations_coordinate_pair.sql')
-on conflict (version) do nothing;

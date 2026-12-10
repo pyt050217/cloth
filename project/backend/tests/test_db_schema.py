@@ -251,12 +251,29 @@ def test_unique_idempotency_key_per_user_blocks_duplicate_confirm(db):
 
 
 def test_init_db_is_idempotent(db):
+    """重复 init-db 不报错、不重复记录版本。
+
+    必须从真空库起：`db` 夹具用 `reset_public_schema` 建出了表却不写版本，
+    那个状态（有业务表、无迁移记录）按 T2.4-R 的设计**必须拒绝**，
+    不能拿来做幂等测试的起点。
+    """
+    import psycopg
+
+    from app.db.connect import connect as _connect
     from app.db.schema import apply_schema
+
+    with psycopg.connect(db, autocommit=True) as conn, conn.cursor() as cur:
+        cur.execute("drop schema if exists public cascade")
+        cur.execute("create schema public")
 
     apply_schema(db)
     apply_schema(db)
 
     assert EXPECTED_TABLES <= _table_names(db)
+    with _connect(db) as conn, conn.cursor() as cur:
+        cur.execute("select count(*), count(distinct version) from schema_migrations")
+        total, distinct = cur.fetchone()
+    assert total == distinct
 
 
 def test_wear_events_idempotency_key_is_required(db):
