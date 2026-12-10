@@ -334,10 +334,20 @@ AI 图像识别 · 身材照片 · 商品检索与购买建议 · 未拥有单�
 
 ### 11.4 初始化与迁移的边界（必须遵守）
 
-- `python -m app init-db` 是**初始 Schema 的幂等初始化**，`schema.sql` 全部使用 `if not exists`，**不是数据库迁移工具**，不能表达「修改已有列/约束」。
+- `python -m app init-db` 做两件事：执行 `schema.sql` 建表（全部 `if not exists`），以及在**安全条件**下建立迁移 baseline。它仍**不是数据库迁移工具**，不能表达「修改已有列/约束」。
 - 任何 DDL 变更必须新增 `src/app/db/migrations/NNN_描述.sql`，用 `python -m app migrate` 执行；已应用版本记录在 `schema_migrations` 表，每个迁移单事务、失败整体回滚。
 - 首个迁移 `001_multi_user_integrity.sql` 以非破坏方式升级旧结构（不删表、不删数据，只加列并从父表回填后再加约束）。
 - 若旧数据本身违反新约束，迁移会失败并回滚，不会静默保留违规数据。
+- **baseline 语义（T2.4-R 定案，2026-12-10）**：版本事实的唯一来源是 `discover_migrations()`，`schema.sql` 不包含任何版本字面量。`init-db` 在建表**之前**读取库状态再决定：
+
+  | 库状态 | `init-db` 行为 |
+  |---|---|
+  | 真空库（无业务表、无版本记录） | 建立 baseline，记录当前全部迁移版本 |
+  | 已有版本记录 | 只做一致性校验，**绝不补写**缺失版本 |
+  | 有业务表但无版本记录 | 拒绝（`MigrationStateError`），需人工确认来源 |
+  | 记录了未知版本 / 缺失中间版本 | 拒绝（`MigrationStateError`） |
+
+  已有库的版本推进只能靠 `migrate` **真正执行**迁移，不能靠记录版本假装执行过。若版本记录与实际结构不一致，宁可拒绝也不能静默通过。
 
 ### 11.5 T2.1 审核定案（2026-12-10）
 
@@ -375,3 +385,4 @@ AI 图像识别 · 身材照片 · 商品检索与购买建议 · 未拥有单�
 - **1.5（2026-12-10）：** T2.1 最终审核通过，项目负责人对三个待决问题定案（§11.5）：①旧数据兼容采用 **Fail Closed**，迁移遇跨用户脏数据整体失败回滚，不自动隔离、不新增异常数据表；②`outfit_plans` **不增加 `adopted` 字段**（保存计划即代表用户已采纳），`wear_events.outfit_plan_id` 延后至 T2.5 决定；③`db-check` 保留 `host:port/dbname` 输出，但严禁输出密码、完整 DSN、API Key 与 Token。
 - **1.6（2026-12-10）：** 新增 §11.6 T2.2 认证实现定案：密码与会话令牌参数、7 天绝对过期、注册/登录轮换会话、登出双失效、Cookie 属性与 `COOKIE_SECURE` 严格取值、双提交 CSRF（在认证前校验）、身份只取自服务端会话、新增 `username_taken` 与 `csrf_failed` 两个错误码。PRD v2、brief、design.md 与已审核的 core / 数据库规则均未改动。
 - **1.7（2026-12-10）：** T2.2 审核收尾。①多设备 Session 定案：同一用户允许多个独立会话；注册/登录只轮换**当前浏览器**的会话，登出只失效当前会话，并新增 4 条多设备测试；②接口契约同步到 `mvp-two-day-plan.md` §5 / §5.1（先取 CSRF、写请求带 `X-CSRF-Token`、`username_taken` 与 `csrf_failed` 错误码）。
+- **1.8（2026-12-10）：** T2.4-R 安全审查定案并同步 §11.4：`init-db` 的语义由「幂等初始化」扩展为「建表 + 受控 baseline」。版本事实唯一来源改为 `discover_migrations()`，`schema.sql` 不再播种版本；`init-db` 只在真空库建立 baseline，已有版本记录时只校验不补写，有业务表但无记录、或版本不一致时一律拒绝（`MigrationStateError`）。此条修正了 1.4 中「`init-db` 只是幂等初始化」的旧描述。其余 PRD、brief、design.md 与已审核规则均未改动。
