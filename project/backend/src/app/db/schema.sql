@@ -40,9 +40,18 @@ create table if not exists locations (
     created_at  timestamptz not null default now(),
     deleted_at  timestamptz,
     constraint locations_name_not_blank check (length(btrim(name)) > 0),
-    constraint locations_coordinate_pair check (
+    -- 坐标必须成对：要么两者同时为空，要么同时合法。
+    -- 不能写成 `(lat is null and lng is null) or (lat between ... and lng between ...)`：
+    -- 只有一个为 NULL 时后半段求值为 NULL，而 CHECK 对 NULL 放行，
+    -- 会允许「半对坐标」。`is not null` 必须显式前置。
+    constraint locations_coordinate_pair_not_half check (
         (latitude is null and longitude is null)
-        or (latitude between -90 and 90 and longitude between -180 and 180)
+        or (
+            latitude is not null
+            and longitude is not null
+            and latitude between -90 and 90
+            and longitude between -180 and 180
+        )
     ),
     -- 组合外键的目标键：保证 (user_id, id) 唯一，供子表按用户关联。
     constraint locations_user_id_id_key unique (user_id, id)
