@@ -124,6 +124,78 @@ def test_login_accepts_a_differently_cased_username(api, csrf):
     assert _login(api, csrf, username="aLiCe").status_code == 200
 
 
+# ---- 多设备：同一用户可有多个独立会话 ----
+
+
+def _device(app, username, password="correct-horse-9"):
+    """一台「设备」= 一个独立 Cookie 罐。返回 (client, session_token)。"""
+    from fastapi.testclient import TestClient
+
+    client = TestClient(app)
+    client.__enter__()
+    csrf_token = client.get("/api/auth/csrf").cookies.get("csrf_token")
+    resp = client.post(
+        "/api/auth/login",
+        json={"username": username, "password": password},
+        headers={"X-CSRF-Token": csrf_token},
+    )
+    assert resp.status_code == 200, resp.text
+    return client, client.cookies.get("session_token")
+
+
+def test_same_user_can_hold_two_independent_sessions(api, csrf):
+    _register(api, csrf)
+    phone, phone_token = _device(api.app, "alice")
+    laptop, laptop_token = _device(api.app, "alice")
+
+    assert phone_token != laptop_token
+    assert phone.get("/api/auth/me").status_code == 200
+    assert laptop.get("/api/auth/me").status_code == 200
+
+
+def test_logging_in_on_a_second_device_keeps_the_first_session(api, csrf):
+    _register(api, csrf)
+    phone, phone_token = _device(api.app, "alice")
+
+    _, laptop_token = _device(api.app, "alice")
+
+    # 只轮换当前浏览器，另一台设备的会话必须仍然有效。
+    assert api.get("/api/auth/me", headers=_with_token(phone_token)).status_code == 200
+    assert api.get("/api/auth/me", headers=_with_token(laptop_token)).status_code == 200
+    assert phone.get("/api/auth/me").status_code == 200
+
+
+def test_logging_out_one_device_keeps_the_other_session(api, csrf):
+    _register(api, csrf)
+    phone, phone_token = _device(api.app, "alice")
+    laptop, laptop_token = _device(api.app, "alice")
+
+    resp = phone.post(
+        "/api/auth/logout",
+        headers={"X-CSRF-Token": phone.cookies.get("csrf_token")},
+    )
+
+    assert resp.status_code == 204
+    assert phone.get("/api/auth/me").status_code == 401
+    assert laptop.get("/api/auth/me").status_code == 200
+    assert api.get("/api/auth/me", headers=_with_token(laptop_token)).status_code == 200
+    assert _find_session(api, phone_token, include_expired=True) is None
+    assert _find_session(api, laptop_token) is not None
+
+
+def test_relogin_on_the_same_device_rotates_only_that_token(api, csrf):
+    _register(api, csrf)
+    first = api.cookies.get("session_token")
+
+    _login(api, csrf)
+    second = api.cookies.get("session_token")
+
+    assert first != second
+    assert _find_session(api, first, include_expired=True) is None
+    assert _find_session(api, second) is not None
+    assert _session_count(api) == 1
+
+
 def test_login_with_wrong_password_is_401_and_does_not_say_which_part_failed(api, csrf):
     _register(api, csrf)
 
@@ -452,6 +524,10 @@ def test_reads_do_not_require_csrf(api, csrf):
 
 
 # ---- helpers ----
+
+
+def _with_token(token: str) -> dict[str, str]:
+    return {"Cookie": f"session_token={token}"}
 
 
 def _session_count(api) -> int:
