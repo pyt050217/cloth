@@ -1,6 +1,12 @@
--- AI Wardrobe 两天 MVP 建表 DDL（MVD T2.1）
--- 约束：无照片列（R1）；价格以分存储；model_calls 无自由文本列（R9）。
--- 全部语句可重复执行（create ... if not exists）。
+-- AI Wardrobe 两天 MVP 建表 DDL（MVD T2.1，审核修订 P0-2 / P1-3）
+-- 约束：
+--   * 无照片列（R1）；价格以分存储；model_calls / event_logs 无自由文本列（R9）。
+--   * 多用户完整性：所有跨表关联同时带 user_id，用组合外键
+--     foreign key (user_id, xxx_id) references 父表 (user_id, id)，
+--     数据库层面阻止用户 A 的计划/事件关联用户 B 的衣物或地点。
+--   * 全部语句可重复执行（create ... if not exists）。
+-- 注意：本文件是**初始 Schema 的幂等初始化**，不是数据库迁移工具。
+--       未来任何 DDL 变更必须走版本化迁移（见 mvp-decisions.md §11.4）。
 
 create table if not exists users (
     id                uuid primary key default gen_random_uuid(),
@@ -34,11 +40,13 @@ create table if not exists locations (
     is_current  boolean not null default false,
     created_at  timestamptz not null default now(),
     deleted_at  timestamptz,
+    constraint locations_name_not_blank check (length(btrim(name)) > 0),
     constraint locations_coordinate_pair check (
         (latitude is null and longitude is null)
         or (latitude between -90 and 90 and longitude between -180 and 180)
     ),
-    constraint locations_name_not_blank check (length(btrim(name)) > 0)
+    -- 组合外键的目标键：保证 (user_id, id) 唯一，供子表按用户关联。
+    constraint locations_user_id_id_key unique (user_id, id)
 );
 
 create index if not exists locations_user_id_idx on locations (user_id);
@@ -51,7 +59,7 @@ create unique index if not exists locations_one_current_per_user
 create table if not exists garments (
     id                   uuid primary key default gen_random_uuid(),
     user_id              uuid not null references users (id) on delete cascade,
-    location_id          uuid not null references locations (id) on delete restrict,
+    location_id          uuid not null,
     name                 text not null,
     category             text not null
                          check (category in ('top', 'bottom', 'dress', 'shoes')),
@@ -68,7 +76,12 @@ create table if not exists garments (
     price_cents          bigint check (price_cents >= 0),
     created_at           timestamptz not null default now(),
     deleted_at           timestamptz,
-    constraint garments_name_not_blank check (length(btrim(name)) > 0)
+    constraint garments_name_not_blank check (length(btrim(name)) > 0),
+    constraint garments_user_id_id_key unique (user_id, id),
+    -- 地点必须属于同一用户，不存在「把衣物放进别人的衣橱地点」。
+    constraint garments_user_location_fkey
+        foreign key (user_id, location_id)
+        references locations (user_id, id) on delete restrict
 );
 
 create index if not exists garments_user_location_idx
@@ -77,19 +90,31 @@ create index if not exists garments_user_location_idx
 create table if not exists outfit_plans (
     id             uuid primary key default gen_random_uuid(),
     user_id        uuid not null references users (id) on delete cascade,
-    location_id    uuid not null references locations (id) on delete restrict,
+    location_id    uuid not null,
     activity_tag   text not null,
     reason         text,
-    created_at     timestamptz not null default now()
+    created_at     timestamptz not null default now(),
+    constraint outfit_plans_user_id_id_key unique (user_id, id),
+    constraint outfit_plans_user_location_fkey
+        foreign key (user_id, location_id)
+        references locations (user_id, id) on delete restrict
 );
 
 create index if not exists outfit_plans_user_id_idx on outfit_plans (user_id);
 
 create table if not exists outfit_plan_items (
-    plan_id      uuid not null references outfit_plans (id) on delete cascade,
-    garment_id   uuid not null references garments (id) on delete restrict,
+    user_id      uuid not null,
+    plan_id      uuid not null,
+    garment_id   uuid not null,
     position     integer not null check (position >= 0),
-    primary key (plan_id, garment_id)
+    primary key (plan_id, garment_id),
+    -- 计划与衣物都必须属于同一用户。
+    constraint outfit_plan_items_plan_user_fkey
+        foreign key (user_id, plan_id)
+        references outfit_plans (user_id, id) on delete cascade,
+    constraint outfit_plan_items_garment_user_fkey
+        foreign key (user_id, garment_id)
+        references garments (user_id, id) on delete restrict
 );
 
 create table if not exists wear_events (
@@ -103,24 +128,37 @@ create table if not exists wear_events (
     created_at        timestamptz not null default now(),
     confirmed_at      timestamptz,
     revoked_at        timestamptz,
-    constraint wear_events_idempotency_unique unique (user_id, idempotency_key)
+    constraint wear_events_idempotency_unique unique (user_id, idempotency_key),
+    constraint wear_events_user_id_id_key unique (user_id, id)
 );
 
 create index if not exists wear_events_user_date_idx
     on wear_events (user_id, beijing_date, status);
 
 create table if not exists wear_event_items (
-    event_id                 uuid not null references wear_events (id) on delete cascade,
-    garment_id               uuid not null references garments (id) on delete restrict,
-    wash_status_before       text not null
-                             check (wash_status_before in ('available', 'needs_wash')),
-    wash_status_source_event uuid,
-    chain_version_baseline   integer not null check (chain_version_baseline >= 0),
-    primary key (event_id, garment_id)
+    user_id                   uuid not null,
+    event_id                  uuid not null,
+    garment_id                uuid not null,
+    wash_status_before        text not null
+                              check (wash_status_before in ('available', 'needs_wash')),
+    wash_status_source_event  uuid,
+    chain_version_baseline    integer not null check (chain_version_baseline >= 0),
+    primary key (event_id, garment_id),
+    -- 事件、衣物、来源事件都必须属于同一用户。
+    constraint wear_event_items_event_user_fkey
+        foreign key (user_id, event_id)
+        references wear_events (user_id, id) on delete cascade,
+    constraint wear_event_items_garment_user_fkey
+        foreign key (user_id, garment_id)
+        references garments (user_id, id) on delete restrict,
+    -- 来源事件可空；非空时必须是同一用户的真实事件。
+    constraint wear_event_items_source_event_user_fkey
+        foreign key (user_id, wash_status_source_event)
+        references wear_events (user_id, id) on delete restrict
 );
 
 create index if not exists wear_event_items_garment_idx
-    on wear_event_items (garment_id);
+    on wear_event_items (user_id, garment_id);
 
 -- 模型调用日志：只允许计数与枚举，无自由文本列（R9）。
 create table if not exists model_calls (
