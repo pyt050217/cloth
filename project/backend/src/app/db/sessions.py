@@ -55,7 +55,11 @@ def delete_session(conn: psycopg.Connection, token_hash: bytes) -> bool:
 
 
 def delete_user_sessions(conn: psycopg.Connection, user_id: str) -> int:
-    """让某用户的全部会话失效（改密、封禁等场景）。"""
+    """让某用户的全部会话失效（改密、封禁等场景）。
+
+    多设备策略下，正常登录/登出**不得**调用本函数：它们只轮换或删除
+    当前浏览器的会话。这里仅供将来的「全部设备下线」功能使用。
+    """
     with conn.cursor() as cur:
         cur.execute("delete from sessions where user_id = %s", (user_id,))
         return cur.rowcount
