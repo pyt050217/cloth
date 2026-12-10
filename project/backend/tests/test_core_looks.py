@@ -173,25 +173,58 @@ def test_missing_categories_are_named_in_insufficient_note():
     assert "鞋" in note
 
 
-def test_complete_candidates_need_no_note():
-    assert compute_insufficient_note(CANDIDATES) is None
+def test_complete_separates_route_does_not_mention_dress():
+    """分体路线完整时，没有连衣裙也不算缺项（OR 逻辑）。"""
+    candidates = {
+        "top-1": Category.TOP,
+        "bottom-1": Category.BOTTOM,
+        "shoes-1": Category.SHOES,
+    }
+
+    assert compute_insufficient_note(candidates) is None
 
 
-def test_dress_plus_shoes_means_no_note():
+def test_complete_dress_route_does_not_mention_top_or_bottom():
+    """连衣裙路线完整时，没有上衣和下装也不算缺项（OR 逻辑）。"""
     candidates = {"dress-1": Category.DRESS, "shoes-1": Category.SHOES}
 
     assert compute_insufficient_note(candidates) is None
 
 
-def test_dress_without_shoes_is_reported():
-    note = compute_insufficient_note({"dress-1": Category.DRESS})
+def test_both_routes_incomplete_names_each_route_separately():
+    """两条路线都不完整：分别在各自路线下说缺什么，不合并成四个必需品类。"""
+    candidates = {"top-1": Category.TOP, "dress-1": Category.DRESS}
 
-    assert note is not None and "鞋" in note
+    note = compute_insufficient_note(candidates)
+
+    assert note is not None
+    # 分体路线缺下装和鞋；连衣裙路线缺鞋。
+    separates, dress = note.split("；连衣裙路线")
+    assert "下装" in separates and "鞋" in separates
+    assert "上衣" not in separates
+    assert "鞋" in dress
+    # 不得把四个品类当成同一组必需项。
+    required_part = note.split("；")[0]
+    assert "连衣裙" not in required_part
 
 
-def test_all_missing_names_all_four_categories():
+def test_only_dress_present_reports_both_routes():
+    """只有连衣裙：分体路线缺上衣/下装/鞋，连衣裙路线缺鞋，分别列出。"""
+    candidates = {"dress-1": Category.DRESS}
+
+    note = compute_insufficient_note(candidates)
+
+    assert note is not None
+    separates, dress = note.split("；连衣裙路线")
+    assert "上衣" in separates and "下装" in separates and "鞋" in separates
+    assert "鞋" in dress
+
+
+def test_empty_candidates_name_both_routes_separately():
     note = compute_insufficient_note({})
 
     assert note is not None
-    for label in ("上衣", "下装", "连衣裙", "鞋"):
-        assert label in note
+    separates, dress = note.split("；连衣裙路线")
+    assert "上衣" in separates and "下装" in separates and "鞋" in separates
+    assert "连衣裙" not in separates
+    assert "连衣裙" in dress and "鞋" in dress

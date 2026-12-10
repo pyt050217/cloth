@@ -150,34 +150,32 @@ def parse_looks(
 
 
 def compute_insufficient_note(candidates: Mapping[str, Category]) -> str | None:
-    """按候选集品类构成给出缺项说明；齐全时返回 `None`。
+    """按候选集品类构成给出缺项说明；任一路线可行时返回 `None`。
 
-    完整条件：上衣+下装+鞋，或连衣裙+鞋（PRD v2 §3.3）。
+    合法结构是 OR 关系（PRD v2 §3.3，项目负责人 2026-12-10 确认）：
+    分体路线「上衣+下装+鞋」，连衣裙路线「连衣裙+鞋」。
+    两条路线都不完整时，分别说明各路线还缺什么，不把四个品类
+    合并成同一组「必需项」。
     """
     present = set(candidates.values())
-    has_dress_route = (
-        Category.DRESS in present and Category.SHOES in present
-    )
-    has_separates_route = (
-        Category.TOP in present
-        and Category.BOTTOM in present
-        and Category.SHOES in present
-    )
-    if has_dress_route or has_separates_route:
-        return None
 
-    missing: list[Category] = [
+    separates_missing = [
         category
         for category in (Category.TOP, Category.BOTTOM, Category.SHOES)
         if category not in present
     ]
-    # 上衣与下装都没有时，连衣裙也是缺失的一路替代方案。
-    if (
-        Category.TOP not in present
-        and Category.BOTTOM not in present
-        and Category.DRESS not in present
-    ):
-        missing = [Category.TOP, Category.BOTTOM, Category.DRESS, Category.SHOES]
+    dress_missing = [
+        category
+        for category in (Category.DRESS, Category.SHOES)
+        if category not in present
+    ]
 
-    labels = "、".join(CATEGORY_LABELS[c] for c in missing)
-    return f"{INSUFFICIENT_NOTE_PREFIX}{labels}"
+    if not separates_missing or not dress_missing:
+        return None
+
+    separates_text = "、".join(CATEGORY_LABELS[c] for c in separates_missing)
+    dress_text = "、".join(CATEGORY_LABELS[c] for c in dress_missing)
+    return (
+        f"{INSUFFICIENT_NOTE_PREFIX}{separates_text}"
+        f"；连衣裙路线还缺{dress_text}"
+    )
