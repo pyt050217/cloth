@@ -67,3 +67,22 @@ def load_deepseek_settings(
             )
 
     return DeepSeekSettings(base_url=base_url, api_key=api_key, model=model)
+
+
+def load_cookie_secure(env: Mapping[str, str] | None = None) -> bool:
+    """`COOKIE_SECURE`：只有未设置、`0`、`1` 三种合法状态（MVD R6）。
+
+    其他取值一律报错（fail closed），避免把 `"true"` 之类误当成开启。
+    """
+    source = os.environ if env is None else env
+    raw = source.get("COOKIE_SECURE")
+    if raw is None or raw.strip() == "":
+        return False
+    value = raw.strip()
+    if value == "1":
+        return True
+    if value == "0":
+        return False
+    raise SettingsError(
+        "COOKIE_SECURE 只接受 0 或 1：请按部署环境显式设置，不做猜测。"
+    )

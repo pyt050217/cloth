@@ -41,3 +41,40 @@ def db(test_dsn, schema_sql):
     reset_public_schema(test_dsn, schema_sql)
     yield test_dsn
     reset_public_schema(test_dsn, schema_sql)
+
+
+@pytest.fixture()
+def api(db, monkeypatch):
+    """真实 PostgreSQL 测试库上的 FastAPI 应用。
+
+    连接工厂按请求打开测试库连接；请求成功即提交，异常即回滚。
+    `COOKIE_SECURE` 默认关闭，只有显式测试 Secure 属性时才打开。
+    """
+    from fastapi.testclient import TestClient
+
+    from app.api.deps import get_db
+    from app.db.connect import connect
+    from app.main import create_app
+
+    monkeypatch.delenv("COOKIE_SECURE", raising=False)
+    application = create_app()
+    application.state.dsn = db
+
+    def _test_db():
+        with connect(db) as conn:
+            yield conn
+            conn.commit()
+
+    application.dependency_overrides[get_db] = _test_db
+    with TestClient(application) as client:
+        yield client
+
+
+@pytest.fixture()
+def csrf(api):
+    """拿到 CSRF Cookie 与对应的请求头（所有写操作都要带）。"""
+    resp = api.get("/api/auth/csrf")
+    assert resp.status_code == 204
+    token = api.cookies.get("csrf_token")
+    assert token
+    return {"X-CSRF-Token": token}
