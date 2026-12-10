@@ -347,6 +347,22 @@ AI 图像识别 · 身材照片 · 商品检索与购买建议 · 未拥有单�
 | 2 | `outfit_plans` | **不增加 `adopted` 字段**；保存计划本身即代表用户已采纳。`wear_events.outfit_plan_id` 延后至 T2.5 API 设计时决定 |
 | 3 | `db-check` 输出 | 保留 `host:port/dbname`；**严禁**输出密码、完整 DSN、API Key 与 Token |
 
+### 11.6 T2.2 认证实现定案（2026-12-10）
+
+本节只记录**已经实现并有自动化测试**的口径，不改变 R6 的任何安全要求。
+
+| # | 事项 | 实现口径 |
+|---|---|---|
+| 1 | 密码 | PBKDF2-HMAC-SHA256、600000 次迭代、每用户独立 16 字节随机盐；验证走 `hmac.compare_digest`；用户不存在时也执行一次同等代价的哈希，避免用响应时间区分用户名是否存在 |
+| 2 | 会话令牌 | 32 字节 `secrets.token_urlsafe`；库内只存 SHA-256（`sessions.token_hash`），明文只存在于 Cookie |
+| 3 | 过期 | 7 天绝对过期；过期行在被出示时删除；`002_drop_session_expiry_check.sql` 删除「过期时间必须晚于创建时间」的 CHECK，使过期路径可测 |
+| 4 | Session 轮换 | 注册与登录成功后，先删掉浏览器带来的旧会话，再签发新令牌 |
+| 5 | 登出 | 删除库内会话 **且** 清除浏览器 Cookie；旧令牌重放返回 401 |
+| 6 | Cookie | `session_token`：`HttpOnly; SameSite=Lax; Path=/`；`Secure` 仅由 `COOKIE_SECURE=1` 开启。`COOKIE_SECURE` 只接受 `0`/`1`（未设置视为 `0`），其他取值启动即报错（fail closed） |
+| 7 | CSRF | 双提交 Cookie：`GET /api/auth/csrf` 下发非 HttpOnly 的 `csrf_token`（`SameSite=Lax`），所有 `POST/PUT/PATCH/DELETE` 必须在 `X-CSRF-Token` 头里回传同值；校验在**认证之前**的中间件里完成，跨站请求拿不到 401/403 差异来探测登录态 |
+| 8 | 身份来源 | 只从服务端会话解析；请求体、查询参数里的 `user_id` / `id` 一律不参与身份判定（有专门回归测试） |
+| 9 | 错误体 | 沿用 §5 固定集合，新增两个已登记代码：`username_taken`（409）、`csrf_failed`（403）；登录/CSRF 失败不透露哪一部分不匹配 |
+
 ---
 
 ## 12. 变更记录
@@ -357,3 +373,4 @@ AI 图像识别 · 身材照片 · 商品检索与购买建议 · 未拥有单�
 - **1.3（2026-12-10）：** 项目负责人确认 Look 合法结构为 **OR 路线**（§3.3）：分体路线「上衣+下装+鞋」与连衣裙路线「连衣裙+鞋」各自独立成立；连衣裙是替代路线、不是必需品类。分体路线完整时不提示缺连衣裙；连衣裙路线完整时不提示缺上衣/下装；两条都不完整时**分别**列出各路线缺项，不合并为四个必需品类。新增对应回归测试（`tests/test_core_looks.py`）。
 - **1.4（2026-12-10）：** 按 T2.1 审核意见新增 §11：测试库库名护栏（P0-1）、组合外键保证多用户关联完整性（P0-2）、`wash_status_source_event` 外键与「不存在循环」的核实结论（P1-3）；明确 `init-db` 只是初始 Schema 的幂等初始化、后续 DDL 必须走版本化迁移（`python -m app migrate`）。运行库通过非破坏迁移升级，未修改任何正式数据。
 - **1.5（2026-12-10）：** T2.1 最终审核通过，项目负责人对三个待决问题定案（§11.5）：①旧数据兼容采用 **Fail Closed**，迁移遇跨用户脏数据整体失败回滚，不自动隔离、不新增异常数据表；②`outfit_plans` **不增加 `adopted` 字段**（保存计划即代表用户已采纳），`wear_events.outfit_plan_id` 延后至 T2.5 决定；③`db-check` 保留 `host:port/dbname` 输出，但严禁输出密码、完整 DSN、API Key 与 Token。
+- **1.6（2026-12-10）：** 新增 §11.6 T2.2 认证实现定案：密码与会话令牌参数、7 天绝对过期、注册/登录轮换会话、登出双失效、Cookie 属性与 `COOKIE_SECURE` 严格取值、双提交 CSRF（在认证前校验）、身份只取自服务端会话、新增 `username_taken` 与 `csrf_failed` 两个错误码。PRD v2、brief、design.md 与已审核的 core / 数据库规则均未改动。
