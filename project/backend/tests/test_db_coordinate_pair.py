@@ -67,6 +67,9 @@ def _seed_already_at_002(dsn: str) -> None:
     `001_multi_user_integrity.sql` 是为**旧 schema** 写的（`alter table` 假定
     表已存在，且会重建被组合外键依赖的唯一键），在当前 schema.sql 之上重跑
     必然失败。真实升级路径就是「库已记录 001、002 → 只执行 003」。
+
+    注意要显式删除 003 与它建的新约束：`schema.sql` 现在会播种全部版本，
+    模拟「已到 002」必须把种子回退，不能只做 `on conflict do nothing`。
     """
     with connect(dsn) as conn, conn.cursor() as cur:
         cur.execute(
@@ -78,6 +81,22 @@ def _seed_already_at_002(dsn: str) -> None:
             "insert into schema_migrations (version) values "
             "('001_multi_user_integrity.sql'), ('002_drop_session_expiry_check.sql') "
             "on conflict do nothing"
+        )
+        cur.execute(
+            "delete from schema_migrations where version = %s", (MIGRATION,)
+        )
+        # 把约束退回 003 之前的样子，否则 003 无事可做、断言无从验证。
+        cur.execute(
+            "alter table locations drop constraint if exists "
+            "locations_coordinate_pair_not_half"
+        )
+        cur.execute(
+            "alter table locations drop constraint if exists locations_coordinate_pair"
+        )
+        cur.execute(
+            "alter table locations add constraint locations_coordinate_pair "
+            "check ((latitude is null and longitude is null) "
+            "or (latitude between -90 and 90 and longitude between -180 and 180))"
         )
         conn.commit()
 

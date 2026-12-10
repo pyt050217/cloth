@@ -200,3 +200,32 @@ create table if not exists event_logs (
 );
 
 create index if not exists event_logs_user_idx on event_logs (user_id, created_at);
+
+-- 迁移版本播种。
+--
+-- 为什么需要：本文件建出的结构**已经包含** 001 的全部成果（组合外键与
+-- `(user_id, id)` 唯一键），也就是「结构 = 跑完 001 之后」。但 init-db 原本
+-- 不写 schema_migrations，于是新库处于「结构领先于版本记录」的状态；再跑
+-- migrate 会重放 001，在
+--   alter table locations drop constraint locations_user_id_id_key
+-- 处撞上子表组合外键对该索引的依赖而失败。
+--
+-- 在这里播种，等于让 init-db 如实产出「结构已到此版本」的库，
+-- 使全新库的初始化路径与已有库的升级路径共享同一份版本事实。
+--
+-- 维护约定：**新增迁移时，必须同时把版本号加进下面的列表**。
+--   tests/test_db_init_and_migrate.py::test_schema_seeds_every_discovered_migration
+-- 会在忘记同步时立刻失败。
+--
+-- `on conflict do nothing` 保证 init-db 可重复执行（已有库不会被改动）。
+
+create table if not exists schema_migrations (
+    version     text primary key,
+    applied_at  timestamptz not null default now()
+);
+
+insert into schema_migrations (version) values
+    ('001_multi_user_integrity.sql'),
+    ('002_drop_session_expiry_check.sql'),
+    ('003_locations_coordinate_pair.sql')
+on conflict (version) do nothing;
