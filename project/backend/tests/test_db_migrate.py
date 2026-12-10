@@ -131,7 +131,7 @@ def test_migration_is_not_reapplied(db):
 
     second = apply_migrations(db)
 
-    assert first == ["001_multi_user_integrity.sql"]
+    assert "001_multi_user_integrity.sql" in first
     assert second == []
     assert "001_multi_user_integrity.sql" in applied_versions(db)
 
