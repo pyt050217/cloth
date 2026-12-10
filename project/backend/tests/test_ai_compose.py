@@ -109,17 +109,82 @@ def test_dress_route_is_valid():
     assert categories == ["dress", "shoes"]
 
 
-def test_empty_looks_follow_the_core_convention():
-    """`core.looks` 明确拒绝空列表（`no_looks`）；本层不另定规则。
+# ---- 空结果语义（T2.5.3-R）----
 
-    注意：T2.5.2 的 Prompt 目前告诉模型「组不出时返回空数组」，这与 Core
-    冲突。此处按 T2.5.3 的要求「遵循现有 Core 约定」处理，并把冲突报告给
-    负责人，不擅自改 Prompt 或 Core。
+
+def test_empty_output_with_insufficient_candidates_is_a_valid_empty_result():
+    """候选确实组不出完整穿搭时，空 looks 是**合法结果**，不是错误。
+
+    判据来自 Core：`compute_insufficient_note()` 返回非 None 即表示
+    两条路线都不完整。此时把 Core 算出的说明原样返回，调用方可展示
+    「候选衣物不足」而不是 502。
     """
+    insufficient = {"top-1": Category.TOP, "shoes-1": Category.SHOES}
+
+    result = _compose(_parsed(), candidates=insufficient)
+
+    assert result.looks == ()
+    assert result.insufficient_note is not None
+    assert "下装" in result.insufficient_note
+
+
+def test_empty_output_with_an_empty_candidate_set_is_a_valid_empty_result():
+    result = compose_looks(_parsed(), _ai_candidates({}))
+
+    assert result.looks == ()
+    assert result.insufficient_note is not None
+    assert "上衣" in result.insufficient_note
+
+
+def test_empty_output_with_sufficient_candidates_is_still_rejected():
+    """候选够用却返回空数组 = 模型没干活，仍按 `no_looks` 拒绝。"""
     with pytest.raises(LookViolation) as exc:
         _compose(_parsed())
 
     assert exc.value.reason == "no_looks"
+
+
+def test_empty_output_with_only_the_dress_route_complete_is_rejected():
+    """连衣裙路线完整也算「够用」：返回空数组仍应被拒绝。"""
+    only_dress = {"dress-1": Category.DRESS, "shoes-1": Category.SHOES}
+
+    with pytest.raises(LookViolation) as exc:
+        _compose(_parsed(), candidates=only_dress)
+
+    assert exc.value.reason == "no_looks"
+
+
+def test_empty_result_note_comes_from_core_not_from_us():
+    """空结果的说明必须与 Core 对同一候选集的判定逐字相同。"""
+    from app.core.looks import compute_insufficient_note
+
+    partial = {"top-1": Category.TOP}
+
+    result = _compose(_parsed(), candidates=partial)
+
+    assert result.insufficient_note == compute_insufficient_note(
+        build_core_candidates(_ai_candidates(partial))
+    )
+
+
+def test_empty_result_never_returns_a_model_supplied_note():
+    content = '{"looks": [], "insufficient_note": "模型瞎编"}'
+    parsed = LookOutputParser().parse(content)
+
+    result = compose_looks(parsed, _ai_candidates({"top-1": Category.TOP}))
+
+    assert result.insufficient_note != "模型瞎编"
+
+
+def test_empty_looks_still_go_through_the_whitelist():
+    """空 looks 时没有 ID 可越界，但候选映射自身不一致仍要拒绝。"""
+    conflicting = (
+        AiCandidate(garment_id="x", category="top", wash_status="available"),
+        AiCandidate(garment_id="x", category="bottom", wash_status="available"),
+    )
+
+    with pytest.raises(CandidateMismatch):
+        compose_looks(_parsed(), conflicting)
 
 
 # ---- 候选集白名单 ----
@@ -164,14 +229,6 @@ def test_empty_candidate_set_rejects_any_id():
         _compose(_parsed(("top-1", "bottom-1", "shoes-1")), candidates={})
 
 
-def test_empty_looks_on_an_empty_candidate_set_is_rejected_by_core():
-    """空候选集 + 空 looks：Core 先报 no_looks。"""
-    with pytest.raises(LookViolation) as exc:
-        compose_looks(ParsedOutput(looks=()), _ai_candidates({}))
-
-    assert exc.value.reason == "no_looks"
-
-
 # ---- 品类结构 ----
 
 
@@ -212,7 +269,10 @@ def test_more_than_three_looks_is_rejected_by_core():
 
 
 def test_reusing_a_garment_across_looks_is_allowed():
-    """T2.5.3 明确不新增跨套去重；Core 对各套独立校验。"""
+    """产品决策（T2.5.3-R）：不同 Look 之间允许复用同一件衣物。
+
+    三套是供用户选择的替代方案，同一条牛仔裤出现在两套里是合理的。
+    """
     result = _compose(
         _parsed(
             ("top-1", "bottom-1", "shoes-1"),
@@ -223,6 +283,57 @@ def test_reusing_a_garment_across_looks_is_allowed():
     assert len(result.looks) == 2
     assert result.looks[0].items[0].garment_id == "top-1"
     assert result.looks[1].items[0].garment_id == "top-1"
+
+
+def test_identical_looks_cannot_be_used_to_pad_the_count():
+    """产品决策：不允许用完全相同的 Look 凑数。
+
+    三套是替代方案，两套一模一样等于只给了一套。Core 不做跨套去重，
+    所以这条只能在 compose 层实现（不改 core/looks.py）。
+    """
+    with pytest.raises(CandidateMismatch) as exc:
+        _compose(
+            _parsed(
+                ("top-1", "bottom-1", "shoes-1"),
+                ("top-1", "bottom-1", "shoes-1"),
+            )
+        )
+
+    assert "重复" in str(exc.value) or "相同" in str(exc.value)
+
+
+def test_identical_look_detection_ignores_item_order():
+    """同一组衣物的顺序不同仍是同一套，不能借此规避。"""
+    with pytest.raises(CandidateMismatch):
+        _compose(
+            _parsed(
+                ("top-1", "bottom-1", "shoes-1"),
+                ("shoes-1", "top-1", "bottom-1"),
+            )
+        )
+
+
+def test_identical_garment_sets_with_different_reasons_are_still_duplicates():
+    """只换理由不换衣物，仍是同一套。"""
+    parsed = ParsedOutput(
+        looks=(
+            ParsedLook(garment_ids=("top-1", "bottom-1", "shoes-1"), reason="甲"),
+            ParsedLook(garment_ids=("top-1", "bottom-1", "shoes-1"), reason="乙"),
+        )
+    )
+    with pytest.raises(CandidateMismatch):
+        compose_looks(parsed, _ai_candidates())
+
+
+def test_distinct_looks_are_not_flagged_as_duplicates():
+    result = _compose(
+        _parsed(
+            ("top-1", "bottom-1", "shoes-1"),
+            ("top-2", "bottom-1", "shoes-2"),
+            ("dress-1", "shoes-1"),
+        )
+    )
+    assert len(result.looks) == 3
 
 
 # ---- insufficient_note ----

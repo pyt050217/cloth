@@ -293,6 +293,21 @@ def test_system_prompt_still_asks_the_model_to_report_fewer_than_three():
     assert "如实返回实际能组出的套数" in SYSTEM_PROMPT
 
 
+def test_system_prompt_allows_reusing_a_garment_across_looks():
+    """产品决策（T2.5.3-R）：不同套之间可以复用同一件衣物。"""
+    assert "不同套" in SYSTEM_PROMPT or "多套之间" in SYSTEM_PROMPT
+    assert "复用" in SYSTEM_PROMPT or "重复使用" in SYSTEM_PROMPT
+
+
+def test_system_prompt_forbids_identical_looks_used_as_filler():
+    """三套是替代方案，不能用完全相同的搭配凑数。"""
+    assert "完全相同" in SYSTEM_PROMPT or "一模一样" in SYSTEM_PROMPT
+
+
+def test_system_prompt_forbids_duplicates_within_one_look():
+    assert "同一套" in SYSTEM_PROMPT
+
+
 def test_prompts_never_contain_the_api_key():
     key = "sk-should-never-appear"
     prompt = build_user_prompt(_ai_input())

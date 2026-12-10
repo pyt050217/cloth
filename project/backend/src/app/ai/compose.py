@@ -10,8 +10,12 @@
 3. **计算缺项说明**：调用 `core.looks.compute_insufficient_note()`，
    不信任模型给的 `insufficient_note`（MVD R3）。
 
-刻意**不**在这里实现：品类组合判断、数量上限、同套去重、跨套去重。
+刻意**不**在这里实现：品类组合判断、数量上限、同套去重。
 这些都来自 `core.looks`，重复实现会导致两处规则漂移。
+
+唯一在此实现的业务规则是「禁止完全相同的 Look 凑数」（T2.5.3-R 产品决策），
+因为 `core.looks` 对每套独立校验、不做跨套比较，不设此检查就无处安放。
+跨套**复用部分**衣物是允许的——三套是替代方案，共用一条牛仔裤很正常。
 """
 
 from __future__ import annotations
@@ -110,13 +114,51 @@ def _to_core_raw(
     ]
 
 
+def _check_distinct_looks(parsed: ParsedOutput) -> None:
+    """禁止用完全相同的 Look 凑数（产品决策 T2.5.3-R）。
+
+    三套是供用户选择的**替代方案**：两套一模一样等于只给了一套。
+    `core.looks` 对每套独立校验、不做跨套去重，所以这条只能在桥接层实现，
+    不改 Core。
+
+    判决口径：按「衣物的多重集合」比较，忽略顺序与 `reason`——
+    只换理由不换衣物仍是同一套。跨套**复用部分**衣物是允许的，
+    只有整套完全相同才拒绝。
+    """
+    seen: dict[frozenset[str], int] = {}
+    for index, look in enumerate(parsed.looks):
+        key = frozenset(look.garment_ids)
+        if key in seen:
+            raise CandidateMismatch(
+                f"looks[{index}] 与 looks[{seen[key]}] 是完全相同的搭配，"
+                "不能用重复的 Look 凑数"
+            )
+        seen[key] = index
+
+
 def compose_looks(
     parsed: ParsedOutput,
     candidates: Iterable[AiCandidate],
 ) -> ComposeResult:
-    """校验并桥接。任一步失败都抛异常，绝不返回"部分成功"的结果。"""
+    """校验并桥接。任一步失败都抛异常，绝不返回"部分成功"的结果。
+
+    空 looks 的语义（T2.5.3-R）：
+    - 候选确实组不出任何完整穿搭 → 这是**合法结果**，返回空套 + Core 算的说明；
+    - 候选够用却返回空 → 模型没干活，按 Core 的 `no_looks` 拒绝。
+    判据完全来自 Core 的 `compute_insufficient_note()`，本层不自己算缺口。
+    """
     core_candidates = build_core_candidates(candidates)
     _check_whitelist(parsed, core_candidates)
+
+    if not parsed.looks:
+        note = compute_insufficient_note(core_candidates)
+        if note is not None:
+            # Core 说两条路线都不完整：空结果就是正确答案。
+            return ComposeResult(looks=(), insufficient_note=note)
+        # 候选够用却给了空数组：交给 Core 抛 no_looks，保持错误口径统一。
+        parse_looks([], core_candidates)
+
+    _check_distinct_looks(parsed)
 
     looks = parse_looks(_to_core_raw(parsed, core_candidates), core_candidates)
 
