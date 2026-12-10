@@ -299,9 +299,52 @@ AI 图像识别 · 身材照片 · 商品检索与购买建议 · 未拥有单�
 
 ---
 
-## 11. 变更记录
+## 11. 数据库：测试护栏、多用户完整性与迁移
+
+### 11.1 测试库护栏（P0-1）
+
+| 步骤 | 规则 |
+|---|---|
+| 1 | `TEST_DATABASE_URL` 必须存在 |
+| 2 | 实际建立连接后执行 `select current_database()` |
+| 3 | 库名必须严格等于 `ai_wardrobe_test` |
+| 4 | 不符合时在**任何 `DROP` 之前**终止 |
+| 5 | 保留 `TEST_DATABASE_URL` 与 `DATABASE_URL` 不同的检查（回环地址写法归一） |
+
+第 3 步独立于 `DATABASE_URL` 是否存在：没有运行库变量时也不会跳过库名检查。
+清理入口只有 `app.db.schema.reset_public_schema()`，它先验证库名再执行 DDL。
+
+### 11.2 多用户关联完整性（P0-2）
+
+父表补 `unique (user_id, id)`；子表一律用组合外键：
+
+| 表 | 组合外键 |
+|---|---|
+| `garments` | `(user_id, location_id) → locations(user_id, id)` |
+| `outfit_plans` | `(user_id, location_id) → locations(user_id, id)` |
+| `outfit_plan_items` | `(user_id, plan_id) → outfit_plans(user_id, id)`、`(user_id, garment_id) → garments(user_id, id)` |
+| `wear_event_items` | `(user_id, event_id) → wear_events(user_id, id)`、`(user_id, garment_id) → garments(user_id, id)` |
+
+效果：数据库层面阻止用户 A 的计划/事件关联用户 B 的衣物或地点，不依赖应用层自觉。
+
+### 11.3 `wash_status_source_event` 外键（P1-3）
+
+该字段曾被误判为「会形成循环外键」。核实结论：**不存在循环**。两个列（`event_id`、`wash_status_source_event`）各自引用 `wear_events`，属于同一子表对同一父表的多重引用，PostgreSQL 完全支持。
+现已添加 `(user_id, wash_status_source_event) → wear_events(user_id, id) ON DELETE RESTRICT`，并测试：不存在的来源事件被拒绝、跨用户来源事件被拒绝、被引用的事件不能删除。
+
+### 11.4 初始化与迁移的边界（必须遵守）
+
+- `python -m app init-db` 是**初始 Schema 的幂等初始化**，`schema.sql` 全部使用 `if not exists`，**不是数据库迁移工具**，不能表达「修改已有列/约束」。
+- 任何 DDL 变更必须新增 `src/app/db/migrations/NNN_描述.sql`，用 `python -m app migrate` 执行；已应用版本记录在 `schema_migrations` 表，每个迁移单事务、失败整体回滚。
+- 首个迁移 `001_multi_user_integrity.sql` 以非破坏方式升级旧结构（不删表、不删数据，只加列并从父表回填后再加约束）。
+- 若旧数据本身违反新约束，迁移会失败并回滚，不会静默保留违规数据。
+
+---
+
+## 12. 变更记录
 
 - **1.0（2026-12-09）：** 依据阶段一评审 R1–R10 修订；确认 X1–X12 偏离；登记 AGENTS.md 处理口径；确定计数、CPW、模型超时、隐私四项精确语义。
 - **1.1（2026-12-09）：** 按开工前要求重写撤销协议（MVD R4、§6.3）：引入 `wash_state_version`、链起始状态与 `chain_version_baseline`；作废「连撤两条可能停在待洗」的旧行为；新增 4 个强制测试（单事件、多事件、用户手动修改后、重复撤销）。
 - **1.2（2026-12-10）：** 修正模型接入：确认使用课程提供的 OpenAI 兼容代理（Base URL `DEEPSEEK_BASE_URL`），**不再请求 `https://api.deepseek.com`**；D2 与 §7 同步改为三环境变量（`DEEPSEEK_BASE_URL` / `DEEPSEEK_API_KEY` / `DEEPSEEK_MODEL`）、`chat_template_kwargs={"thinking": false}`、标准库 `urllib`、真实调用通过前不得宣称 AI 接入完成。原 PRD v2 未改动。
 - **1.3（2026-12-10）：** 项目负责人确认 Look 合法结构为 **OR 路线**（§3.3）：分体路线「上衣+下装+鞋」与连衣裙路线「连衣裙+鞋」各自独立成立；连衣裙是替代路线、不是必需品类。分体路线完整时不提示缺连衣裙；连衣裙路线完整时不提示缺上衣/下装；两条都不完整时**分别**列出各路线缺项，不合并为四个必需品类。新增对应回归测试（`tests/test_core_looks.py`）。
+- **1.4（2026-12-10）：** 按 T2.1 审核意见新增 §11：测试库库名护栏（P0-1）、组合外键保证多用户关联完整性（P0-2）、`wash_status_source_event` 外键与「不存在循环」的核实结论（P1-3）；明确 `init-db` 只是初始 Schema 的幂等初始化、后续 DDL 必须走版本化迁移（`python -m app migrate`）。运行库通过非破坏迁移升级，未修改任何正式数据。
