@@ -76,7 +76,7 @@ def _cmd_db_check(connect: Callable[[str], None]) -> int:
 
 
 def _cmd_init_db(apply_schema: Callable[[str], None]) -> int:
-    """建表；schema.sql 全部为 `if not exists`，重复执行安全。"""
+    """初始 Schema 的幂等初始化（不是迁移工具，见 MVD §12）。"""
     dsn = load_database_url()
     secrets = _secrets_in(dsn)
     try:
@@ -89,6 +89,34 @@ def _cmd_init_db(apply_schema: Callable[[str], None]) -> int:
         return EXIT_ERROR
     print(f"init-db 完成（{_describe_dsn(dsn)}）：已存在的表保持不变")
     return EXIT_OK
+
+
+def _cmd_migrate(apply_migrations: Callable[[str], list[str]]) -> int:
+    """执行尚未应用的版本化迁移。"""
+    dsn = load_database_url()
+    secrets = _secrets_in(dsn)
+    try:
+        applied = apply_migrations(dsn)
+    except Exception as exc:  # noqa: BLE001
+        print(
+            f"migrate 失败（{_describe_dsn(dsn)}）：{_redact(str(exc), secrets)}",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
+
+    if not applied:
+        print(f"migrate 完成（{_describe_dsn(dsn)}）：没有待应用的迁移")
+    else:
+        print(
+            f"migrate 完成（{_describe_dsn(dsn)}）：已应用 {', '.join(applied)}"
+        )
+    return EXIT_OK
+
+
+def _default_apply_migrations(url: str) -> list[str]:
+    from app.db.migrate import apply_migrations
+
+    return apply_migrations(url)
 
 
 def _secrets_in(dsn: str) -> list[str]:
@@ -132,7 +160,8 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
     sub.add_parser("db-check", help="检查数据库连接（不打印密码）")
-    sub.add_parser("init-db", help="建表（T2.1 提供）")
+    sub.add_parser("init-db", help="初始 Schema 幂等初始化（不是迁移工具）")
+    sub.add_parser("migrate", help="执行版本化迁移（src/app/db/migrations）")
     sub.add_parser("check", help="运行 core 冒烟检查后退出")
     return parser
 
@@ -141,6 +170,7 @@ def main(
     argv: list[str] | None = None,
     connect: Callable[[str], None] | None = None,
     apply_schema: Callable[[str], None] | None = None,
+    apply_migrations: Callable[[str], list[str]] | None = None,
 ) -> int:
     args = build_parser().parse_args(argv)
 
@@ -149,6 +179,8 @@ def main(
             return _cmd_db_check(connect or _default_connect)
         if args.command == "init-db":
             return _cmd_init_db(apply_schema or _default_apply_schema)
+        if args.command == "migrate":
+            return _cmd_migrate(apply_migrations or _default_apply_migrations)
         if args.command == "check":
             return _cmd_check()
     except SettingsError as exc:

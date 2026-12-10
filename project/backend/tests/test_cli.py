@@ -131,3 +131,50 @@ def test_init_db_failure_is_reported_without_dsn(monkeypatch, capsys):
     captured = capsys.readouterr()
     assert code == cli.EXIT_ERROR
     assert "PaSSw0rd-secret" not in captured.err
+
+
+def test_migrate_reports_applied_versions(monkeypatch, capsys):
+    dsn = "postgresql://u:PaSSw0rd-secret@127.0.0.1:5432/ai_wardrobe"
+    monkeypatch.setenv("DATABASE_URL", dsn)
+
+    calls = []
+    code = cli.main(
+        ["migrate"],
+        apply_migrations=lambda url: calls.append(url) or ["001_x.sql"],
+    )
+
+    out = capsys.readouterr().out
+    assert code == cli.EXIT_OK
+    assert calls == [dsn]
+    assert "001_x.sql" in out
+    assert "PaSSw0rd-secret" not in out
+
+
+def test_migrate_with_nothing_pending(monkeypatch, capsys):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@127.0.0.1:5432/ai_wardrobe")
+
+    code = cli.main(["migrate"], apply_migrations=lambda _url: [])
+
+    assert code == cli.EXIT_OK
+    assert "没有待应用的迁移" in capsys.readouterr().out
+
+
+def test_migrate_failure_hides_dsn(monkeypatch, capsys):
+    dsn = "postgresql://u:PaSSw0rd-secret@127.0.0.1:5432/ai_wardrobe"
+    monkeypatch.setenv("DATABASE_URL", dsn)
+
+    def failing(_url):
+        raise OSError("boom " + dsn)
+
+    code = cli.main(["migrate"], apply_migrations=failing)
+
+    captured = capsys.readouterr()
+    assert code == cli.EXIT_ERROR
+    assert "PaSSw0rd-secret" not in captured.err
+
+
+def test_help_lists_migrate(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+
+    assert "migrate" in capsys.readouterr().out
