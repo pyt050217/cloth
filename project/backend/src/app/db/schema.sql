@@ -24,8 +24,7 @@ create table if not exists sessions (
     user_id       uuid not null references users (id) on delete cascade,
     token_hash    bytea not null unique,
     created_at    timestamptz not null default now(),
-    expires_at    timestamptz not null,
-    constraint sessions_expiry_after_creation check (expires_at > created_at)
+    expires_at    timestamptz not null
 );
 
 create index if not exists sessions_user_id_idx on sessions (user_id);

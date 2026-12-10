@@ -133,6 +133,24 @@ def test_sessions_store_only_token_hash(db):
     assert "token" not in columns
 
 
+def test_sessions_accept_an_expired_row_so_expiry_is_testable(db):
+    """过期时间由应用层控制；数据库不得把「已过期会话」挡在 INSERT 之外。"""
+    from datetime import datetime, timedelta, timezone
+
+    with connect(db) as conn, conn.cursor() as cur:
+        cur.execute(
+            "insert into users (username, password_hash, salt, iterations) "
+            "values ('exp-y', %s, %s, 1) returning id",
+            (b"\x00", b"\x00"),
+        )
+        user_id = cur.fetchone()[0]
+        cur.execute(
+            "insert into sessions (user_id, token_hash, expires_at) "
+            "values (%s, %s, %s)",
+            (user_id, b"expired", datetime.now(timezone.utc) - timedelta(hours=1)),
+        )
+
+
 def test_users_store_password_hash_not_password(db):
     columns = _columns(db, "users")
 
