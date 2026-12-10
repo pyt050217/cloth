@@ -11,6 +11,7 @@ from fastapi import FastAPI
 from app import __version__
 from app.api.auth import router as auth_router
 from app.api.errors import register_error_handlers
+from app.api.garments import router as garments_router
 from app.api.middleware import CsrfMiddleware
 from app.core import ping
 
@@ -24,6 +25,7 @@ def create_app() -> FastAPI:
     application.add_middleware(CsrfMiddleware)
     register_error_handlers(application)
     application.include_router(auth_router)
+    application.include_router(garments_router)
 
     @application.get("/")
     def root() -> dict[str, str]:
