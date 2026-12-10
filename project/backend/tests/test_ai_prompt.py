@@ -145,6 +145,28 @@ def test_pending_wash_garments_are_flagged_not_laundered():
     assert payload["wash_status"] == "needs_wash"
 
 
+def test_wash_status_reaches_the_user_prompt():
+    """wash_status 必须真的出现在发给模型的内容里，而不只是存在于对象上。"""
+    prompt = build_user_prompt(
+        _ai_input(
+            candidates=(
+                AiCandidate.from_garment(
+                    _garment(wash_status=WashStatus.NEEDS_WASH)
+                ),
+                AiCandidate.from_garment(
+                    _garment(
+                        id="44444444-4444-4444-4444-444444444444",
+                        wash_status=WashStatus.AVAILABLE,
+                    )
+                ),
+            )
+        )
+    )
+
+    assert "待洗" in prompt
+    assert "可穿" in prompt
+
+
 def test_weather_is_optional():
     payload = _ai_input(weather=None).as_dict()
     assert payload["weather"] is None
@@ -253,6 +275,22 @@ def test_user_prompt_declares_the_json_shape():
     prompt = build_user_prompt(_ai_input())
     assert "looks" in prompt
     assert "garment_ids" in prompt
+    assert "reason" in prompt
+
+
+def test_prompts_no_longer_ask_the_model_for_insufficient_note():
+    """协议修订（T2.5.2-R）：缺项说明由规则引擎算，不向模型索要。"""
+    for prompt in (SYSTEM_PROMPT, build_user_prompt(_ai_input())):
+        assert "insufficient_note" not in prompt
+
+
+def test_system_prompt_forbids_claiming_a_dirty_garment_is_clean():
+    assert "不得把它描述为干净" in SYSTEM_PROMPT or "不得描述为干净" in SYSTEM_PROMPT
+
+
+def test_system_prompt_still_asks_the_model_to_report_fewer_than_three():
+    """模型仍要如实少给；只是不再额外输出说明文字。"""
+    assert "如实返回实际能组出的套数" in SYSTEM_PROMPT
 
 
 def test_prompts_never_contain_the_api_key():
@@ -278,6 +316,9 @@ def test_prompts_never_contain_identity_or_location_data():
 
 
 # ---- 输出解析 ----
+#
+# 协议修订（T2.5.2-R）：模型**不再**输出 insufficient_note。
+# 缺项说明由规则引擎在调用模型前算出（MVD R3），不依赖模型输出。
 
 
 def _content(**overrides) -> str:
@@ -287,8 +328,7 @@ def _content(**overrides) -> str:
                 "garment_ids": ["g-top", "g-bottom", "g-shoes"],
                 "reason": "天气偏凉，适合通勤",
             }
-        ],
-        "insufficient_note": None,
+        ]
     }
     payload.update(overrides)
     return json.dumps(payload, ensure_ascii=False)
@@ -318,13 +358,11 @@ def test_parses_two_looks():
         looks=[
             {"garment_ids": ["a1", "b1", "c1"], "reason": "一"},
             {"garment_ids": ["a2", "b2", "c2"], "reason": "二"},
-        ],
-        insufficient_note="候选衣物不足：缺少帽子",
+        ]
     )
     result = _parse(content)
 
     assert len(result.looks) == 2
-    assert result.insufficient_note == "候选衣物不足：缺少帽子"
 
 
 def test_parses_one_look():
@@ -332,11 +370,24 @@ def test_parses_one_look():
     assert len(result.looks) == 1
 
 
-def test_parses_zero_looks_with_a_note():
-    result = _parse(_content(looks=[], insufficient_note="候选衣物不足：缺少鞋"))
-
+def test_parses_zero_looks():
+    result = _parse(_content(looks=[]))
     assert result.looks == ()
-    assert result.insufficient_note == "候选衣物不足：缺少鞋"
+
+
+def test_output_has_no_insufficient_note_field():
+    """模型输出协议里已没有 insufficient_note；解析结果也不再携带它。"""
+    result = _parse(_content())
+
+    assert not hasattr(result, "insufficient_note")
+
+
+def test_parser_ignores_a_model_supplied_insufficient_note():
+    """模型自作主张给了 note 也只是未知字段，被忽略，不进入结果。"""
+    content = _content(insufficient_note="候选衣物不足：缺少鞋")
+    result = _parse(content)
+
+    assert not hasattr(result, "insufficient_note")
 
 
 def test_rejects_empty_content():
@@ -362,6 +413,8 @@ def test_rejects_a_non_object_top_level():
 
 def test_rejects_missing_looks_field():
     with pytest.raises(OutputFormatError):
+        _parse('{"reason": "x"}')
+    with pytest.raises(OutputFormatError):
         _parse('{"insufficient_note": null}')
 
 
@@ -375,11 +428,12 @@ def test_rejects_looks_that_is_not_a_list():
 @pytest.mark.parametrize(
     "look",
     [
-        {"garment_ids": "a,b,c"},
-        {"garment_ids": [1, 2, 3]},
-        {"garment_ids": [None]},
-        {"garment_ids": []},
+        {"garment_ids": "a,b,c", "reason": "x"},
+        {"garment_ids": [1, 2, 3], "reason": "x"},
+        {"garment_ids": [None], "reason": "x"},
+        {"garment_ids": [], "reason": "x"},
         {"garment_ids": ["a", "b", "c"], "reason": 42},
+        {"reason": "缺少 garment_ids"},
         {},
         "not-an-object",
     ],
@@ -389,19 +443,20 @@ def test_rejects_malformed_looks(look):
         _parse(json.dumps({"looks": [look]}))
 
 
-def test_missing_reason_is_allowed_and_becomes_none():
-    result = _parse(
-        _content(looks=[{"garment_ids": ["a1", "b1", "c1"]}])
-    )
-    assert result.looks[0].reason is None
+@pytest.mark.parametrize("missing", [{}, {"reason": None}])
+def test_rejects_a_missing_or_null_reason(missing):
+    """协议修订：reason 现在是必需字段，缺失或为 null 都要拒绝。"""
+    look = {"garment_ids": ["a1", "b1", "c1"]}
+    look.update(missing)
+
+    with pytest.raises(OutputFormatError):
+        _parse(json.dumps({"looks": [look]}))
 
 
-def test_missing_insufficient_note_is_allowed():
-    assert _parse('{"looks": []}').insufficient_note is None
-
-
-def test_null_insufficient_note_is_allowed():
-    assert _parse(_content(insufficient_note=None)).insufficient_note is None
+@pytest.mark.parametrize("blank", ["", "   ", "\n\t "])
+def test_rejects_a_blank_reason(blank):
+    with pytest.raises(OutputFormatError):
+        _parse(json.dumps({"looks": [{"garment_ids": ["a1"], "reason": blank}]}))
 
 
 def test_unknown_top_level_fields_are_ignored():
@@ -421,21 +476,21 @@ def test_unknown_top_level_fields_are_ignored():
 
 def test_parser_does_not_validate_candidate_membership():
     """T2.5.3 的职责：解析器**不**判断 ID 是否在候选集内。"""
-    result = _parse(_content(looks=[{"garment_ids": ["nobody-knows"]}]))
+    result = _parse(_content(looks=[{"garment_ids": ["nobody-knows"], "reason": "x"}]))
     assert result.looks[0].garment_ids == ("nobody-knows",)
 
 
 def test_parser_does_not_validate_look_count_upper_bound():
     """超过 3 套属于业务规则（core.MAX_LOOKS），解析器不拦。"""
     content = _content(
-        looks=[{"garment_ids": [f"g{i}"]} for i in range(5)]
+        looks=[{"garment_ids": [f"g{i}"], "reason": "x"} for i in range(5)]
     )
     assert len(_parse(content).looks) == 5
 
 
 def test_parser_does_not_validate_category_structure():
     """品类组合是否合法属 core.looks，解析器只认结构。"""
-    result = _parse(_content(looks=[{"garment_ids": ["only-top"]}]))
+    result = _parse(_content(looks=[{"garment_ids": ["only-top"], "reason": "x"}]))
     assert result.looks[0].garment_ids == ("only-top",)
 
 

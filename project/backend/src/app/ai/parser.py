@@ -1,16 +1,21 @@
 """结构化输出解析（T2.5.2）。
 
-只负责**格式与结构**：
+协议（T2.5.2-R 修订）：
+模型**只**输出 `looks`，每套含 `garment_ids` 与 `reason`。
+缺项说明 `insufficient_note` 由规则引擎在调用模型**之前**算出（MVD R3），
+不依赖模型输出，因此这里既不解析也不返回它。
+
+本模块只负责**格式与结构**：
 - JSON 语法是否合法；
 - 顶层是否为对象、是否有 `looks`；
-- `looks` 是否为非空/可为空的数组；
-- 每项的 `garment_ids` 是否为字符串数组、`reason` 是否为字符串或缺失。
+- `looks` 是否为数组；
+- 每项的 `garment_ids` 是否为非空字符串数组、`reason` 是否为非空字符串。
 
 **不负责**业务验证（那是 T2.5.3）：
 - ID 是否属于候选集；
 - 品类组合是否合法；
 - Look 数量是否超过 3；
-- 是否满足三套的业务一致性。
+- 同套/跨套重复衣物（同套去重已在 `core.looks` 实现，不在此重复）。
 
 解析器不调模型、不碰网络、不碰数据库——它只吃一个字符串。
 """
@@ -31,13 +36,18 @@ class ParsedLook:
     """一套 Look 的原始结构；`garment_ids` 顺序保留。"""
 
     garment_ids: tuple[str, ...]
-    reason: str | None = None
+    reason: str
 
 
 @dataclass(frozen=True)
 class ParsedOutput:
+    """解析结果。
+
+    刻意**不含** `insufficient_note`：它由规则引擎计算（MVD R3），
+    不属于模型输出协议。
+    """
+
     looks: tuple[ParsedLook, ...]
-    insufficient_note: str | None = None
 
 
 class LookOutputParser:
@@ -65,13 +75,9 @@ class LookOutputParser:
         looks = tuple(
             self._parse_look(raw, index) for index, raw in enumerate(raw_looks)
         )
-
-        note = data.get("insufficient_note")
-        if note is not None and not isinstance(note, str):
-            raise OutputFormatError("insufficient_note 必须是字符串或 null")
-
-        # 未知字段直接忽略：这是向前兼容的选择，不让模型多给一个字段就失败。
-        return ParsedOutput(looks=looks, insufficient_note=note)
+        # 未知字段（含模型自作主张的 insufficient_note）直接忽略：
+        # 向前兼容的选择，不让模型多给一个字段就整份失败。
+        return ParsedOutput(looks=looks)
 
     def _parse_look(self, raw: Any, index: int) -> ParsedLook:
         if not isinstance(raw, Mapping):
@@ -93,9 +99,12 @@ class LookOutputParser:
                 )
             ids.append(value)
 
-        reason = raw.get("reason")
-        if reason is not None and not isinstance(reason, str):
-            raise OutputFormatError(f"looks[{index}].reason 必须是字符串或缺失")
+        # 协议修订：reason 现在是必需的非空字符串。
+        if "reason" not in raw:
+            raise OutputFormatError(f"looks[{index}] 缺少 reason")
+        reason = raw["reason"]
+        if not isinstance(reason, str) or not reason.strip():
+            raise OutputFormatError(f"looks[{index}].reason 必须是非空字符串")
 
         return ParsedLook(garment_ids=tuple(ids), reason=reason)
 
