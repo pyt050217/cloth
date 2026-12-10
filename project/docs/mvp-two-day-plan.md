@@ -248,9 +248,10 @@ T2.5（事务与并发）是本计划最重的一环，宁可多留 30 分钟也
 
 | 方法 | 路径 | 请求（JSON） | 成功 | 失败 |
 |---|---|---|---|---|
-| POST | `/api/auth/register` | `{username, password}` | 201 `{user}` | 400 校验 / 409 重名 |
-| POST | `/api/auth/login` | `{username, password}` | 200 `{user}` + Cookie | 401 |
-| POST | `/api/auth/logout` | — | 204 | 401 |
+| GET | `/api/auth/csrf` | — | 204 + `csrf_token` Cookie（非 HttpOnly） | — |
+| POST | `/api/auth/register` | `{username, password}` | 201 `{user}` + 会话 Cookie | 400 校验 / 409 `username_taken` / 403 `csrf_failed` |
+| POST | `/api/auth/login` | `{username, password}` | 200 `{user}` + 会话 Cookie | 401 / 403 `csrf_failed` |
+| POST | `/api/auth/logout` | — | 204 | 401 / 403 `csrf_failed` |
 | GET | `/api/auth/me` | — | 200 `{user}` | 401 |
 | GET | `/api/locations` | — | 200 `{locations}` | 401 |
 | POST | `/api/locations` | `{name, city, latitude, longitude}` | 201 `{location}` | 400 |
@@ -267,7 +268,20 @@ T2.5（事务与并发）是本计划最重的一环，宁可多留 30 分钟也
 | DELETE | `/api/wears/{id}` | — | 200 `{wear_event}` | 404 |
 
 **错误体统一：** `{"error": "<稳定代码>", "message": "<可读中文>", "details"?: {...}}`
-`error` 取值固定集合：`validation_error`、`unauthorized`、`not_found`、`daily_limit_reached`、`model_unavailable`、`model_output_invalid`、`weather_unavailable`。
+`error` 取值固定集合：`validation_error`、`unauthorized`、`not_found`、`daily_limit_reached`、`model_unavailable`、`model_output_invalid`、`weather_unavailable`、`username_taken`、`csrf_failed`。
+
+### 5.1 认证与会话调用约定（T2.2 定案）
+
+| 项 | 约定 |
+|---|---|
+| 取 CSRF | 任何注册/登录请求**之前**，先 `GET /api/auth/csrf`；它下发非 HttpOnly 的 `csrf_token` Cookie（`SameSite=Lax`） |
+| 写请求头 | 所有 `POST` / `PUT` / `PATCH` / `DELETE` 必须带 `X-CSRF-Token`，值与 `csrf_token` Cookie 相同；否则 403 `csrf_failed` |
+| 读请求 | `GET` 不需要 CSRF |
+| 校验顺序 | CSRF 在认证之前校验，未登录的跨站写请求得到 403 而不是 401 |
+| 会话 Cookie | `session_token`，`HttpOnly; SameSite=Lax; Path=/`；`Secure` 仅当 `COOKIE_SECURE=1` |
+| 过期 | 7 天绝对过期；过期会话被出示时即删除 |
+| 多设备 | 同一用户可在多台设备各保有独立会话；登录只轮换**当前浏览器**的令牌，登出只删除**当前**会话 |
+| 身份 | 只从服务端会话解析；请求体或查询参数里的 `user_id` / `id` 一律忽略 |
 
 ---
 
