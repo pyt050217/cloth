@@ -41,14 +41,12 @@ from app.api.errors import (
     ApiError,
 )
 from app.core.candidates import build_candidate_set
+from app.core.looks import LookViolation
 from app.core.models import Garment, Location
 from app.db.garments import list_garments
 from app.db.locations import get_location
 
 router = APIRouter(prefix="/api/outfits", tags=["outfits"])
-
-#: 生成接口最多返回几套（与 core.looks.MAX_LOOKS 一致，但不在此重定义规则）。
-MAX_RETURNED_LOOKS = 3
 
 
 async def _json_body(request: Request) -> dict[str, Any]:
@@ -153,7 +151,17 @@ def _call_model(client: Client, ai_input: AiInput) -> str:
 
 
 def _compose(content: str, ai_input: AiInput) -> ComposeResult:
-    """解析 + 业务校验。任何不合规都映射为 502，且不返回部分结果。"""
+    """解析 + 业务校验。任何不合规都映射为 502，且不返回部分结果。
+
+    只捕获**明确的业务异常**：
+    - `OutputFormatError`：模型返回的 JSON 结构不对；
+    - `CandidateMismatch`：模型给了候选集之外的衣物；
+    - `LookViolation`：Core 判定品类组合/数量/重复不合规。
+
+    刻意**不**捕获裸 `ValueError` 或 `Exception`：那会把真正的编程错误
+    伪装成"模型输出不合规"，让 bug 在上游问题里被埋掉。意外异常应当
+    冒泡成 500，这样才能被发现。
+    """
     try:
         parsed: ParsedOutput = LookOutputParser().parse(content)
     except OutputFormatError:
@@ -163,12 +171,15 @@ def _compose(content: str, ai_input: AiInput) -> ComposeResult:
 
     try:
         return compose_looks(parsed, ai_input.candidates)
-    except (CandidateMismatch, OutputFormatError, ValueError) as exc:
-        # CandidateMismatch 与 LookViolation 都是 ValueError 的子类，
-        # 一并映射为 502；不区分给客户端的细节，避免泄露候选集内容。
+    except CandidateMismatch:
+        # 越界 ID：整份拒绝（R2）。不回显具体 ID，避免泄露候选集内容。
         raise ApiError(
             ERROR_MODEL_OUTPUT_INVALID, "模型给出的穿搭不合规，请重试"
-        ) from exc
+        ) from None
+    except LookViolation:
+        raise ApiError(
+            ERROR_MODEL_OUTPUT_INVALID, "模型给出的穿搭不合规，请重试"
+        ) from None
 
 
 def _public_result(
