@@ -149,6 +149,23 @@ class PhotoStorage:
         os.replace(source, target)
         return target
 
+    def revert_garment_move(self, garment_relative: str, staging_relative: str) -> Path:
+        """把刚移入 `garments/` 的文件移回 staging（事务回滚用）。
+
+        普通 `move()` 的源路径受 `ensure_cleanable` 保护，不允许正式照片作为
+        源；回滚是唯一合法的反向移动，单独开一个方法而不是放宽那条守卫。
+        目标仍必须是 staging 下的相对路径。
+        """
+        source = self.resolve_inside(garment_relative)
+        if not self.is_garment_photo(garment_relative):
+            raise UnsafePath(f"只接受正式照片作为回滚源：{garment_relative}")
+        target = self.resolve_inside(staging_relative)
+        if self.is_garment_photo(staging_relative):
+            raise UnsafePath(f"回滚目标不能是正式目录：{staging_relative}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(source, target)
+        return target
+
     def delete(self, relative: str) -> bool:
         """删除一个临时文件；不存在视为成功（幂等）。正式照片拒绝删除。"""
         target = self.ensure_cleanable(relative)

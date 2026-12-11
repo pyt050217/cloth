@@ -164,3 +164,37 @@ def test_move_promotes_a_crop_into_the_garment_directory(storage):
 
     assert storage.exists(official) is True
     assert storage.exists(staged) is False
+
+
+# ---- 事务回滚用的反向移动 ----
+
+
+def test_revert_garment_move_puts_the_file_back_in_staging(storage):
+    formal = storage.garment_photo_path(
+        user_id="u1", garment_id="g1", photo_id="p1", extension="jpg"
+    )
+    storage.write_bytes(formal, b"data")
+
+    storage.revert_garment_move(formal, "staging/u1/b1/original/p1.jpg")
+
+    assert not storage.exists(formal)
+    assert storage.exists("staging/u1/b1/original/p1.jpg")
+
+
+def test_revert_refuses_a_non_garment_source(storage):
+    storage.write_bytes("staging/u1/b1/original/p1.jpg", b"data")
+
+    with pytest.raises(UnsafePath):
+        storage.revert_garment_move(
+            "staging/u1/b1/original/p1.jpg", "staging/u1/b1/original/p2.jpg"
+        )
+
+
+def test_revert_refuses_a_garment_target(storage):
+    formal = storage.garment_photo_path(
+        user_id="u1", garment_id="g1", photo_id="p1", extension="jpg"
+    )
+    storage.write_bytes(formal, b"data")
+
+    with pytest.raises(UnsafePath):
+        storage.revert_garment_move(formal, "garments/u1/g2/p2.jpg")
