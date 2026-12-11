@@ -93,19 +93,6 @@ def bob(api):
     return _sign_in(api.app, "bob")
 
 
-@pytest.fixture()
-def fake_vision(api):
-    """把 FakeVisionClient 注入 app.state；返回可改写的容器。"""
-
-    class Holder:
-        client = FakeVisionClient(content=_regions_payload())
-
-    api.app.state.vision_client = Holder.client
-    holder = Holder()
-    api.app.state.vision_client = holder.client
-    return holder
-
-
 def _set_vision(api, **kwargs):
     api.app.state.vision_client = FakeVisionClient(**kwargs)
 
@@ -280,7 +267,7 @@ def test_a_client_supplied_user_id_is_ignored(api, alice):
 # ---- 识别：正常 ----
 
 
-def test_detect_persists_regions_and_returns_them(api, alice, fake_vision):
+def test_detect_persists_regions_and_returns_them(api, alice):
     client, _ = alice
     batch = _upload(client, images=[_png()]).json()["batch"]
     _set_vision(api, content=_regions_payload(_region(), _region(crop={"x": 400, "y": 40, "w": 300, "h": 300})))
