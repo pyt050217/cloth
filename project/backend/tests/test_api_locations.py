@@ -423,14 +423,31 @@ def test_another_users_location_does_not_leak_in_the_list(api, alice, bob):
 
 
 def _garment(client: TestClient, location_id: str, *, name: str, category: str) -> str:
+    """P2 契约：建衣必须带 1 张照片（multipart）。"""
+    import io
+
+    from PIL import Image
+
+    buffer = io.BytesIO()
+    Image.new("RGB", (120, 120)).save(buffer, format="PNG")
+    uploaded = client.post(
+        "/api/photos/batches",
+        data={"kind": "single_garment"},
+        files=[("images", ("p.png", buffer.getvalue(), "image/png"))],
+        headers=_csrf(client),
+    )
+    assert uploaded.status_code == 201, uploaded.text
+    batch = uploaded.json()["batch"]
     resp = client.post(
         "/api/garments",
-        json={
+        data={
             "name": name,
             "category": category,
             "location_id": location_id,
             "wash_status": "available",
+            "batch_id": batch["id"],
         },
+        files=[("photo_ids", (None, batch["images"][0]["id"]))],
         headers=_csrf(client),
     )
     assert resp.status_code == 201, resp.text

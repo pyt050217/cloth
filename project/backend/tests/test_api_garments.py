@@ -11,13 +11,74 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
+import io
+import uuid
+
+from PIL import Image
+
 from app.db.connect import connect
+from app.db.photo_batches import create_batch, replace_regions
 
 VALID = {
     "name": "蓝衬衫",
     "category": "top",
     "wash_status": "available",
 }
+
+
+def _png(size=(300, 220)) -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", size, (40, 60, 120)).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def _upload_batch(client: TestClient, kind: str = "single_garment", count: int = 1) -> dict:
+    """经真实上传接口造批次；返回 batch 响应（含图片/区域 id）。"""
+    files = [("images", (f"p{i}.png", _png(), "image/png")) for i in range(count)]
+    resp = client.post(
+        "/api/photos/batches",
+        data={"kind": kind},
+        files=files,
+        headers=_csrf(client),
+    )
+    assert resp.status_code == 201, resp.text
+    return resp.json()["batch"]
+
+
+def _photo_ids(client: TestClient, batch: dict, kind: str = "single_garment") -> list[str]:
+    """单件流程用原图 id；日常流程要先识别+裁剪，取区域 id。"""
+    if kind == "single_garment":
+        return [image["id"] for image in batch["images"]]
+
+    from app.ai.vision.client import FakeVisionClient
+
+    import json as _json
+
+    content = _json.dumps(
+        {
+            "regions": [
+                {
+                    "image_index": 0,
+                    "category": "top",
+                    "crop": {"x": 20 + i * 30, "y": 20, "w": 200, "h": 200},
+                }
+                for i in range(len(batch["images"]))
+            ]
+        }
+    )
+    client.app.state.vision_client = FakeVisionClient(content=content)
+    detected = client.post(
+        f"/api/photos/batches/{batch['id']}/detect", headers=_csrf(client)
+    )
+    assert detected.status_code == 200, detected.text
+    region_ids = [region["id"] for region in detected.json()["regions"]]
+    cropped = client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": region_ids},
+        headers=_csrf(client),
+    )
+    assert cropped.status_code == 200, cropped.text
+    return [crop["region_id"] for crop in cropped.json()["crops"]]
 
 
 def _sign_in(app, username: str) -> tuple[TestClient, dict, str]:
@@ -70,11 +131,39 @@ def _location(client: TestClient, name: str = "home") -> str:
 
 
 def _create(client: TestClient, location_id: str, **overrides) -> dict:
+    """建一件衣物：真实上传 → multipart 确认（P2 契约）。"""
+    batch = _upload_batch(client, "single_garment", 1)
+    photo_ids = _photo_ids(client, batch)
     payload = dict(VALID, location_id=location_id)
     payload.update(overrides)
-    resp = client.post("/api/garments", json=payload, headers=_csrf(client))
+    style_tags = payload.pop("style_tags", None)
+    data = {key: str(value) for key, value in payload.items()}
+    data["batch_id"] = batch["id"]
+    files = [("photo_ids", (None, pid)) for pid in photo_ids]
+    if style_tags is not None:
+        data["style_tags"] = ",".join(style_tags)
+    resp = client.post(
+        "/api/garments", data=data, files=files, headers=_csrf(client)
+    )
     assert resp.status_code == 201, resp.text
     return resp.json()["garment"]
+
+
+def _post_fields(client: TestClient, location_id: str, **fields):
+    """发字段 + 一张真实照片：用于校验类用例。
+
+    照片是必填（P2 契约），所以校验类用例也必须带一张，否则会先被
+    422 photo_required 拦下、测不到字段规则。
+    """
+    payload = dict(VALID, location_id=location_id)
+    payload.update(fields)
+    data = {key: str(value) for key, value in payload.items() if value is not None}
+    batch = _upload_batch(client, "single_garment", 1)
+    data["batch_id"] = batch["id"]
+    files = [("photo_ids", (None, batch["images"][0]["id"]))]
+    return client.post(
+        "/api/garments", data=data, files=files, headers=_csrf(client)
+    )
 
 
 def _db_rows(api) -> list[tuple]:
@@ -122,11 +211,7 @@ def test_invalid_category_is_rejected(api, alice):
     client, _, _ = alice
     home = _location(client)
 
-    resp = client.post(
-        "/api/garments",
-        json=dict(VALID, category="hat", location_id=home),
-        headers=_csrf(client),
-    )
+    resp = _post_fields(client, home, category="hat")
 
     assert resp.status_code == 400
     body = resp.json()
@@ -135,32 +220,24 @@ def test_invalid_category_is_rejected(api, alice):
     assert _db_rows(api) == []
 
 
-@pytest.mark.parametrize("price", [-1, 1.5, "100", True])
+@pytest.mark.parametrize("price", [-1, 1.5, True])
 def test_invalid_price_is_rejected(api, alice, price):
     client, _, _ = alice
     home = _location(client)
 
-    resp = client.post(
-        "/api/garments",
-        json=dict(VALID, location_id=home, price_cents=price),
-        headers=_csrf(client),
-    )
+    resp = _post_fields(client, home, price_cents=price)
 
     assert resp.status_code == 400
     assert "price_cents" in resp.json()["details"]["invalid"]
     assert _db_rows(api) == []
 
 
-@pytest.mark.parametrize("warmth", [0, 6, "3", 2.5, True])
+@pytest.mark.parametrize("warmth", [0, 6, 2.5, True])
 def test_invalid_warmth_level_is_rejected(api, alice, warmth):
     client, _, _ = alice
     home = _location(client)
 
-    resp = client.post(
-        "/api/garments",
-        json=dict(VALID, location_id=home, warmth_level=warmth),
-        headers=_csrf(client),
-    )
+    resp = _post_fields(client, home, warmth_level=warmth)
 
     assert resp.status_code == 400
     assert "warmth_level" in resp.json()["details"]["invalid"]
@@ -171,8 +248,12 @@ def test_missing_required_fields_are_named(api, alice):
     client, _, _ = alice
     home = _location(client)
 
+    batch = _upload_batch(client, "single_garment", 1)
     resp = client.post(
-        "/api/garments", json={"location_id": home}, headers=_csrf(client)
+        "/api/garments",
+        data={"location_id": home, "batch_id": batch["id"]},
+        files=[("photo_ids", (None, batch["images"][0]["id"]))],
+        headers=_csrf(client),
     )
 
     assert resp.status_code == 400
@@ -180,16 +261,27 @@ def test_missing_required_fields_are_named(api, alice):
     assert set(details["missing"]) == {"name", "category", "wash_status"}
 
 
-def test_unknown_field_is_rejected(api, alice):
-    """例如照片：本期不提供，也不能被静默丢弃。"""
+def test_creating_without_photos_is_422_photo_required(api, alice):
     client, _, _ = alice
     home = _location(client)
 
     resp = client.post(
         "/api/garments",
-        json=dict(VALID, location_id=home, photo_path="/tmp/a.jpg"),
+        data=dict(VALID, location_id=home, batch_id=str(uuid.uuid4())),
         headers=_csrf(client),
     )
+
+    assert resp.status_code == 422
+    assert resp.json()["error"] == "photo_required"
+    assert _db_rows(api) == []
+
+
+def test_unknown_field_is_rejected(api, alice):
+    """例如照片：本期不提供，也不能被静默丢弃。"""
+    client, _, _ = alice
+    home = _location(client)
+
+    resp = _post_fields(client, home, photo_path="/tmp/a.jpg")
 
     assert resp.status_code == 400
     assert "photo_path" in resp.json()["details"]["unknown"]
@@ -200,10 +292,8 @@ def test_another_users_location_is_not_usable(api, alice, bob):
     bob_client, _, _ = bob
     bobs_home = _location(bob_client)
 
-    resp = alice_client.post(
-        "/api/garments",
-        json=dict(VALID, location_id=bobs_home),
-        headers=_csrf(alice_client),
+    resp = _post_fields(
+        alice_client, bobs_home
     )
 
     assert resp.status_code == 400
@@ -212,11 +302,7 @@ def test_another_users_location_is_not_usable(api, alice, bob):
 
 def test_unknown_location_is_rejected(api, alice):
     client, _, _ = alice
-    resp = client.post(
-        "/api/garments",
-        json=dict(VALID, location_id="00000000-0000-0000-0000-000000000000"),
-        headers=_csrf(client),
-    )
+    resp = _post_fields(client, "00000000-0000-0000-0000-000000000000")
     assert resp.status_code == 400
     assert _db_rows(api) == []
 
@@ -588,7 +674,7 @@ def test_create_requires_a_session(api, alice):
 
     resp = api.post(
         "/api/garments",
-        json=dict(VALID, location_id=home),
+        data=dict(VALID, location_id=home),
         headers={"X-CSRF-Token": "whatever"},
     )
 
@@ -598,7 +684,7 @@ def test_create_requires_a_session(api, alice):
 
 def test_unauthenticated_write_without_csrf_is_403_before_401(api):
     """CSRF 在认证之前校验：不给 401/403 差异去探测登录态。"""
-    resp = api.post("/api/garments", json=VALID)
+    resp = api.post("/api/garments", data=VALID)
     assert resp.status_code == 403
     assert resp.json()["error"] == "csrf_failed"
 
@@ -609,7 +695,7 @@ def test_write_with_a_wrong_csrf_header_is_rejected(api, alice):
 
     resp = client.post(
         "/api/garments",
-        json=dict(VALID, location_id=home),
+        data=dict(VALID, location_id=home),
         headers={"X-CSRF-Token": "not-the-cookie-value"},
     )
 
@@ -646,3 +732,160 @@ def test_garment_survives_a_new_connection(api, alice):
 
     assert (name, category, status, price) == ("蓝衬衫", "top", "available", 8888)
     assert str(owner) == user["id"]
+
+
+# ---- 正式衣物照片：创建、读取、删除（P2 / §7） ----
+
+
+def _create_with_photos(client, location_id, batch, photo_ids, **fields):
+    payload = dict(VALID, location_id=location_id)
+    payload.update(fields)
+    data = {key: str(value) for key, value in payload.items() if value is not None}
+    data["batch_id"] = batch["id"]
+    files = [("photo_ids", (None, pid)) for pid in photo_ids]
+    return client.post("/api/garments", data=data, files=files, headers=_csrf(client))
+
+
+def test_create_from_daily_photo_returns_crop_photos(api, alice):
+    client, _, _ = alice
+    home = _location(client)
+    batch = _upload_batch(client, "daily_photo", 1)
+    region_ids = _photo_ids(client, batch, "daily_photo")
+
+    resp = _create_with_photos(client, home, batch, region_ids)
+
+    assert resp.status_code == 201, resp.text
+    body = resp.json()
+    assert len(body["photos"]) == len(region_ids)
+    for photo in body["photos"]:
+        assert photo["source_type"] == "daily_photo_crop"
+        assert photo["position"] >= 1
+        assert photo["url"].startswith("/api/photos/garment/")
+
+
+def test_created_photos_are_readable(api, alice):
+    client, _, _ = alice
+    home = _location(client)
+    batch = _upload_batch(client, "single_garment", 1)
+    created = _create_with_photos(
+        client, home, batch, [batch["images"][0]["id"]]
+    ).json()
+
+    photo = created["photos"][0]
+    resp = client.get(photo["url"])
+
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("image/")
+
+
+def test_another_user_cannot_read_a_formal_photo(api, alice, bob):
+    alice_client, _, _ = alice
+    bob_client, _, _ = bob
+    batch = _upload_batch(alice_client, "single_garment", 1)
+    created = _create_with_photos(
+        alice_client, _location(alice_client), batch, [batch["images"][0]["id"]]
+    ).json()
+
+    assert bob_client.get(created["photos"][0]["url"]).status_code == 404
+
+
+def test_listing_photos_includes_them(api, alice):
+    client, _, _ = alice
+    home = _location(client)
+    batch = _upload_batch(client, "single_garment", 2)
+    created = _create_with_photos(
+        client, home, batch, [image["id"] for image in batch["images"]]
+    ).json()
+
+    resp = client.get(f"/api/garments/{created['garment']['id']}/photos")
+
+    assert resp.status_code == 200
+    assert [p["position"] for p in resp.json()["photos"]] == [1, 2]
+
+
+def test_a_historical_garment_returns_an_empty_photo_list(api, alice):
+    """历史衣物（直接建、无照片行）读取照常，photos 为 []。"""
+    client, _, _ = alice
+    user_id = client.get("/api/auth/me").json()["user"]["id"]
+    from app.db.garments import create_garment
+
+    with connect(api.app.state.dsn) as conn:
+        garment = create_garment(
+            conn,
+            user_id=user_id,
+            name="历史",
+            category="top",
+            location_id=_location(client),
+            wash_status="available",
+        )
+        conn.commit()
+
+    resp = client.get(f"/api/garments/{garment.id}/photos")
+
+    assert resp.status_code == 200
+    assert resp.json() == {"photos": []}
+
+
+def test_deleting_the_last_photo_is_422(api, alice):
+    client, _, _ = alice
+    home = _location(client)
+    batch = _upload_batch(client, "single_garment", 1)
+    created = _create_with_photos(
+        client, home, batch, [batch["images"][0]["id"]]
+    ).json()
+
+    resp = client.delete(
+        f"/api/garments/{created['garment']['id']}/photos/"
+        f"{created['photos'][0]['id']}",
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code == 422
+    assert resp.json()["error"] == "photo_required"
+
+
+def test_deleting_one_of_two_photos_succeeds(api, alice):
+    client, _, _ = alice
+    home = _location(client)
+    batch = _upload_batch(client, "single_garment", 2)
+    created = _create_with_photos(
+        client, home, batch, [image["id"] for image in batch["images"]]
+    ).json()
+    first = created["photos"][0]["id"]
+
+    resp = client.delete(
+        f"/api/garments/{created['garment']['id']}/photos/{first}",
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code == 204
+    remaining = client.get(
+        f"/api/garments/{created['garment']['id']}/photos"
+    ).json()["photos"]
+    assert len(remaining) == 1
+
+
+def test_creating_twice_from_one_batch_is_rejected(api, alice):
+    client, _, _ = alice
+    home = _location(client)
+    batch = _upload_batch(client, "single_garment", 1)
+    photo_id = batch["images"][0]["id"]
+
+    assert _create_with_photos(client, home, batch, [photo_id]).status_code == 201
+    second = _create_with_photos(client, home, batch, [photo_id])
+
+    assert second.status_code in (400, 404)
+    rows = _db_rows(api)
+    assert len(rows) == 1
+
+
+def test_bad_photo_count_over_three_is_400(api, alice):
+    client, _, _ = alice
+    home = _location(client)
+    batch = _upload_batch(client, "single_garment", 1)
+
+    resp = _create_with_photos(
+        client, home, batch, [batch["images"][0]["id"]] * 4
+    )
+
+    assert resp.status_code == 400

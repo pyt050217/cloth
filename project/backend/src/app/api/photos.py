@@ -591,6 +591,40 @@ def _crop_regions(
     return {"crops": crops, "skipped": skipped}
 
 
+# ---- 正式衣物照片二进制 ----
+
+
+@router.get("/garment/{photo_id}")
+def read_garment_photo(
+    photo_id: str,
+    request: Request,
+    conn: psycopg.Connection = Depends(get_db),
+    current: CurrentUser = Depends(current_user),
+) -> Response:
+    """读取正式衣物照片；他人 → 404，与不存在同响应。"""
+    from app.db.garment_photos import get_photo
+
+    photo = get_photo(conn, user_id=current.user.id, photo_id=photo_id)
+    if photo is None:
+        raise ApiError(ERROR_NOT_FOUND, "图片不存在")
+
+    storage = _storage(request)
+    try:
+        target = storage.resolve_inside(photo.photo_path)
+        data = target.read_bytes()
+    except (OSError, UnsafePath):
+        raise ApiError(ERROR_NOT_FOUND, "图片不存在") from None
+
+    return Response(
+        content=data,
+        media_type=_mime_for_path(photo.photo_path),
+        headers={
+            "Content-Disposition": "inline",
+            "Cache-Control": "private, max-age=300",
+        },
+    )
+
+
 # ---- 裁剪图二进制 ----
 
 

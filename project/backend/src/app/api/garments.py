@@ -16,7 +16,25 @@ import psycopg
 from fastapi import APIRouter, Depends, Request, Response
 
 from app.api.deps import CurrentUser, current_user, get_db
-from app.api.errors import ERROR_NOT_FOUND, ERROR_VALIDATION, ApiError
+from app.api.errors import (
+    ERROR_NOT_FOUND,
+    ERROR_PHOTO_REQUIRED,
+    ERROR_VALIDATION,
+    ApiError,
+)
+from app.api.garment_creation import (
+    BatchConflict,
+    CreationRequest,
+    GarmentCreationError,
+    create_garment_with_photos,
+)
+from app.db.garment_photos import (
+    MAX_PHOTOS,
+    delete_photo as db_delete_photo,
+    get_photo as db_get_photo,
+    list_photos as db_list_photos,
+)
+from app.db.photo_batches import BatchNotFound
 from app.core.garments import REQUIRED_FIELDS, validate_garment
 from app.core.models import Garment
 from app.db.garments import (
@@ -87,6 +105,38 @@ def _validated(payload: Mapping[str, Any], *, partial: bool) -> Mapping[str, Any
     return payload
 
 
+def _coerce_form_numbers(payload: dict[str, Any]) -> dict[str, Any]:
+    """multipart 的字段都是字符串；把数字字段还原成 int，非法值原样留给校验。
+
+    不在这里做业务判断——`core.garments` 才是唯一校验入口，这里只做类型转换。
+    """
+    for name in ("warmth_level", "price_cents"):
+        if name not in payload:
+            continue
+        raw = payload[name]
+        if isinstance(raw, str):
+            try:
+                payload[name] = int(raw.strip())
+            except ValueError:
+                # 保留原字符串，交给 validate_garment 报可读错误
+                payload[name] = raw
+    return payload
+
+
+def _public_photo(photo) -> dict[str, Any]:
+    return {
+        "id": photo.id,
+        "url": f"/api/photos/garment/{photo.id}",
+        "position": photo.position,
+        "source_type": photo.source_type,
+        "created_at": (
+            photo.created_at.isoformat()
+            if hasattr(photo.created_at, "isoformat")
+            else photo.created_at
+        ),
+    }
+
+
 def _not_found() -> ApiError:
     return ApiError(ERROR_NOT_FOUND, "衣物不存在")
 
@@ -110,28 +160,109 @@ async def create(
     conn: psycopg.Connection = Depends(get_db),
     current: CurrentUser = Depends(current_user),
 ) -> dict[str, Any]:
-    payload = _validated(await _json_body(request), partial=False)
-    try:
-        garment = create_garment(
-            conn,
-            user_id=current.user.id,
-            name=str(payload["name"]).strip(),
-            category=payload["category"],
-            location_id=payload["location_id"],
-            wash_status=payload["wash_status"],
-            color=payload.get("color"),
-            style_tags=payload.get("style_tags"),
-            warmth_level=payload.get("warmth_level"),
-            price_cents=payload.get("price_cents"),
+    """新建正式衣物（multipart，P2 已批准 A 方案）。
+
+    必须带 1–3 张照片：单件流程给批次原图 id，日常流程给已裁剪区域 id。
+    全部校验、插入、文件迁移、批次 consumed 在**同一事务**内完成。
+    从 `app.state.photo_storage` 取存储门面，测试可替换。
+    """
+    from starlette.concurrency import run_in_threadpool
+
+    form = await request.form()
+    created = await run_in_threadpool(
+        _create_from_form, conn, current, request, form
+    )
+    return created
+
+
+def _create_from_form(
+    conn: psycopg.Connection,
+    current: CurrentUser,
+    request: Request,
+    form: Any,
+) -> dict[str, Any]:
+    batch_id = str(form.get("batch_id") or "").strip()
+    photo_ids = [str(value) for value in form.getlist("photo_ids")]
+
+    if not photo_ids:
+        raise ApiError(
+            ERROR_PHOTO_REQUIRED,
+            "新建衣物必须带 1–3 张照片",
+            details={"missing": ["photo_ids"]},
         )
+    if len(photo_ids) > MAX_PHOTOS:
+        raise ApiError(
+            ERROR_VALIDATION,
+            "照片最多 3 张",
+            details={"invalid": {"photo_ids": f"最多 {MAX_PHOTOS} 张"}},
+        )
+    if not batch_id:
+        raise ApiError(
+            ERROR_VALIDATION,
+            "缺少 batch_id",
+            details={"missing": ["batch_id"]},
+        )
+
+    payload: dict[str, Any] = {
+        key: form.get(key)
+        for key in (
+            "name", "category", "location_id", "wash_status",
+            "color", "warmth_level", "price_cents",
+        )
+        if form.get(key) not in (None, "")
+    }
+    if "style_tags" in form:
+        payload["style_tags"] = [
+            tag for tag in str(form.get("style_tags")).split(",") if tag.strip()
+        ]
+    # 非白名单字段不能被静默丢弃：交给 core 的 unknown 检查报 400。
+    # batch_id / photo_ids / style_tags 是接口自身的字段，不算衣物属性。
+    interface_keys = {"batch_id", "photo_ids", "style_tags"}
+    for key in form.keys():
+        if key not in interface_keys and key not in payload:
+            payload[key] = form.get(key)
+
+    payload = _coerce_form_numbers(payload)
+
+    from app.storage.photos import PhotoStorage
+    from app.settings import load_upload_root
+
+    storage = getattr(request.app.state, "photo_storage", None) or PhotoStorage(
+        root=load_upload_root()
+    )
+    try:
+        result = create_garment_with_photos(
+            conn,
+            storage,
+            CreationRequest(
+                user_id=current.user.id,
+                batch_id=batch_id,
+                fields=payload,
+                photo_ids=tuple(photo_ids),
+            ),
+        )
+    except BatchNotFound:
+        raise ApiError(ERROR_NOT_FOUND, "批次不存在") from None
+    except BatchConflict:
+        raise ApiError(
+            ERROR_VALIDATION, "该批次已被确认或已失效"
+        ) from None
     except UnknownLocation:
-        # 创建请求里的无效地点属于请求内容的问题，不是"资源没找到"。
         raise ApiError(
             ERROR_VALIDATION,
             "地点不存在或不属于当前用户",
             details={"invalid": {"location_id": "地点不存在或不属于当前用户"}},
         ) from None
-    return {"garment": _public_garment(garment)}
+    except GarmentCreationError as exc:
+        details = exc.args[0] if exc.args and isinstance(exc.args[0], dict) else {}
+        if details.get("photo_ids") == "photo_required":
+            raise ApiError(ERROR_PHOTO_REQUIRED, "新建衣物必须带 1–3 张照片") from None
+        raise ApiError(ERROR_VALIDATION, "衣物字段不符合要求", details=details) from None
+
+    return {
+        "garment": _public_garment(result.garment),
+        "photos": [_public_photo(photo) for photo in result.photos],
+    }
 
 
 @router.get("/{garment_id}")
@@ -173,6 +304,44 @@ async def patch(
     if garment is None:
         raise _not_found()
     return {"garment": _public_garment(garment)}
+
+
+@router.get("/{garment_id}/photos")
+def list_photos(
+    garment_id: str,
+    conn: psycopg.Connection = Depends(get_db),
+    current: CurrentUser = Depends(current_user),
+) -> dict[str, Any]:
+    """历史衣物没有照片行：返回 `{"photos": []}`，不是 404。"""
+    garment = get_garment(conn, user_id=current.user.id, garment_id=garment_id)
+    if garment is None:
+        raise _not_found()
+    photos = db_list_photos(conn, user_id=current.user.id, garment_id=garment.id)
+    return {"photos": [_public_photo(photo) for photo in photos]}
+
+
+@router.delete("/{garment_id}/photos/{photo_id}", status_code=204)
+def delete_photo(
+    garment_id: str,
+    photo_id: str,
+    conn: psycopg.Connection = Depends(get_db),
+    current: CurrentUser = Depends(current_user),
+) -> Response:
+    """删除一张照片；剩 0 张时 422（除非同事务里衣物也被软删除）。"""
+    garment = get_garment(conn, user_id=current.user.id, garment_id=garment_id)
+    if garment is None:
+        raise _not_found()
+    photos = db_list_photos(conn, user_id=current.user.id, garment_id=garment.id)
+    if not any(photo.id == photo_id for photo in photos):
+        raise _not_found()
+    if len(photos) <= 1:
+        raise ApiError(
+            ERROR_PHOTO_REQUIRED, "每件衣物至少保留 1 张照片"
+        )
+    db_delete_photo(
+        conn, user_id=current.user.id, garment_id=garment.id, photo_id=photo_id
+    )
+    return Response(status_code=204)
 
 
 @router.delete("/{garment_id}", status_code=204)
