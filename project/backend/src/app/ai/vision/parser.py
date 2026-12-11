@@ -101,7 +101,7 @@ class VisionOutputParser:
                 continue
             deduped.append(region)
         if duplicates:
-            rejected.add(f"重复区域 {duplicates} 个（与已有区域重合度过高，保留其中一个）")
+            rejected.add("重复区域（与已有区域重合度过高，保留其中一个）")
 
         notes = rejected.notes()
         if not deduped:
@@ -156,10 +156,11 @@ class VisionOutputParser:
 
 
 def _as_index(value: Any, image_count: int) -> int | None:
-    if isinstance(value, bool) or not isinstance(value, int):
+    index = _as_int(value)
+    if index is None:
         return None
-    if 0 <= value < image_count:
-        return value
+    if 0 <= index < image_count:
+        return index
     return None
 
 

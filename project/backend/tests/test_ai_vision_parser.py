@@ -192,6 +192,25 @@ def test_an_unknown_image_index_drops_the_region(index):
     assert any("图片" in note or "原图" in note for note in result.notes)
 
 
+def test_an_integral_float_image_index_is_accepted_like_the_coordinates():
+    result = _parse({"regions": [_region(image_index=0.0)]})
+
+    assert len(result.regions) == 1
+    assert result.regions[0].image_index == 0
+
+
+def test_the_duplicate_note_counts_regions_without_double_counting():
+    first = _region(crop={"x": 100, "y": 100, "w": 400, "h": 400})
+    second = _region(crop={"x": 105, "y": 102, "w": 400, "h": 400})
+
+    result = _parse({"regions": [first, second]})
+
+    assert len(result.regions) == 1
+    assert len(result.notes) == 1
+    assert result.notes[0].count("1") == 1
+    assert "已忽略 1 个无法采用的区域" in result.notes[0]
+
+
 # ---- T2：warmth_level ----
 
 
