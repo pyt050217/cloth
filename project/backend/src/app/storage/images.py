@@ -21,6 +21,16 @@ from dataclasses import dataclass
 
 from PIL import Image, UnidentifiedImageError
 
+#: Pillow 对「声明的像素数过大」的图片会抛 DecompressionBombError；它不是
+#: ValueError/OSError 的子类，必须显式捕获，否则会变成 500。
+_DECODE_ERRORS = (
+    UnidentifiedImageError,
+    OSError,
+    ValueError,
+    SyntaxError,
+    Image.DecompressionBombError,
+)
+
 #: 单张上限 5 MB（MVD §13.7 定案）。上传与重编码后的结果都必须满足。
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 #: 像素炸弹防护：超过 4000 万像素直接拒绝（约 8000×5000）。
@@ -78,6 +88,8 @@ def normalize_image(
         with Image.open(io.BytesIO(raw)) as probe:
             fmt = probe.format
             width, height = probe.size
+    except Image.DecompressionBombError:
+        raise InvalidImage("图片像素超过上限") from None
     except (UnidentifiedImageError, OSError, ValueError):
         raise InvalidImage("无法识别的图片格式") from None
 
@@ -92,7 +104,9 @@ def normalize_image(
         with Image.open(io.BytesIO(raw)) as image:
             image.load()  # 触发完整解码：截断文件在这里失败
             clean = _clean_copy(image)
-    except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
+    except Image.DecompressionBombError:
+        raise InvalidImage("图片像素超过上限") from None
+    except _DECODE_ERRORS:
         raise InvalidImage("图片已损坏或无法解码") from None
 
     mime_type, extension = _ALLOWED_FORMATS[fmt]
@@ -119,6 +133,8 @@ def sniff_mime(raw: bytes) -> str:
     try:
         with Image.open(io.BytesIO(raw)) as probe:
             fmt = probe.format
+    except Image.DecompressionBombError:
+        raise InvalidImage("图片像素超过上限") from None
     except (UnidentifiedImageError, OSError, ValueError):
         raise InvalidImage("无法识别的图片格式") from None
     if fmt not in _ALLOWED_FORMATS:
@@ -149,7 +165,9 @@ def crop_image(
             clean = _clean_copy(cropped)
     except InvalidImage:
         raise
-    except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
+    except Image.DecompressionBombError:
+        raise InvalidImage("图片像素超过上限") from None
+    except _DECODE_ERRORS:
         raise InvalidImage("图片已损坏或无法解码") from None
 
     if fmt not in _ALLOWED_FORMATS:

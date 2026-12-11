@@ -185,3 +185,31 @@ def test_crop_strips_metadata_too():
 
     with Image.open(io.BytesIO(result.data)) as decoded:
         assert dict(decoded.getexif()) == {}
+
+
+def test_a_declared_pixel_bomb_raises_invalid_image_not_a_raw_exception():
+    """Pillow 对声明超大尺寸的图会抛 DecompressionBombError（不是 ValueError/OSError）。"""
+    import struct
+    import zlib
+
+    def _png_chunk(kind: bytes, data: bytes) -> bytes:
+        return (
+            struct.pack(">I", len(data))
+            + kind
+            + data
+            + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+        )
+
+    ihdr = struct.pack(">IIBBBBB", 20000, 20000, 8, 2, 0, 0, 0)
+    bomb = (
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", ihdr)
+        + _png_chunk(b"IDAT", zlib.compress(b"\x00" * 8))
+        + _png_chunk(b"IEND", b"")
+    )
+    assert len(bomb) < 200
+
+    with pytest.raises(InvalidImage):
+        normalize_image(bomb)
+    with pytest.raises(InvalidImage):
+        sniff_mime(bomb)

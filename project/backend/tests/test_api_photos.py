@@ -298,7 +298,8 @@ def test_detect_uses_the_server_image_size_not_client_coordinates(api, alice):
 def test_client_cannot_post_crop_coordinates(api, alice):
     client, _ = alice
     batch = _upload(client, images=[_png()]).json()["batch"]
-    _set_vision(api, content=_regions_payload(_region()))
+    fake = FakeVisionClient(content=_regions_payload(_region()))
+    api.app.state.vision_client = fake
 
     resp = client.post(
         f"/api/photos/batches/{batch['id']}/detect",
@@ -306,10 +307,10 @@ def test_client_cannot_post_crop_coordinates(api, alice):
         headers=_csrf(client),
     )
 
-    assert resp.status_code in (200, 400)
-    if resp.status_code == 200:
-        # 即使带了请求体，坐标也只来自模型 + 服务端校验。
-        assert resp.json()["regions"][0]["crop"]["w"] == 300
+    # detect 不接受请求体；带不带都返回模型 + 服务端校验出来的坐标。
+    assert resp.status_code == 200
+    assert resp.json()["regions"][0]["crop"] == {"x": 10, "y": 10, "w": 300, "h": 300}
+    assert fake.calls == 1
 
 
 def test_an_empty_region_list_is_a_200_with_a_note(api, alice):
@@ -781,3 +782,186 @@ def test_a_symlink_pointing_outside_the_root_is_refused(api, alice, tmp_path):
 
     assert resp.status_code == 404
     assert b"SECRET" not in resp.content
+
+
+# ---- 审查修复的回归用例 ----
+
+
+def test_a_pixel_bomb_upload_is_400_not_500(api, alice):
+    """声明 20000×20000 的 66 字节 PNG 不能把上传打成 500。"""
+    import struct
+    import zlib
+
+    def chunk(kind, data):
+        return (
+            struct.pack(">I", len(data)) + kind + data
+            + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+        )
+
+    bomb = (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", 20000, 20000, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(b"\x00" * 8))
+        + chunk(b"IEND", b"")
+    )
+    client, _ = alice
+
+    resp = client.post(
+        "/api/photos/batches",
+        data={"kind": "daily_photo"},
+        files=[("images", ("bomb.png", bomb, "image/png"))],
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code == 400
+    assert resp.json()["error"] == "validation_error"
+
+
+def test_detect_reports_the_new_status(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    assert batch["status"] == "uploaded"
+    _set_vision(api, content=_regions_payload(_region()))
+
+    resp = _detect(client, batch["id"])
+
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "detected"
+
+
+def test_crops_response_does_not_leak_internal_paths(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png((800, 600))]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region()))
+    region_id = _detect(client, batch["id"]).json()["regions"][0]["id"]
+
+    body = client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": [region_id]},
+        headers=_csrf(client),
+    ).json()
+
+    assert "path" not in body["crops"][0]
+    assert "staging/" not in json.dumps(body)
+
+
+def test_re_cropping_queues_the_previous_file_for_cleanup(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png((800, 600))]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region()))
+    region_id = _detect(client, batch["id"]).json()["regions"][0]["id"]
+
+    first = client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": [region_id]},
+        headers=_csrf(client),
+    )
+    assert first.status_code == 200
+    second = client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": [region_id]},
+        headers=_csrf(client),
+    )
+    assert second.status_code == 200
+
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select reason, count(*) from photo_file_deletions group by reason")
+        rows = dict(cur.fetchall())
+    assert rows.get("orphan") == 1, "被覆盖的旧裁剪图必须入队，否则永远清不掉"
+
+
+def test_too_many_region_ids_are_rejected(api, alice, monkeypatch):
+    import app.api.photos as photos
+
+    monkeypatch.setattr(photos, "MAX_CROPS_PER_REQUEST", 2)
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+
+    resp = client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": [str(uuid.uuid4()) for _ in range(3)]},
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code == 400
+
+
+def test_a_batch_that_expires_during_detection_is_not_written(api, alice):
+    """模型调用期间批次过期：不得把区域写进已过期的批次。"""
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+
+    class ExpiringVision:
+        def detect(self, request):
+            from app.ai.vision.schemas import VisionResponse
+
+            with connect(api.app.state.dsn) as other, other.cursor() as cur:
+                cur.execute(
+                    "update photo_batches set expires_at = now() - interval '1 minute' "
+                    "where id = %s",
+                    (batch["id"],),
+                )
+                other.commit()
+            return VisionResponse(content=_regions_payload(_region()), model="x")
+
+    api.app.state.vision_client = ExpiringVision()
+
+    resp = _detect(client, batch["id"])
+
+    assert resp.status_code == 404
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select count(*) from photo_regions where batch_id = %s", (batch["id"],))
+        assert cur.fetchone()[0] == 0
+
+
+def test_upload_without_a_session_but_with_csrf_is_401(api, alice):
+    """契约 §2：未登录 → 401（CSRF 已经通过，不属于 403 场景）。"""
+    anonymous = TestClient(api.app)
+    anonymous.__enter__()
+    token = anonymous.get("/api/auth/csrf").cookies.get("csrf_token")
+
+    resp = anonymous.post(
+        "/api/photos/batches",
+        data={"kind": "daily_photo"},
+        files=[("images", ("p.png", _png(), "image/png"))],
+        headers={"X-CSRF-Token": token},
+    )
+
+    assert resp.status_code == 401
+
+
+def test_a_slow_model_does_not_block_other_requests(api, alice):
+    """detect 在工作线程里调模型：慢模型期间健康检查仍能立即返回。"""
+    import threading
+    import time
+
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    released = threading.Event()
+    started = threading.Event()
+
+    class BlockingVision:
+        def detect(self, request):
+            from app.ai.vision.schemas import VisionResponse
+
+            started.set()
+            released.wait(timeout=10)
+            return VisionResponse(content=_regions_payload(), model="x")
+
+    api.app.state.vision_client = BlockingVision()
+
+    def run_detect():
+        _detect(client, batch["id"])
+
+    thread = threading.Thread(target=run_detect)
+    thread.start()
+    try:
+        assert started.wait(timeout=5), "模型没有被调用"
+        begin = time.monotonic()
+        health = TestClient(api.app).get("/api/health")
+        elapsed = time.monotonic() - begin
+        assert health.status_code == 200
+        assert elapsed < 1.0, f"健康检查被阻塞了 {elapsed:.2f}s"
+    finally:
+        released.set()
+        thread.join(timeout=10)

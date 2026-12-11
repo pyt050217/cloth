@@ -30,6 +30,7 @@ from typing import Any, Iterable
 import psycopg
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi import File, Form, UploadFile
+from starlette.concurrency import run_in_threadpool
 
 from app.ai.vision.client import Client, FakeVisionClient, QwenVisionClient
 from app.ai.vision.errors import (
@@ -64,6 +65,7 @@ from app.db.photo_batches import (
     replace_regions,
     set_region_crop_path,
 )
+from app.db.file_deletions import enqueue
 from app.storage.images import InvalidImage, crop_image, normalize_image
 from app.storage.photos import PhotoStorage, UnsafePath
 
@@ -73,6 +75,9 @@ router = APIRouter(prefix="/api/photos", tags=["photos"])
 MAX_TOTAL_UPLOAD_BYTES = 20 * 1024 * 1024
 #: 契约 §2：单张 ≤ 5 MB（与 storage.images 一致）。
 MAX_SINGLE_BYTES = 5 * 1024 * 1024
+
+#: `/crops` 一次最多处理的区域数；防止超长数组造成大量串行查询。
+MAX_CROPS_PER_REQUEST = 64
 
 #: 上传与识别时的每种 kind 允许的张数（与 VisionRequest 保持一致）。
 _UPLOAD_LIMITS: dict[VisionKind, tuple[int, int]] = {
@@ -111,6 +116,19 @@ def _parser() -> VisionOutputParser:
 
 
 # ---- 序列化 ----
+
+
+def _replace_status(batch: Batch, status: str) -> Batch:
+    """返回只改状态的副本（Batch 是 frozen dataclass）。"""
+    return Batch(
+        id=batch.id,
+        user_id=batch.user_id,
+        kind=batch.kind,
+        status=status,
+        created_at=batch.created_at,
+        expires_at=batch.expires_at,
+        images=batch.images,
+    )
 
 
 def _public_batch(batch: Batch) -> dict[str, Any]:
@@ -228,7 +246,7 @@ def _normalize_all(payloads: list[tuple[bytes, str]]):
 
 
 @router.post("/batches", status_code=201)
-async def upload_batch(
+def upload_batch(
     request: Request,
     kind_str: str = Form(alias="kind", default=""),
     images: list[UploadFile] = File(default=[]),
@@ -335,7 +353,13 @@ def _call_model(
     try:
         vision_request = VisionRequest(kind=kind, images=images)
     except VisionRequestError:
-        raise ApiError(ERROR_VALIDATION, "批次图片不满足识别条件") from None
+        # 上传时按原始字节校验过一次；服务端重编码后可能变大（例如 PNG），
+        # 这里按**实际要发送的字节**再校验一次。这个不一致是服务端造成的，
+        # 所以提示用户重新上传，而不是含糊地说「不满足条件」。
+        raise ApiError(
+            ERROR_VALIDATION,
+            "识别前的图片重新编码后超出限制，请压缩后重新上传",
+        ) from None
 
     client = _vision_client(request)
     try:
@@ -371,7 +395,7 @@ def _call_model(
 
 
 @router.post("/batches/{batch_id}/detect")
-async def detect(
+def detect(
     batch_id: str,
     request: Request,
     conn: psycopg.Connection = Depends(get_db),
@@ -399,11 +423,14 @@ async def detect(
             batch_id=batch.id,
             regions=regions,
         )
+    except BatchNotFound:
+        raise ApiError(ERROR_NOT_FOUND, "批次不存在") from None
     except BatchStateError:
         raise ApiError(
             ERROR_VALIDATION, "该批次的当前状态不允许再次识别"
         ) from None
-    return _batch_payload(batch, saved, notes)
+    # 状态在写入时已推进到 detected；不能回显调用模型前的旧快照。
+    return _batch_payload(_replace_status(batch, "detected"), saved, notes)
 
 
 # ---- 读取 ----
@@ -426,6 +453,7 @@ def read_batch(
 
 
 async def _json_body(request: Request) -> dict[str, Any]:
+    """读取 JSON 体并做类型校验；`region_ids` 的长度上限由 `_region_ids` 负责。"""
     try:
         body = await request.json()
     except Exception:  # noqa: BLE001
@@ -443,6 +471,12 @@ def _region_ids(payload: dict[str, Any]) -> list[str]:
             "region_ids 必须是非空数组",
             details={"invalid": {"region_ids": "必须是非空数组"}},
         )
+    if len(raw) > MAX_CROPS_PER_REQUEST:
+        raise ApiError(
+            ERROR_VALIDATION,
+            f"region_ids 一次最多 {MAX_CROPS_PER_REQUEST} 个",
+            details={"invalid": {"region_ids": "数量超过上限"}},
+        )
     if not all(isinstance(item, str) and is_uuid(item) for item in raw):
         raise ApiError(
             ERROR_VALIDATION,
@@ -459,11 +493,25 @@ async def create_crops(
     conn: psycopg.Connection = Depends(get_db),
     current: CurrentUser = Depends(current_user),
 ) -> dict[str, Any]:
+    payload = await _json_body(request)
+    # 裁剪含 Pillow 解码/编码与磁盘写入，必须在工作线程跑，不能阻塞事件循环。
+    return await run_in_threadpool(
+        _crop_regions, conn, current, request, batch_id, payload
+    )
+
+
+def _crop_regions(
+    conn: psycopg.Connection,
+    current: CurrentUser,
+    request: Request,
+    batch_id: str,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
     batch = get_batch(conn, user_id=current.user.id, batch_id=batch_id)
     if batch is None:
         raise ApiError(ERROR_NOT_FOUND, "批次不存在")
 
-    ids = _region_ids(await _json_body(request))
+    ids = _region_ids(payload)
     storage = _storage(request)
 
     crops: list[dict[str, Any]] = []
@@ -512,19 +560,21 @@ async def create_crops(
         except (OSError, UnsafePath):
             skipped.append({"region_id": region.id, "reason": "write_failed"})
             continue
-        set_region_crop_path(
+        previous = set_region_crop_path(
             conn,
             user_id=current.user.id,
             batch_id=batch.id,
             region_id=region.id,
             crop_path=relative,
         )
+        if previous and previous != relative:
+            # 重新裁剪会覆盖 crop_path；旧文件不再有引用，入队让清理任务删除。
+            enqueue(conn, path=previous, reason="orphan")
         crops.append(
             {
                 "region_id": region.id,
                 "crop_id": crop_id,
                 "url": f"/api/photos/crops/{region.id}",
-                "path": relative,
                 "width": cropped.width,
                 "height": cropped.height,
             }

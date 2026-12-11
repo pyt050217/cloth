@@ -291,18 +291,27 @@ def replace_regions(
     `regions` 每项：`image_id / crop_x / crop_y / crop_w / crop_h /
     suggested_category / suggested_color / suggested_style_tags /
     suggested_warmth_level / confidence`。
-    调用方已在事务内确认批次归属；这里**再检查一次状态**：模型调用期间
-    如果批次被并发消费（consumed）或取消（cancelled），本次结果必须整体
-    丢弃并抛 `BatchStateError`，不能把已确认的草稿覆盖回 detected。
+    调用方已在事务内确认批次归属；这里**再检查一次状态与有效期**：
+    模型调用期间如果批次被并发消费（consumed）、取消（cancelled）或过期，
+    本次结果必须整体丢弃。已消费/取消抛 `BatchStateError`；已过期或行已不
+    存在抛 `BatchNotFound`（调用方映射 404），与读取口径保持一致。
     """
     with conn.cursor() as cur:
         cur.execute(
             "update photo_batches set status = 'detected' "
             "where id = %s and user_id = %s and status in ('uploaded', 'detected') "
+            "and expires_at > now() "
             "returning id",
             (batch_id, user_id),
         )
         if cur.fetchone() is None:
+            cur.execute(
+                "select 1 from photo_batches "
+                "where id = %s and user_id = %s and expires_at > now()",
+                (batch_id, user_id),
+            )
+            if cur.fetchone() is None:
+                raise BatchNotFound()
             raise BatchStateError("batch is no longer editable")
         cur.execute(
             "delete from photo_regions where batch_id = %s and user_id = %s",
@@ -376,13 +385,29 @@ def set_region_crop_path(
     batch_id: str,
     region_id: str,
     crop_path: str,
-) -> None:
+) -> str | None:
+    """写入裁剪图路径，返回被替换掉的旧路径（没有则 None）。
+
+    旧路径由调用方决定是否入清理队列：直接覆盖会让旧文件失去引用，
+    又因为没有数据库行而永远不会被清理任务发现。
+    """
     with conn.cursor() as cur:
+        # 先锁住行再读旧值：UPDATE 的 RETURNING 只能看到新值。
+        cur.execute(
+            "select crop_path from photo_regions "
+            "where id = %s and batch_id = %s and user_id = %s for update",
+            (region_id, batch_id, user_id),
+        )
+        row = cur.fetchone()
+        if row is None:
+            return None
+        previous = row[0]
         cur.execute(
             "update photo_regions set crop_path = %s "
             "where id = %s and batch_id = %s and user_id = %s",
             (crop_path, region_id, batch_id, user_id),
         )
+    return previous
 
 
 __all__ = [
