@@ -1,0 +1,179 @@
+"""图片文件存储（MVD 1.8 §13；vision-clothing-architecture.md §4/§4B）。
+
+这是**唯一**碰文件系统的地方。设计约束：
+
+- 文件名一律服务端生成的 UUID，绝不使用客户端提供的名字；
+- 相对路径统一规范化，并断言解析后仍在 `UPLOAD_ROOT` 内——
+  既防 `../` 穿越，也防**符号链接逃逸**（`resolve()` 会把链接展开）；
+- 正式照片（`garments/`）与临时草稿（`staging/`）分开存放；
+- 清理入队前先校验路径，**正式目录的路径永远不会被清理**。
+
+目录布局：
+
+```
+<UPLOAD_ROOT>/
+  staging/<user_id>/<batch_id>/original/<photo_id>.<ext>
+  staging/<user_id>/<batch_id>/crop/<photo_id>.<ext>
+  garments/<user_id>/<garment_id>/<photo_id>.<ext>
+  .tmp/<random>.part
+```
+"""
+
+from __future__ import annotations
+
+import os
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+
+STAGING_DIR = "staging"
+GARMENTS_DIR = "garments"
+TMP_DIR = ".tmp"
+
+ALLOWED_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp"})
+
+
+class UnsafePath(ValueError):
+    """路径越界、含非法段，或指向正式目录的清理请求。"""
+
+
+@dataclass(frozen=True)
+class PhotoStorage:
+    """以 `root` 为边界的存储门面。"""
+
+    root: Path
+
+    # ---- 路径构造 ----
+
+    def staging_original_path(
+        self, *, user_id: str, batch_id: str, photo_id: str, extension: str
+    ) -> str:
+        return self._compose(
+            STAGING_DIR, user_id, batch_id, "original", photo_id, extension
+        )
+
+    def staging_crop_path(
+        self, *, user_id: str, batch_id: str, photo_id: str, extension: str
+    ) -> str:
+        return self._compose(
+            STAGING_DIR, user_id, batch_id, "crop", photo_id, extension
+        )
+
+    def garment_photo_path(
+        self, *, user_id: str, garment_id: str, photo_id: str, extension: str
+    ) -> str:
+        return self._compose(
+            GARMENTS_DIR, user_id, garment_id, photo_id, extension
+        )
+
+    def _compose(self, *segments: str) -> str:
+        """把目录段与最后一段「文件名 + 扩展名」拼成相对路径。
+
+        最后一个参数是扩展名（`.jpg` 或 `jpg`），要拼到文件名上，
+        不能当成独立目录段——否则会生成 `.../p1/jpg` 这种目录。
+        """
+        *directory, filename, extension = segments
+        checked_dirs = [self._safe_segment(segment) for segment in directory]
+        safe_name = self._safe_segment(filename)
+        suffix = _safe_extension(extension)
+        relative = Path(*checked_dirs) / f"{safe_name}.{suffix}"
+        return str(relative)
+
+    @staticmethod
+    def _safe_segment(segment: str) -> str:
+        """拒绝空段、`.`/`..`、以及包含分隔符或空字节的段。"""
+        if not segment or segment in (".", ".."):
+            raise UnsafePath(f"非法路径段：{segment!r}")
+        if "/" in segment or "\\" in segment or os.sep in segment:
+            raise UnsafePath(f"路径段不得包含分隔符：{segment!r}")
+        if "\x00" in segment:
+            raise UnsafePath("路径段不得包含空字节")
+        return segment
+
+    # ---- 边界检查 ----
+
+    def resolve_inside(self, relative: str) -> Path:
+        """把相对路径解析为绝对路径，并断言仍在 `root` 内。
+
+        `Path.resolve()` 会展开符号链接，所以这一条同时挡住
+        「路径穿越」与「符号链接逃逸」。
+        """
+        if not relative or "\x00" in relative:
+            raise UnsafePath("路径不能为空")
+        candidate = Path(relative)
+        if candidate.is_absolute():
+            raise UnsafePath("只接受相对 UPLOAD_ROOT 的路径")
+
+        root = self.root.resolve()
+        target = (root / candidate).resolve()
+        if target != root and root not in target.parents:
+            raise UnsafePath(f"路径越出上传目录：{relative}")
+        return target
+
+    def is_garment_photo(self, relative: str) -> bool:
+        """正式照片路径（`garments/…`）。清理逻辑必须拒绝这类路径。"""
+        normalised = Path(relative)
+        return bool(normalised.parts) and normalised.parts[0] == GARMENTS_DIR
+
+    def ensure_cleanable(self, relative: str) -> Path:
+        """清理前的守卫：正式照片永不允许被临时清理删除。"""
+        if self.is_garment_photo(relative):
+            raise UnsafePath(f"正式照片不在临时清理范围内：{relative}")
+        return self.resolve_inside(relative)
+
+    # ---- 读写 ----
+
+    def write_bytes(self, relative: str, data: bytes) -> Path:
+        """原子写入：先写 `.tmp`，再 `os.replace`。
+
+        返回绝对路径。调用方负责事务边界；本函数不碰数据库。
+        """
+        target = self.resolve_inside(relative)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        tmp_dir = self.root / TMP_DIR
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        tmp_path = tmp_dir / f"{uuid.uuid4().hex}.part"
+        try:
+            tmp_path.write_bytes(data)
+            os.replace(tmp_path, target)
+        except Exception:
+            tmp_path.unlink(missing_ok=True)
+            raise
+        return target
+
+    def move(self, source_relative: str, target_relative: str) -> Path:
+        """在同一 `root` 内移动（用作「裁剪图转正」）。"""
+        source = self.ensure_cleanable(source_relative)
+        target = self.resolve_inside(target_relative)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(source, target)
+        return target
+
+    def delete(self, relative: str) -> bool:
+        """删除一个临时文件；不存在视为成功（幂等）。正式照片拒绝删除。"""
+        target = self.ensure_cleanable(relative)
+        try:
+            target.unlink()
+            return True
+        except FileNotFoundError:
+            return True
+
+    def exists(self, relative: str) -> bool:
+        return self.resolve_inside(relative).exists()
+
+
+def _safe_extension(extension: str) -> str:
+    """把 `.jpg` / `jpg` 规范成 `jpg`，只允许白名单与纯字母。"""
+    value = extension.lower().lstrip(".")
+    if f".{value}" not in ALLOWED_EXTENSIONS:
+        raise UnsafePath(f"不支持的图片扩展名：{extension!r}")
+    return value
+
+
+__all__ = [
+    "ALLOWED_EXTENSIONS",
+    "GARMENTS_DIR",
+    "STAGING_DIR",
+    "PhotoStorage",
+    "UnsafePath",
+]
