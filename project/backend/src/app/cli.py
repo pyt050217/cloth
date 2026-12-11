@@ -119,6 +119,40 @@ def _default_apply_migrations(url: str) -> list[str]:
     return apply_migrations(url)
 
 
+def _cmd_cleanup_photos(
+    *,
+    dry_run: bool,
+    run: Callable[..., object] | None = None,
+) -> int:
+    """清理过期识别草稿与待删文件（MVD D21）。只打印计数与失败摘要。"""
+    from app.db.connect import connect
+    from app.maintenance.cleanup import run_cleanup
+    from app.settings import load_upload_root
+    from app.storage.photos import PhotoStorage
+
+    dsn = load_database_url()
+    secrets = _secrets_in(dsn)
+    storage = PhotoStorage(root=load_upload_root())
+    runner = run or run_cleanup
+    try:
+        with connect(dsn) as conn:
+            report = runner(conn, storage, dry_run=dry_run)
+    except Exception as exc:  # noqa: BLE001 - CLI 必须给出可读错误而不是 Traceback
+        print(
+            f"cleanup-photos 失败（{_describe_dsn(dsn)}）："
+            f"{_redact(str(exc), secrets)}",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
+
+    print(report.as_line())
+    for path, reason, attempts in getattr(report, "failures", []):
+        print(
+            f"cleanup-photos: failed path={path} reason={reason} attempts={attempts}"
+        )
+    return EXIT_OK
+
+
 def _secrets_in(dsn: str) -> list[str]:
     secrets = [dsn]
     password = urlsplit(dsn).password
@@ -163,6 +197,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("init-db", help="初始 Schema 幂等初始化（不是迁移工具）")
     sub.add_parser("migrate", help="执行版本化迁移（src/app/db/migrations）")
     sub.add_parser("check", help="运行 core 冒烟检查后退出")
+    cleanup = sub.add_parser(
+        "cleanup-photos", help="清理过期识别草稿与待删文件（可 cron 调度）"
+    )
+    cleanup.add_argument("--dry-run", action="store_true", help="只统计，不写库不删文件")
     return parser
 
 
@@ -183,6 +221,8 @@ def main(
             return _cmd_migrate(apply_migrations or _default_apply_migrations)
         if args.command == "check":
             return _cmd_check()
+        if args.command == "cleanup-photos":
+            return _cmd_cleanup_photos(dry_run=args.dry_run)
     except SettingsError as exc:
         print(str(exc), file=sys.stderr)
         return EXIT_ERROR
