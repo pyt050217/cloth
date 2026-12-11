@@ -259,17 +259,38 @@ constraint photo_regions_warmth check (
     or suggested_warmth_level between 1 and 5)
 ```
 
+#### 建议属性持久化 —— **已定案：持久化**
+
+负责人倾向持久化，理由成立，且与 P4 的草稿跨重启目标一致：
+
+- 用户可能中途退出审核（关页面、换设备、服务重启）。若不持久化，
+  `GET /api/photos/batches/{id}` 只能返回坐标、属性为空 → 必须**重新调用 Qwen**，
+  既浪费额度，也让「同一批照片两次识别结果不同」成为可能。
+- 持久化后，草稿是**自足**的：只要批次未过期，任何时候都能恢复完整审核界面。
+- 代价只是 `photo_regions` 多几个可空列，且都在 24h 内随批次级联删除。
+
+**边界（避免越权）：**
+
+| 规则 | 说明 |
+|---|---|
+| 只存**模型原始建议**，不存用户修改 | 用户修改只在确认建衣时写入 `garments`，不写回 `photo_regions` |
+| 非法值存 `null` | T1 区域非法则整行不建；T2 的 `warmth_level` 非法存 `null` |
+| 不存原始提示词/原始回复 | 符合 R9 隐私规则 |
+| `crop_path` 仅在用户勾选并裁剪后写入 | 之后转入正式目录，不入清理队列 |
+
 ### 4.5 级联与清理矩阵
 
-| 事件 | `garment_photos` | `photo_batches` / images / regions | 文件 |
-|---|---|---|---|
-| 衣物软删除 | 保留 | 无关 | 保留 |
-| 物理删衣物 | **RESTRICT 拦下** | 无关 | — |
-| 删除用户 | 随衣物 cascade | cascade | 由清理任务回收 |
-| 草稿过期（24h） | — | **删除行** | **删除原图与未确认裁剪图** |
-| 用户主动取消 | — | 置 `cancelled` → 清理 | 删除 |
-| 确认建衣成功 | 新增行（指向**已迁移**的裁剪图） | 置 `consumed` | 裁剪图**从 staging 移入正式目录** |
-| 清理任务失败 | — | 行保留，下轮重试 | 记日志 |
+| 事件 | `garment_photos` | `photo_batches` / images / regions | `photo_file_deletions` | 文件 |
+|---|---|---|---|---|
+| 衣物软删除 | 保留 | 无关 | 无关 | 保留 |
+| 物理删衣物 | **RESTRICT 拦下** | 无关 | — | — |
+| 删除用户 | 随衣物 cascade | cascade | 由清理任务处理 | 清理任务回收 |
+| 草稿过期（24h，未确认） | — | **入队路径后删行** | **新增行** | 清理任务删除 |
+| 用户主动取消 | — | 置 `cancelled` → 同上 | 新增行 | 清理任务删除 |
+| 确认建衣成功 | 新增行（指向**已迁移**的裁剪图） | 置 `consumed` | **裁剪图不入队** | 裁剪图**移入正式目录** |
+| consumed 批次过期 | **不受影响** | 入队原图后删行 | 新增行（仅原图） | 原图删除，正式照片保留 |
+| 文件删除失败 | — | 已删（追踪在队列） | `attempts+1`、退避 | 下轮重试 |
+| `--dry-run` | 不变 | 不变 | 不变 | 不变 |
 
 ---
 
@@ -283,9 +304,48 @@ constraint photo_regions_warmth check (
 2. `create table if not exists photo_batches (...)` + 约束 + 2 个索引。
 3. `create table if not exists photo_batch_images (...)` + 约束。
 4. `create table if not exists photo_regions (...)` + 约束 + 索引 `(user_id, batch_id)`。
-5. **不改任何已有表**：`garments` / `locations` / `users` 原样不动。
-6. **可重复执行**：全部 `create ... if not exists`，与 003 风格一致。
-7. **不加**「每件衣物至少 1 张照片」的约束（历史数据兼容，见 D17）。
+5. **`create table if not exists photo_file_deletions (...)`** —— 待删文件队列（见 §4.6）。
+6. **不改任何已有表**：`garments` / `locations` / `users` 原样不动。
+7. **可重复执行**：全部 `create ... if not exists`，与 003 风格一致。
+8. **不加**「每件衣物至少 1 张照片」的约束（历史数据兼容，见 D17）。
+
+### 4.6 `photo_file_deletions`（待删文件队列，1.3 新增）
+
+存在理由：**数据库行删除后，文件路径不能一起消失**。若先删批次行再删文件，
+一旦文件删除失败就永远不知道删哪个文件（违规于「不得先删除数据库追踪信息
+再丢失文件清理能力」）。所以文件路径先入队，**只有文件确认删除后**才删队列行。
+
+| 列 | 类型 | 说明 |
+|---|---|---|
+| `id` | `bigserial pk` | |
+| `path` | `text not null` | **相对** `UPLOAD_ROOT` 的路径 |
+| `reason` | `text not null` | `expired` / `cancelled` / `consumed` / `orphan` |
+| `attempts` | `integer not null default 0` | 已尝试次数 |
+| `last_error` | `text null` | 最近一次失败原因（不含密钥/图片内容） |
+| `next_attempt_at` | `timestamptz not null default now()` | 退避重试时间 |
+| `created_at` | `timestamptz not null default now()` | |
+
+```sql
+constraint photo_file_deletions_reason check (
+    reason in ('expired','cancelled','consumed','orphan')),
+constraint photo_file_deletions_path_not_blank check (length(btrim(path)) > 0)
+```
+
+索引：`(next_attempt_at)` 供 worker 取到期任务；`unique (path)` 避免同一文件重复入队
+（`insert ... on conflict (path) do nothing`）。
+
+**关键不变量：**
+
+| 规则 | 保证 |
+|---|---|
+| 正式照片路径**永远**不入队 | `garment_photos.photo_path` 不对应任何入队逻辑；有测试钉住 |
+| 队列行只在文件确认不存在后删除 | 删除顺序：删文件 → 删队列行 |
+| 多次失败不阻塞其它文件 | 单条失败只更新 `attempts`/`last_error`/`next_attempt_at` |
+| 幂等 | 文件已不存在视为成功，直接删队列行 |
+
+---
+
+
 
 升级安全性：
 
@@ -294,6 +354,79 @@ constraint photo_regions_warmth check (
 - 迁移后不自动补历史衣物照片。
 
 回滚：本迁移无 `drop`；如需回退，须人工确认后单独编写（沿用项目「不擅自写破坏性迁移」的规则）。
+
+---
+
+## 4B. 清理流程与异常恢复（1.3 定案）
+
+### 4B.1 触发方式
+
+独立 CLI 命令 + 操作系统定时调度，**不依赖 Web 服务**：
+
+```
+python -m app cleanup-photos [--dry-run] [--now ISO8601]
+```
+
+- 建议 cron 每小时一次：`0 * * * * cd /path/backend && .venv/bin/python -m app cleanup-photos >> logs/cleanup.log 2>&1`
+- 或 systemd timer（等价）。
+- **不用** FastAPI 后台线程，不引入 Redis/Celery，不新增运行时依赖。
+
+### 4B.2 过期判据
+
+**一律以数据库 `expires_at` 为准**，绝不以文件 mtime 推断。
+
+### 4B.3 单次运行的步骤
+
+```
+1. 取「到期草稿」：select ... from photo_batches
+      where expires_at < now() and status <> 'consumed'
+2. 对每个批次（同一事务）：
+     a. 把其原图路径 + 未转正裁剪图路径 入队 photo_file_deletions
+        (insert ... on conflict (path) do nothing)
+     b. 删除批次行（级联 images/regions）
+     commit
+3. 取「consumed 批次」：expires_at < now() and status='consumed'
+     a. 只入队其「原图」路径 —— 裁剪图已在正式目录，禁止入队
+     b. 删除批次行
+     commit
+4. 清理队列：select ... from photo_file_deletions
+      where next_attempt_at <= now() order by id limit N  (for update skip locked)
+     对每条：删文件（不存在也算成功）→ 删队列行；失败 → attempts+1、记 last_error、退避
+5. 回收孤儿文件（可选，开关控制）：扫描 staging 下无 DB 引用的文件 → 入队 reason='orphan'
+```
+
+### 4B.4 关键安全不变量
+
+| # | 不变量 | 实现 |
+|---|---|---|
+| 1 | 正式照片永不被临时清理 | 只对 `staging/` 下路径入队；`garments/` 前缀路径**拒绝入队**（代码断言 + 测试） |
+| 2 | 数据库追踪不早于文件 | 先把路径写入队列，再删批次行；文件删除后才删队列行 |
+| 3 | 幂等 | 文件已不存在 = 成功；`on conflict (path) do nothing` |
+| 4 | 可重试 | `attempts`、`last_error`、`next_attempt_at` 退避；不清零追踪 |
+| 5 | 并发安全 | 队列行 `select ... for update skip locked`；多进程不会重复处理同一条 |
+| 6 | 不误删他人照片 | 路径含 `user_id`，但删除只按队列行走，不按用户扫描 |
+
+### 4B.5 退避策略
+
+`next_attempt_at = now() + interval '5 minutes' * least(attempts, 12)`（上限 1 小时）。
+连续失败不会阻塞后续文件；超过阈值只记录、继续重试，**不自动丢弃队列行**
+（丢弃追踪等于永远不知道要删哪个文件，违反要求 8）。
+
+### 4B.6 输出格式（不含敏感图片内容）
+
+```
+cleanup-photos: expired_batches=12 consumed_batches=3 files_deleted=27
+                files_failed=1 elapsed_ms=1843 backlog=1
+cleanup-photos: failed path=staging/<uuid>/<uuid>/original/<uuid>.jpg
+                reason=permission denied attempts=2
+```
+
+- 只输出路径、数量、耗时、原因；**不输出图片内容、不输出用户身份**。
+- 路径中的 UUID 不可反推用户；如需更严格可只输出 basename。
+
+### 4B.7 `--dry-run`
+
+只统计与打印将要删除的批次/文件数，**不删行、不删文件、不入队**。
 
 ---
 

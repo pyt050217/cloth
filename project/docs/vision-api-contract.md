@@ -242,9 +242,23 @@ multipart/form-data:
 | 裁剪完成 | `detected` | 建衣（consumed） |
 | 建衣成功 | `consumed` | 只读 |
 | 用户取消 | `cancelled` | 无 |
-| 超过 24h | 任意 | 404；清理任务删行 + 删文件 |
+| 超过 24h | 任意 | 404；`cleanup-photos` 入队路径后删行、再删文件 |
 
 **未确认（`status != consumed`）绝不创建 `garments` 行。**
+
+### 8B.1 清理由外部 CLI 触发（1.3）
+
+清理**不是** HTTP 接口，也不在 FastAPI 进程内运行：
+
+```
+python -m app cleanup-photos [--dry-run]
+```
+
+- 建议 cron 每小时一次；CLI 可独立运行，无需 Web 服务。
+- 过期判据只用 `expires_at`，不看文件 mtime。
+- `consumed` 批次到期只删原图与元数据；**已转入正式目录的裁剪图与
+  `garment_photos` 正式照片永不删除**。
+- 失败写入 `photo_file_deletions` 队列并退避重试，**不丢追踪**。
 
 ---
 

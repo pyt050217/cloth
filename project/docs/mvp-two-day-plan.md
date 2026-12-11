@@ -1,6 +1,6 @@
 # AI Wardrobe 两天 MVP — 实施计划
 
-**版本：1.3（衣物照片能力恢复：T5.1 与完工清单第 8 条同步 MVD 1.5 R1′/D12′；其余任务不变）**
+**版本：1.4（衣物照片与视觉识别：同步 MVD 1.8；新增 cleanup-photos CLI 与照片相关路由）**
 **状态：已获项目负责人批准，进入 TDD 实施。**
 **决策依据：`project/docs/mvp-decisions.md`（下称 MVD）。本计划不重复产品讨论，只做任务分解。**
 **分支：`mvp/two-day`**
@@ -41,7 +41,7 @@ project/backend/
   src/app/
     settings.py                   [新] 环境变量读取与校验
     main.py                       [改] 装配路由、中间件、静态目录
-    cli.py                        [改] init-db / db-check / serve / check
+    cli.py                        [改] init-db / db-check / serve / check / cleanup-photos
     core/
       models.py                   [新] 纯数据类（全项目共享词汇）
       garments.py                 [新] 最低字段、候选资格、待洗判定
