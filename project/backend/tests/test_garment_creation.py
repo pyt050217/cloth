@@ -478,3 +478,20 @@ def test_a_historical_garment_without_photos_still_reads(conn):
     conn.commit()
 
     assert list_photos(conn, user_id=user_id, garment_id=garment.id) == []
+
+
+def test_duplicate_photo_ids_are_rejected_clearly(conn, storage):
+    user_id = _user(conn)
+    home = _location(conn, user_id)
+    batch_id, image_ids = _single_batch(conn, storage, user_id)
+
+    with pytest.raises(GarmentCreationError) as exc:
+        create_garment_with_photos(
+            conn,
+            storage,
+            _request(user_id, batch_id, [image_ids[0], image_ids[0]], location_id=home),
+        )
+
+    assert "重复" in str(exc.value.args[0]["photo_ids"])
+    assert _garment_count(conn) == 0
+    assert storage.exists(_original_path(conn, image_ids[0]))

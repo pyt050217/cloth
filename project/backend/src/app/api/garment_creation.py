@@ -170,6 +170,8 @@ def create_garment_with_photos(
     """在同一事务里建衣物 + 照片并消费批次。失败不留半成品。"""
     fields = _field_errors(dict(request.fields))
     _check_photo_count(len(request.photo_ids))
+    if len(set(request.photo_ids)) != len(request.photo_ids):
+        raise GarmentCreationError({"photo_ids": "同一张照片重复出现"})
 
     batch = get_batch(conn, user_id=request.user_id, batch_id=request.batch_id)
     if batch is None:
