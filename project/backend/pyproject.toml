@@ -17,6 +17,9 @@ dependencies = [
     "psycopg[binary]>=3.2,<4",
     # multipart/form-data 解析，供衣物照片上传（MVD 1.5 D12′；仅此用途）
     "python-multipart>=0.0.9",
+    # 图片解码验证、EXIF 清理、重新编码、服务端裁剪、像素炸弹防护
+    # （MVD 1.6 P1；已批准，固定版本）
+    "Pillow==13.0.0",
 ]
 
 [project.optional-dependencies]
