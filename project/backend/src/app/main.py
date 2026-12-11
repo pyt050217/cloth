@@ -14,6 +14,7 @@ from app.api.errors import register_error_handlers
 from app.api.garments import router as garments_router
 from app.api.locations import router as locations_router
 from app.api.middleware import CsrfMiddleware
+from app.api.photos import router as photos_router
 from app.api.outfits import router as outfits_router
 from app.api.weather import router as weather_router
 from app.core import ping
@@ -32,6 +33,7 @@ def create_app() -> FastAPI:
     application.include_router(locations_router)
     application.include_router(weather_router)
     application.include_router(outfits_router)
+    application.include_router(photos_router)
 
     @application.get("/")
     def root() -> dict[str, str]:

@@ -1,0 +1,704 @@
+"""第七阶段：照片上传与识别 API（真实 PostgreSQL 测试库 + FakeVisionClient）。
+
+覆盖 vision-test-plan.md 的相关用例：
+上传成功/失败、单件/多图/多区域识别、空 regions、局部丢弃、warmth 置 null、
+模型超时/401/429/5xx、持久化、跨用户隔离、跨重启恢复、清理队列入队追踪、
+裁剪坐标不信任客户端、原图二进制读取。
+
+**不访问真实网络**：模型一律用 FakeVisionClient 或注入 mock transport。
+"""
+
+from __future__ import annotations
+
+import io
+import json
+import uuid
+
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from app.ai.vision.client import FakeVisionClient
+from app.ai.vision.errors import InvalidVisionResponse, VisionUnavailable
+from app.db.connect import connect
+
+
+# ---- 基础工具 ----
+
+
+def _png(size=(800, 600), color=(180, 40, 40)) -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", size, color).save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def _sign_in(app, username: str):
+    client = TestClient(app)
+    client.__enter__()
+    token = client.get("/api/auth/csrf").cookies.get("csrf_token")
+    resp = client.post(
+        "/api/auth/register",
+        json={"username": username, "password": "correct-horse-9"},
+        headers={"X-CSRF-Token": token},
+    )
+    assert resp.status_code == 201, resp.text
+    return client, resp.json()["user"]
+
+
+def _csrf(client: TestClient) -> dict[str, str]:
+    return {"X-CSRF-Token": client.cookies.get("csrf_token")}
+
+
+def _regions_payload(*regions, notes=None) -> str:
+    return json.dumps({"regions": list(regions)}, ensure_ascii=False)
+
+
+def _region(image_index=0, category="top", crop=None, **extra):
+    payload = {
+        "image_index": image_index,
+        "category": category,
+        "color": "藏青",
+        "style_tags": ["针织"],
+        "warmth_level": 3,
+        "confidence": "high",
+        "crop": crop or {"x": 10, "y": 10, "w": 300, "h": 300},
+    }
+    payload.update(extra)
+    return payload
+
+
+def _upload(client: TestClient, *, kind="daily_photo", images=None, files_key="images"):
+    # 注意：不能用 `images or [...]`，空列表会被悄悄补成一张，掩盖 0 张的用例。
+    images = [_png()] if images is None else images
+    files = [
+        (files_key, (f"p{i}.png", data, "image/png"))
+        for i, data in enumerate(images)
+    ]
+    return client.post(
+        "/api/photos/batches",
+        data={"kind": kind},
+        files=files,
+        headers=_csrf(client),
+    )
+
+
+@pytest.fixture()
+def alice(api):
+    return _sign_in(api.app, "alice")
+
+
+@pytest.fixture()
+def bob(api):
+    return _sign_in(api.app, "bob")
+
+
+@pytest.fixture()
+def fake_vision(api):
+    """把 FakeVisionClient 注入 app.state；返回可改写的容器。"""
+
+    class Holder:
+        client = FakeVisionClient(content=_regions_payload())
+
+    api.app.state.vision_client = Holder.client
+    holder = Holder()
+    api.app.state.vision_client = holder.client
+    return holder
+
+
+def _set_vision(api, **kwargs):
+    api.app.state.vision_client = FakeVisionClient(**kwargs)
+
+
+def _detect(client: TestClient, batch_id: str):
+    return client.post(f"/api/photos/batches/{batch_id}/detect", headers=_csrf(client))
+
+
+def _batch_row(dsn, batch_id):
+    with connect(dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "select status, kind from photo_batches where id = %s", (batch_id,)
+        )
+        return cur.fetchone()
+
+
+# ---- 上传：正常 ----
+
+
+def test_upload_creates_a_batch_with_normalised_images(api, alice):
+    client, _ = alice
+
+    resp = _upload(client, kind="daily_photo", images=[_png((800, 600))])
+
+    assert resp.status_code == 201, resp.text
+    body = resp.json()["batch"]
+    assert body["kind"] == "daily_photo"
+    assert len(body["images"]) == 1
+    image = body["images"][0]
+    assert image["width"] == 800 and image["height"] == 600
+    assert image["url"] == f"/api/photos/{image['id']}"
+    assert uuid.UUID(body["id"])
+
+
+def test_upload_preserves_image_order(api, alice):
+    client, _ = alice
+    images = [_png((100 + i * 10, 100)) for i in range(3)]
+
+    resp = _upload(client, images=images)
+
+    assert resp.status_code == 201
+    widths = [img["width"] for img in resp.json()["batch"]["images"]]
+    assert widths == [100, 110, 120]
+
+
+@pytest.mark.parametrize("count", [1, 2, 3])
+def test_single_garment_accepts_one_to_three_images(api, alice, count):
+    client, _ = alice
+
+    resp = _upload(client, kind="single_garment", images=[_png() for _ in range(count)])
+
+    assert resp.status_code == 201
+    assert len(resp.json()["batch"]["images"]) == count
+
+
+@pytest.mark.parametrize("count", [1, 8])
+def test_daily_photo_accepts_up_to_eight_images(api, alice, count):
+    client, _ = alice
+
+    resp = _upload(client, kind="daily_photo", images=[_png() for _ in range(count)])
+
+    assert resp.status_code == 201
+    assert len(resp.json()["batch"]["images"]) == count
+
+
+# ---- 上传：拒绝 ----
+
+
+@pytest.mark.parametrize(
+    "kind,count",
+    [("single_garment", 0), ("single_garment", 4), ("daily_photo", 0), ("daily_photo", 9)],
+)
+def test_bad_image_counts_are_rejected(api, alice, kind, count):
+    client, _ = alice
+
+    resp = _upload(client, kind=kind, images=[_png() for _ in range(count)])
+
+    assert resp.status_code == 400
+    assert resp.json()["error"] == "validation_error"
+
+
+def test_an_unknown_kind_is_rejected(api, alice):
+    client, _ = alice
+
+    resp = _upload(client, kind="portrait")
+
+    assert resp.status_code == 400
+    assert resp.json()["error"] == "validation_error"
+
+
+def test_non_image_content_is_rejected_and_nothing_is_written(api, alice):
+    client, _ = alice
+    files = [("images", ("evil.png", b"not an image", "image/png"))]
+
+    resp = client.post(
+        "/api/photos/batches",
+        data={"kind": "daily_photo"},
+        files=files,
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code == 400
+    assert resp.json()["error"] == "validation_error"
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select count(*) from photo_batches")
+        assert cur.fetchone()[0] == 0
+
+
+def test_a_total_size_over_twenty_megabytes_returns_413(api, alice):
+    client, _ = alice
+    # 4 MB × 6 = 24 MB；每张都在 5 MB 以内，但合计超限。
+    big = b"\x89PNG\r\n\x1a\n" + b"\x00" * (4 * 1024 * 1024)
+    files = [("images", (f"p{i}.png", big, "image/png")) for i in range(6)]
+
+    resp = client.post(
+        "/api/photos/batches",
+        data={"kind": "daily_photo"},
+        files=files,
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code == 413
+    assert resp.json()["error"] == "payload_too_large"
+
+
+def test_upload_requires_authentication(api, alice):
+    client, _ = alice
+    anonymous = TestClient(api.app)
+
+    resp = anonymous.post(
+        "/api/photos/batches",
+        data={"kind": "daily_photo"},
+        files=[("images", ("p.png", _png(), "image/png"))],
+    )
+
+    assert resp.status_code == 403  # CSRF 在认证之前
+
+
+def test_upload_requires_csrf(api, alice):
+    client, _ = alice
+
+    resp = client.post(
+        "/api/photos/batches",
+        data={"kind": "daily_photo"},
+        files=[("images", ("p.png", _png(), "image/png"))],
+    )
+
+    assert resp.status_code == 403
+    assert resp.json()["error"] == "csrf_failed"
+
+
+def test_a_client_supplied_user_id_is_ignored(api, alice):
+    client, user = alice
+    victim = str(uuid.uuid4())
+
+    resp = client.post(
+        "/api/photos/batches",
+        data={"kind": "daily_photo", "user_id": victim},
+        files=[("images", ("p.png", _png(), "image/png"))],
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code == 201
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "select user_id from photo_batches where id = %s",
+            (resp.json()["batch"]["id"],),
+        )
+        assert str(cur.fetchone()[0]) == user["id"]
+
+
+# ---- 识别：正常 ----
+
+
+def test_detect_persists_regions_and_returns_them(api, alice, fake_vision):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region(), _region(crop={"x": 400, "y": 40, "w": 300, "h": 300})))
+
+    resp = _detect(client, batch["id"])
+
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert len(body["regions"]) == 2
+    assert body["regions"][0]["suggested"]["category"] == "top"
+    assert body["regions"][0]["suggested"]["warmth_level"] == 3
+    assert _batch_row(api.app.state.dsn, batch["id"])[0] == "detected"
+
+
+def test_detect_uses_the_server_image_size_not_client_coordinates(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png((800, 600))]).json()["batch"]
+    # 模型给的框越界；服务端按自己保存的 800×600 拒绝该区域。
+    _set_vision(api, content=_regions_payload(_region(crop={"x": 700, "y": 0, "w": 300, "h": 200})))
+
+    resp = _detect(client, batch["id"])
+
+    assert resp.status_code == 200
+    assert resp.json()["regions"] == []
+    assert resp.json()["notes"], "被丢弃的区域必须有说明"
+
+
+def test_client_cannot_post_crop_coordinates(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region()))
+
+    resp = client.post(
+        f"/api/photos/batches/{batch['id']}/detect",
+        json={"regions": [{"crop": {"x": 0, "y": 0, "w": 9, "h": 9}}]},
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code in (200, 400)
+    if resp.status_code == 200:
+        # 即使带了请求体，坐标也只来自模型 + 服务端校验。
+        assert resp.json()["regions"][0]["crop"]["w"] == 300
+
+
+def test_an_empty_region_list_is_a_200_with_a_note(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(api, content=_regions_payload())
+
+    resp = _detect(client, batch["id"])
+
+    assert resp.status_code == 200
+    assert resp.json()["regions"] == []
+    assert resp.json()["notes"]
+
+
+def test_partially_invalid_regions_keep_the_valid_ones(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(
+        api,
+        content=_regions_payload(
+            _region(category="hat"),
+            _region(crop={"x": 400, "y": 100, "w": 200, "h": 200}),
+        ),
+    )
+
+    resp = _detect(client, batch["id"])
+
+    assert resp.status_code == 200
+    assert len(resp.json()["regions"]) == 1
+    assert "品类" in "".join(resp.json()["notes"])
+
+
+def test_an_invalid_warmth_level_is_null_but_the_region_survives(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region(warmth_level=9)))
+
+    resp = _detect(client, batch["id"])
+
+    assert resp.status_code == 200
+    assert len(resp.json()["regions"]) == 1
+    assert resp.json()["regions"][0]["suggested"]["warmth_level"] is None
+
+
+# ---- 识别：模型失败 ----
+
+
+def test_invalid_top_level_output_is_502(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(api, content="not json")
+
+    resp = _detect(client, batch["id"])
+
+    assert resp.status_code == 502
+    assert resp.json()["error"] == "model_output_invalid"
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [
+        VisionUnavailable("timeout"),
+        VisionUnavailable("HTTP 401"),
+        VisionUnavailable("HTTP 429"),
+        VisionUnavailable("HTTP 503"),
+    ],
+)
+def test_model_unavailable_is_503_and_keeps_the_batch(api, alice, exc):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(api, raise_unavailable=exc)
+
+    resp = _detect(client, batch["id"])
+
+    assert resp.status_code == 503
+    assert resp.json()["error"] == "model_unavailable"
+    # 原图与批次仍在，用户可重试。
+    assert _batch_row(api.app.state.dsn, batch["id"])[0] == "uploaded"
+
+
+def test_a_502_does_not_leak_internal_details(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(api, content="{bad")
+
+    resp = _detect(client, batch["id"])
+    text = resp.text
+
+    for forbidden in ("Traceback", "psycopg", "postgresql://", "sk-", "staging/"):
+        assert forbidden not in text
+
+
+# ---- 跨用户与生命周期 ----
+
+
+def test_another_user_cannot_detect_or_read_the_batch(api, alice, bob):
+    alice_client, _ = alice
+    bob_client, _ = bob
+    batch = _upload(alice_client, images=[_png()]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region()))
+
+    assert _detect(bob_client, batch["id"]).status_code == 404
+    assert bob_client.get(f"/api/photos/batches/{batch['id']}").status_code == 404
+
+
+def test_get_batch_restores_the_draft_after_detect(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region()))
+
+    assert _detect(client, batch["id"]).status_code == 200
+    resp = client.get(f"/api/photos/batches/{batch['id']}")
+
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["batch_id"] == batch["id"]
+    assert len(body["regions"]) == 1
+    assert body["regions"][0]["suggested"]["category"] == "top"
+
+
+def test_get_batch_after_detect_does_not_call_the_model_again(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    fake = FakeVisionClient(content=_regions_payload(_region()))
+    api.app.state.vision_client = fake
+    assert _detect(client, batch["id"]).status_code == 200
+    assert fake.calls == 1
+
+    client.get(f"/api/photos/batches/{batch['id']}")
+
+    assert fake.calls == 1, "读取草稿不得再次调用模型"
+
+
+def test_an_expired_batch_is_404(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "update photo_batches set expires_at = now() - interval '1 hour' "
+            "where id = %s",
+            (batch["id"],),
+        )
+        conn.commit()
+
+    assert client.get(f"/api/photos/batches/{batch['id']}").status_code == 404
+    assert _detect(client, batch["id"]).status_code == 404
+
+
+def test_a_malformed_batch_id_is_404(api, alice):
+    client, _ = alice
+
+    assert client.get("/api/photos/batches/not-a-uuid").status_code == 404
+
+
+def test_detect_after_consume_is_a_state_error(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "update photo_batches set status = 'consumed' where id = %s",
+            (batch["id"],),
+        )
+        conn.commit()
+    _set_vision(api, content=_regions_payload(_region()))
+
+    resp = _detect(client, batch["id"])
+
+    assert resp.status_code == 400
+    assert resp.json()["error"] == "validation_error"
+
+
+# ---- 原图二进制 ----
+
+
+def test_a_photo_can_be_read_back_by_its_owner(api, alice):
+    client, _ = alice
+    image = _upload(client, images=[_png()]).json()["batch"]["images"][0]
+
+    resp = client.get(image["url"])
+
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("image/")
+    assert resp.headers["content-disposition"].startswith("inline")
+    assert len(resp.content) > 0
+
+
+def test_another_user_cannot_read_the_photo(api, alice, bob):
+    alice_client, _ = alice
+    bob_client, _ = bob
+    image = _upload(alice_client, images=[_png()]).json()["batch"]["images"][0]
+
+    # 契约 §8A：他人读到的是 404（与不存在同响应），不是 401。
+    assert bob_client.get(image["url"]).status_code == 404
+
+
+def test_a_photo_of_an_expired_batch_is_404(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "update photo_batches set expires_at = now() - interval '1 hour' "
+            "where id = %s",
+            (batch["id"],),
+        )
+        conn.commit()
+
+    assert client.get(batch["images"][0]["url"]).status_code == 404
+
+
+def test_a_missing_photo_file_is_404_not_500(api, alice):
+    client, _ = alice
+    image = _upload(client, images=[_png()]).json()["batch"]["images"][0]
+    # 模拟文件被判为「已清理但行还在」的竞态。
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "update photo_batch_images set original_path = 'staging/missing.jpg' "
+            "where id = %s",
+            (image["id"],),
+        )
+        conn.commit()
+
+    resp = client.get(image["url"])
+
+    assert resp.status_code == 404
+
+
+# ---- 裁剪 ----
+
+
+def test_crops_are_generated_with_server_saved_coordinates(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png((800, 600))]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region(crop={"x": 50, "y": 40, "w": 300, "h": 200})))
+
+    detected = _detect(client, batch["id"]).json()
+    region_id = detected["regions"][0]["id"]
+
+    resp = client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": [region_id]},
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code == 200, resp.text
+    crops = resp.json()["crops"]
+    assert len(crops) == 1
+    assert crops[0]["region_id"] == region_id
+    assert crops[0]["width"] == 300
+    assert crops[0]["height"] == 200
+
+
+def test_crops_ignore_client_supplied_coordinates(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png((800, 600))]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region(crop={"x": 50, "y": 40, "w": 300, "h": 200})))
+    region_id = _detect(client, batch["id"]).json()["regions"][0]["id"]
+
+    resp = client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={
+            "region_ids": [region_id],
+            "crop": {"x": 0, "y": 0, "w": 900, "h": 900},
+        },
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code == 200
+    assert resp.json()["crops"][0]["width"] == 300
+
+
+def test_crops_require_known_regions(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+
+    resp = client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": [str(uuid.uuid4())]},
+        headers=_csrf(client),
+    )
+
+    # 契约 §5：区域不存在或不属于该批次 → 404。
+    assert resp.status_code == 404
+
+
+def test_crops_are_isolated_between_users(api, alice, bob):
+    alice_client, _ = alice
+    bob_client, _ = bob
+    batch = _upload(alice_client, images=[_png()]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region()))
+    region_id = _detect(alice_client, batch["id"]).json()["regions"][0]["id"]
+
+    resp = bob_client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": [region_id]},
+        headers=_csrf(bob_client),
+    )
+
+    assert resp.status_code == 404
+
+
+# ---- 持久化与清理追踪 ----
+
+
+def test_original_files_are_tracked_and_never_under_the_garments_prefix(api, alice):
+    client, _ = alice
+    _upload(client, images=[_png(), _png()])
+
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select original_path from photo_batch_images")
+        paths = [row[0] for row in cur.fetchall()]
+
+    assert len(paths) == 2
+    assert all(path.startswith("staging/") for path in paths)
+
+
+def test_upload_writes_files_under_upload_root(api, alice, tmp_path):
+    client, _ = alice
+    upload_root = api.app.state.upload_root
+    _upload(client, images=[_png()])
+
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select original_path from photo_batch_images")
+        relative = cur.fetchone()[0]
+
+    assert (upload_root / relative).exists()
+
+
+def test_detected_regions_are_queryable_with_suggestions_after_restart(api, alice):
+    """模拟重启：重新查询数据库，建议属性仍完整（D22）。"""
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region(color="酒红", warmth_level=4)))
+    _detect(client, batch["id"])
+
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "select suggested_category, suggested_color, suggested_warmth_level, "
+            "suggested_style_tags from photo_regions where batch_id = %s",
+            (batch["id"],),
+        )
+        row = cur.fetchone()
+
+    assert row == ("top", "酒红", 4, ["针织"])
+
+
+def test_no_garment_rows_are_created_by_upload_or_detect(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region()))
+    _detect(client, batch["id"])
+
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select count(*) from garments")
+        assert cur.fetchone()[0] == 0
+
+
+# ---- 兼容与边界 ----
+
+
+def test_reading_a_photo_without_login_is_401(api, alice):
+    client, _ = alice
+    image = _upload(client, images=[_png()]).json()["batch"]["images"][0]
+    anonymous = TestClient(api.app)
+
+    assert anonymous.get(image["url"]).status_code == 401
+
+
+def test_an_upload_does_not_break_existing_garment_routes(api, alice):
+    client, _ = alice
+    _upload(client, images=[_png()])
+
+    assert client.get("/api/garments").status_code == 200
+
+
+def test_a_relative_upload_root_comes_from_settings(api, alice):
+    """UPLOAD_ROOT 位置由 settings 决定；API 不得自己拼一个目录。"""
+    from app.settings import load_upload_root
+
+    assert api.app.state.upload_root == load_upload_root()

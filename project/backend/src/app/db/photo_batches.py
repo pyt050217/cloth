@@ -137,18 +137,28 @@ def create_batch(
     user_id: str,
     kind: str,
     images: list[dict],
+    batch_id: str | None = None,
 ) -> Batch:
     """新建批次与全部原图行，返回带 images 的 Batch。
 
     `images` 每项：`original_path / width / height / byte_size`。
-    调用方必须先把文件安全落盘；这里只写数据库。
+    `batch_id` 可由调用方预先指定：文件先按该 id 落到
+    `staging/<user>/<batch>/…`，数据库行必须使用同一个 id，否则文件与
+    行对不上。不传则用数据库默认值（测试与将来复用）。
     """
     with conn.cursor() as cur:
-        cur.execute(
-            "insert into photo_batches (user_id, kind) values (%s, %s) "
-            f"returning {_BATCH_COLUMNS}",
-            (user_id, kind),
-        )
+        if batch_id is None:
+            cur.execute(
+                "insert into photo_batches (user_id, kind) values (%s, %s) "
+                f"returning {_BATCH_COLUMNS}",
+                (user_id, kind),
+            )
+        else:
+            cur.execute(
+                "insert into photo_batches (id, user_id, kind) values (%s, %s, %s) "
+                f"returning {_BATCH_COLUMNS}",
+                (batch_id, user_id, kind),
+            )
         batch = _batch_row(cur.fetchone())
 
         created: list[BatchImage] = []

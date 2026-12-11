@@ -44,7 +44,7 @@ def db(test_dsn, schema_sql):
 
 
 @pytest.fixture()
-def api(db, monkeypatch):
+def api(db, monkeypatch, tmp_path):
     """真实 PostgreSQL 测试库上的 FastAPI 应用。
 
     连接工厂按请求打开测试库连接；请求成功即提交，异常即回滚。
@@ -57,7 +57,15 @@ def api(db, monkeypatch):
     from app.main import create_app
 
     monkeypatch.delenv("COOKIE_SECURE", raising=False)
+    # 每个测试独立的 UPLOAD_ROOT：绝不写真实 var/uploads。
+    upload_root = Path(tmp_path) / "uploads"
+    upload_root.mkdir()
+    monkeypatch.setenv("UPLOAD_ROOT", str(upload_root))
     application = create_app()
+    application.state.upload_root = upload_root
+    from app.storage.photos import PhotoStorage
+
+    application.state.photo_storage = PhotoStorage(root=upload_root)
     application.state.dsn = db
 
     def _test_db():
