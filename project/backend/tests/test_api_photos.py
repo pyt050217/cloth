@@ -965,3 +965,72 @@ def test_a_slow_model_does_not_block_other_requests(api, alice):
     finally:
         released.set()
         thread.join(timeout=10)
+
+
+# ---- 裁剪图 URL 必须真的可读 ----
+
+
+def test_the_crop_url_in_the_response_is_actually_readable(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png((800, 600))]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region(crop={"x": 50, "y": 40, "w": 300, "h": 200})))
+    region_id = _detect(client, batch["id"]).json()["regions"][0]["id"]
+
+    made = client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": [region_id]},
+        headers=_csrf(client),
+    ).json()["crops"][0]
+
+    resp = client.get(made["url"])
+
+    assert resp.status_code == 200
+    assert resp.headers["content-type"].startswith("image/")
+    assert resp.headers["content-disposition"].startswith("inline")
+    with Image.open(io.BytesIO(resp.content)) as decoded:
+        assert decoded.size == (300, 200)
+
+
+def test_the_region_crop_url_after_detect_is_readable(api, alice):
+    """detect 响应里的 crop_url 在裁剪后也要能直接读。"""
+    client, _ = alice
+    batch = _upload(client, images=[_png((800, 600))]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region(crop={"x": 60, "y": 50, "w": 200, "h": 260})))
+    region_id = _detect(client, batch["id"]).json()["regions"][0]["id"]
+
+    client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": [region_id]},
+        headers=_csrf(client),
+    )
+
+    region = client.get(f"/api/photos/batches/{batch['id']}").json()["regions"][0]
+    assert region["crop_url"] == f"/api/photos/crops/{region_id}"
+    resp = client.get(region["crop_url"])
+    assert resp.status_code == 200
+    with Image.open(io.BytesIO(resp.content)) as decoded:
+        assert decoded.size == (200, 260)
+
+
+def test_another_user_cannot_read_a_crop(api, alice, bob):
+    alice_client, _ = alice
+    bob_client, _ = bob
+    batch = _upload(alice_client, images=[_png((800, 600))]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region()))
+    region_id = _detect(alice_client, batch["id"]).json()["regions"][0]["id"]
+    alice_client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": [region_id]},
+        headers=_csrf(alice_client),
+    )
+
+    assert bob_client.get(f"/api/photos/crops/{region_id}").status_code == 404
+
+
+def test_a_crop_url_for_an_uncropped_region_is_404(api, alice):
+    client, _ = alice
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    _set_vision(api, content=_regions_payload(_region()))
+    region_id = _detect(client, batch["id"]).json()["regions"][0]["id"]
+
+    assert client.get(f"/api/photos/crops/{region_id}").status_code == 404

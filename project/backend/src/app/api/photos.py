@@ -548,11 +548,12 @@ def _crop_regions(
             skipped.append({"region_id": region.id, "reason": str(exc)})
             continue
 
-        crop_id = str(uuid.uuid4())
+        # 文件名用服务端 UUID，但对外只暴露 region_id：区域 id 是稳定的，
+        # 重新裁剪后同一个 URL 仍然有效，也省掉一个冗余标识。
         relative = storage.staging_crop_path(
             user_id=current.user.id,
             batch_id=batch.id,
-            photo_id=crop_id,
+            photo_id=str(uuid.uuid4()),
             extension=cropped.extension,
         )
         try:
@@ -573,7 +574,6 @@ def _crop_regions(
         crops.append(
             {
                 "region_id": region.id,
-                "crop_id": crop_id,
                 "url": f"/api/photos/crops/{region.id}",
                 "width": cropped.width,
                 "height": cropped.height,

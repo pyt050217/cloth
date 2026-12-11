@@ -143,12 +143,16 @@
 
 服务端按**自己保存的区域坐标**裁剪（**不接受客户端坐标**），写 staging。
 
+> **1.4 修订（负责人已批准）：** 裁剪图以 `region_id` 标识，不再额外返回
+> 冗余的 `crop_id`。URL 固定为 `/api/photos/crops/{region_id}`，重新裁剪后
+> 同一 URL 仍可读取。读取路由见 §7 的裁剪图条目。
+
 **200 响应**
 
 ```json
 {
   "crops": [
-    {"region_id": "uuid", "crop_id": "uuid", "url": "/api/photos/crop-uuid",
+    {"region_id": "uuid", "url": "/api/photos/crops/region-uuid",
      "width": 480, "height": 620}
   ],
   "skipped": [{"region_id": "uuid", "reason": "too_small"}]
@@ -197,6 +201,13 @@ multipart/form-data:
 **`DELETE /api/garments/{id}/photos/{photo_id}`** → `204`。
 约束：删除后若剩余 0 张 → **422 `photo_required`**；除非同一事务里衣物也被软删除。
 （删除逻辑：先 count，再删，同一事务；不依赖 DB 触发器。）
+
+**`GET /api/photos/crops/{region_id}`** → 裁剪图二进制（鉴权同下）。
+- 归属按识别区域判断：region 必须属于当前用户未过期的批次。
+- 未裁剪的 region（`crop_path is null`）→ 404。
+- 他人 → 404（与不存在同响应）。
+
+裁剪响应**不返回**服务端相对路径；只给可读取的 `url`。
 
 **`GET /api/photos/{photo_id}`** → 二进制。
 - 鉴权：必须是当前用户拥有的照片，或该批次 staging 属于当前用户。
