@@ -721,3 +721,63 @@ def test_detect_does_not_hold_a_transaction_lock_across_the_model_call(api, alic
     resp = _detect(client, batch_id)
 
     assert resp.status_code == 200
+
+
+# ---- 路径穿越与符号链接逃逸（HTTP 层，不只测存储类） ----
+
+
+def test_stored_path_is_relative_and_uuid_based(api, alice):
+    client, user = alice
+    _upload(client, images=[_png()])
+
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select original_path from photo_batch_images")
+        path = cur.fetchone()[0]
+
+    assert path.startswith(f"staging/{user['id']}/")
+    assert ".." not in path
+    assert path.endswith(".png")
+
+
+def test_a_traversal_path_in_the_database_is_refused_not_served(api, alice, tmp_path):
+    """即使有人把库里路径改成越界值，读取也必须 404，而不是读出 root 外的文件。"""
+    client, _ = alice
+    image = _upload(client, images=[_png()]).json()["batch"]["images"][0]
+
+    secret = tmp_path.parent / "outside_secret.jpg"
+    secret.write_bytes(b"SECRET-CONTENT")
+
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "update photo_batch_images set original_path = %s where id = %s",
+            ("../../outside_secret.jpg", image["id"]),
+        )
+        conn.commit()
+
+    resp = client.get(image["url"])
+
+    assert resp.status_code == 404
+    assert b"SECRET" not in resp.content
+
+
+def test_a_symlink_pointing_outside_the_root_is_refused(api, alice, tmp_path):
+    client, _ = alice
+    image = _upload(client, images=[_png()]).json()["batch"]["images"][0]
+
+    outside = tmp_path.parent / "outside_target.jpg"
+    outside.write_bytes(b"SECRET-CONTENT")
+    link = api.app.state.upload_root / "staging" / "escape.jpg"
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(outside)
+
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "update photo_batch_images set original_path = %s where id = %s",
+            ("staging/escape.jpg", image["id"]),
+        )
+        conn.commit()
+
+    resp = client.get(image["url"])
+
+    assert resp.status_code == 404
+    assert b"SECRET" not in resp.content
