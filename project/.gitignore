@@ -15,3 +15,7 @@ dist/
 
 # 运行日志
 logs/
+
+# 用户上传的图片（MVD 1.7 P6：绝不提交；UPLOAD_ROOT 默认 backend/var/uploads）
+var/
+uploads/

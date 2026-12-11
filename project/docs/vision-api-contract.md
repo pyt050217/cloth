@@ -98,21 +98,27 @@
 }
 ```
 
-规则（Parser 强制）：
+规则（**T1/T2/T3 已定案**，Parser 强制）：
 
-- `category` ∈ `{top, bottom, dress, shoes}`，否则该区域**丢弃**并记入 `notes`。
-- `warmth_level` ∈ `1..5` 或 `null`。
+| 情形 | 处理 |
+|---|---|
+| 单个区域 `category` 非法 / 缺必需属性 / 坐标非法 | **只丢弃该区域**，其余合法区域照常返回；`notes` 记录被忽略的数量与原因 |
+| `warmth_level` 非法或缺失 | **置 `null`**，**不丢弃区域**（用户确认阶段补充） |
+| `crop` 越界（`x+w > 原图宽` 等）或短边 < 128px | 丢弃该区域 + note |
+| 区域两两 IoU > 0.8 | 视为重复，保留一个 + note |
+| **顶层 JSON 非法 / 顶层不是对象 / 缺 `regions` 数组** | **整份拒绝 → 502 `model_output_invalid`** |
+| 模型不可用（超时/连接/401/403/429/5xx） | **503 `model_unavailable`** |
+| 没有任何合法区域 | **200** + `regions: []` + 明确 `notes` |
+
 - `color` 为非空字符串或 `null`；`style_tags` 为字符串数组（可为空）。
-- `crop` 必须满足 `x>=0, y>=0, w>=128, h>=128` 且 `x+w<=原图宽, y+h<=原图高`，否则丢弃。
-- 区域两两 IoU > 0.8 视为重复，保留一个。
-- **没有可识别区域时**返回 `regions: []` + `notes`，仍为 200。
+- **裁剪坐标必须由服务端校验、裁剪必须由服务端执行**；客户端提交的坐标一律不采信。
 
 **错误**
 
 | 状态 | error | 场景 |
 |---|---|---|
 | 404 | `not_found` | 批次不存在 / 别人的 / 已过期 |
-| 502 | `model_output_invalid` | 模型 JSON 不合规、全部区域非法 |
+| 502 | `model_output_invalid` | **顶层** JSON 不合规（非「部分区域非法」） |
 | 503 | `model_unavailable` | 超时、连接失败、401/403/429/5xx |
 | 400 | `validation_error` | 批次状态不允许重复识别 |
 
@@ -209,6 +215,36 @@ multipart/form-data:
 已同步到 `mvp-two-day-plan.md` §5 的固定集合，并在 MVD 1.6 登记。
 实施时需在 `api/errors.py` 的 `ERROR_CODES` 与 `STATUS_BY_CODE` 中加入，
 其余错误码语义不变。
+
+---
+
+## 8A. 权限与访问控制核对（1.2）
+
+| 对象 | 规则 |
+|---|---|
+| 批次（`photo_batches`） | 只有 `user_id == 会话用户` 可读写；他人或不存在的 id → **同一个 404** |
+| 原图 | 同上；过期（`expires_at < now()`）→ 404 |
+| 识别区域 | 必须属于该 batch；batch 不属于当前用户 → 404 |
+| 裁剪图 | 由服务端生成，归属当前用户的 batch |
+| 正式照片（`garment_photos`） | 必须属于当前用户；`GET /api/photos/{id}` 未登录 → 401，他人 → 404 |
+| 历史衣物 | `GET /api/garments/{id}/photos` 返回 `{"photos": []}`，**不是 404** |
+| CSRF | 所有写请求（上传/识别/裁剪/建衣/删照片）必须带 `X-CSRF-Token` |
+| 客户端不可控制 | `user_id`、裁剪坐标、`source_type` 由服务端决定 |
+
+---
+
+## 8B. 草稿生命周期（P4/P5）
+
+| 阶段 | status | 可执行操作 |
+|---|---|---|
+| 上传完成 | `uploaded` | detect |
+| 识别完成 | `detected` | 读批次、勾选裁剪 |
+| 裁剪完成 | `detected` | 建衣（consumed） |
+| 建衣成功 | `consumed` | 只读 |
+| 用户取消 | `cancelled` | 无 |
+| 超过 24h | 任意 | 404；清理任务删行 + 删文件 |
+
+**未确认（`status != consumed`）绝不创建 `garments` 行。**
 
 ---
 

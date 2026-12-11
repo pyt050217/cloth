@@ -124,47 +124,56 @@ Qwen 请求里图片用 **Base64 Data URL** 内联，不传外部 URL。
 
 ---
 
-## 4. 数据库 ER 关系
+## 4. 数据库 ER 关系（1.2 最终版）
 
 ```
-users (id)
-  │ 1
+users (id)                                   ← 已有
   │
-  ├──< locations (user_id, id)  ── 已有
+  ├──< locations (user_id, id)                ← 已有，unique(user_id,id)
   │        ▲
-  │        │ (user_id, location_id)
-  ├──< garments (user_id, id)   ── 已有，无照片列
+  │        │ (user_id, location_id) restrict
+  ├──< garments (user_id, id)                 ← 已有，无照片列
   │        ▲
-  │        │ (user_id, garment_id)   ← 组合外键，与既有风格一致
+  │        │ (user_id, garment_id) restrict
   │        │
-  ├──< garment_photos (id, user_id, garment_id, ...)   ← 新增
+  │   garment_photos (id, user_id, garment_id, ...)   ← 新增
   │
-  └──< photo_batches (id, user_id, expires_at)          ← 新增（仅当草稿需持久化时；见 §7）
+  └──< photo_batches (id, user_id, kind, status, expires_at)   ← 新增（P4）
+           ▲
+           │ (user_id, batch_id) cascade
+           │
+      photo_batch_images (id, user_id, batch_id, ...)  ← 新增（原图，24h）
+           ▲
+           │ (user_id, batch_image_id) cascade
+           │
+      photo_regions (id, user_id, batch_id, image_id, crop_x/y/w/h, ...) ← 新增（识别区域）
 ```
 
-`garment_photos`（设计字段）：
+> 原图必须**单独建表**：P5 要求原图最长保留 24 小时且可被清理，
+> 而 `garment_photos` 存的是**永久**的正式照片。两者生命周期不同，
+> 混在一张表里会让清理任务误删正式照片。
+
+### 4.1 `garment_photos`（正式衣物照片，永久）
 
 | 列 | 类型 | 说明 |
 |---|---|---|
 | `id` | `uuid pk default gen_random_uuid()` | |
-| `user_id` | `uuid not null references users(id) on delete cascade` | 冗余但用于组合外键与隔离 |
+| `user_id` | `uuid not null references users(id) on delete cascade` | 组合外键与隔离 |
 | `garment_id` | `uuid not null` | |
 | `photo_path` | `text not null` | **相对** `UPLOAD_ROOT` 的路径 |
 | `source_type` | `text not null` | `direct_upload` / `daily_photo_crop` |
-| `source_original_path` | `text null` | 裁剪来源原图（仅 crop） |
-| `crop_x, crop_y, crop_w, crop_h` | `integer null` | 原图像素坐标；direct 时为 NULL |
-| `width, height` | `integer not null` | 重编码后的真实像素 |
-| `byte_size` | `integer not null` | 重编码后大小 |
-| `sha256` | `bytea not null` | 内容指纹，可用于去重提示 |
+| `source_batch_id` | `uuid null` | 溯源用；批次过期后**不级联删正式照片** |
+| `crop_x, crop_y, crop_w, crop_h` | `integer null` | 原图像素坐标；direct 为 NULL |
+| `width, height` | `integer not null` | 重编码后像素 |
+| `byte_size` | `integer not null` | |
+| `sha256` | `bytea not null` | 内容指纹（去重提示） |
 | `position` | `smallint not null` | 1..3 |
 | `created_at` | `timestamptz not null default now()` | |
-
-约束：
 
 ```sql
 constraint garment_photos_user_garment_fkey
     foreign key (user_id, garment_id) references garments (user_id, id)
-    on delete restrict,                       -- 与既有风格一致：不物理删
+    on delete restrict,
 constraint garment_photos_crop_pair check (
     (source_type = 'direct_upload' and crop_x is null and crop_y is null
      and crop_w is null and crop_h is null)
@@ -172,52 +181,195 @@ constraint garment_photos_crop_pair check (
         and crop_w >= 128 and crop_h >= 128)
 ),
 constraint garment_photos_position_range check (position between 1 and 3),
-unique (garment_id, position),
-unique (user_id, id)
+constraint garment_photos_user_id_id_key unique (user_id, id),
+constraint garment_photos_garment_position_key unique (garment_id, position)
 ```
 
-> **`on delete restrict` 的含义**：衣物走软删除（`deleted_at`），照片不会被外键级联删。
-> 物理删除衣物时会被 RESTRICT 拦下，这是既有风格（garments 也有同样的 restrict 关系）。
+- `on delete restrict`：衣物软删除不动照片；物理删衣物被拦下（与既有风格一致）。
+- **用户删除**：`garments.user_id → users on delete cascade` 级联删衣物，照片随之级联。
+  已用真实库验证：带衣物的用户可被删除，级联正常。
+
+### 4.2 `photo_batches`（识别草稿，24h）
+
+| 列 | 类型 | 说明 |
+|---|---|---|
+| `id` | `uuid pk default gen_random_uuid()` | |
+| `user_id` | `uuid not null references users(id) on delete cascade` | |
+| `kind` | `text not null` | `single_garment` / `daily_photo` |
+| `status` | `text not null default 'uploaded'` | `uploaded` / `detected` / `consumed` / `cancelled` |
+| `created_at` | `timestamptz not null default now()` | |
+| `expires_at` | `timestamptz not null default now() + interval '24 hours'` | |
+| `consumed_at` | `timestamptz null` | 确认建衣后置位 |
+
+```sql
+constraint photo_batches_kind check (kind in ('single_garment','daily_photo')),
+constraint photo_batches_status check (
+    status in ('uploaded','detected','consumed','cancelled')),
+constraint photo_batches_user_id_id_key unique (user_id, id)
+```
+
+索引：`(user_id, expires_at)` 供清理任务扫描；`(user_id, created_at)` 供列表。
+
+### 4.3 `photo_batch_images`（原图，24h）
+
+| 列 | 类型 | 说明 |
+|---|---|---|
+| `id` | `uuid pk` | |
+| `user_id` | `uuid not null references users(id) on delete cascade` | |
+| `batch_id` | `uuid not null` | |
+| `original_path` | `text not null` | 原图相对路径 |
+| `width, height, byte_size` | `integer not null` | 重编码后 |
+| `created_at` | `timestamptz not null default now()` | |
+
+```sql
+constraint photo_batch_images_user_batch_fkey
+    foreign key (user_id, batch_id) references photo_batches (user_id, id)
+    on delete cascade,
+constraint photo_batch_images_user_id_id_key unique (user_id, id)
+```
+
+### 4.4 `photo_regions`（识别出的衣物区域，24h）
+
+| 列 | 类型 | 说明 |
+|---|---|---|
+| `id` | `uuid pk` | |
+| `user_id` | `uuid not null references users(id) on delete cascade` | |
+| `batch_id` | `uuid not null` | |
+| `image_id` | `uuid not null` | |
+| `crop_x, crop_y, crop_w, crop_h` | `integer not null` | **服务端校验后**的坐标 |
+| `suggested_category` | `text null` | 非法则为 NULL（T1） |
+| `suggested_color` | `text null` | |
+| `suggested_style_tags` | `text[] null` | |
+| `suggested_warmth_level` | `integer null` | 非法/缺失为 NULL（T2） |
+| `confidence` | `text null` | |
+| `crop_path` | `text null` | 用户勾选后生成的裁剪图 |
+| `created_at` | `timestamptz not null default now()` | |
+
+```sql
+constraint photo_regions_user_batch_fkey
+    foreign key (user_id, batch_id) references photo_batches (user_id, id)
+    on delete cascade,
+constraint photo_regions_user_image_fkey
+    foreign key (user_id, image_id) references photo_batch_images (user_id, id)
+    on delete cascade,
+constraint photo_regions_crop_valid check (
+    crop_x >= 0 and crop_y >= 0 and crop_w >= 128 and crop_h >= 128),
+constraint photo_regions_warmth check (
+    suggested_warmth_level is null
+    or suggested_warmth_level between 1 and 5)
+```
+
+### 4.5 级联与清理矩阵
+
+| 事件 | `garment_photos` | `photo_batches` / images / regions | 文件 |
+|---|---|---|---|
+| 衣物软删除 | 保留 | 无关 | 保留 |
+| 物理删衣物 | **RESTRICT 拦下** | 无关 | — |
+| 删除用户 | 随衣物 cascade | cascade | 由清理任务回收 |
+| 草稿过期（24h） | — | **删除行** | **删除原图与未确认裁剪图** |
+| 用户主动取消 | — | 置 `cancelled` → 清理 | 删除 |
+| 确认建衣成功 | 新增行（指向**已迁移**的裁剪图） | 置 `consumed` | 裁剪图**从 staging 移入正式目录** |
+| 清理任务失败 | — | 行保留，下轮重试 | 记日志 |
 
 ---
 
-## 5. 任务 A 的七个问题 —— 逐条回答
+## 4A. Migration 004 设计（不执行）
+
+文件名：`004_garment_photos_and_batches.sql`。
+
+内容：
+
+1. `create table if not exists garment_photos (...)` + 约束 + 2 个索引。
+2. `create table if not exists photo_batches (...)` + 约束 + 2 个索引。
+3. `create table if not exists photo_batch_images (...)` + 约束。
+4. `create table if not exists photo_regions (...)` + 约束 + 索引 `(user_id, batch_id)`。
+5. **不改任何已有表**：`garments` / `locations` / `users` 原样不动。
+6. **可重复执行**：全部 `create ... if not exists`，与 003 风格一致。
+7. **不加**「每件衣物至少 1 张照片」的约束（历史数据兼容，见 D17）。
+
+升级安全性：
+
+- 现有库有数据 → 迁移只新增表，不触碰行。
+- 失败 → 单事务回滚，不写 `schema_migrations` 版本（既有机制）。
+- 迁移后不自动补历史衣物照片。
+
+回滚：本迁移无 `drop`；如需回退，须人工确认后单独编写（沿用项目「不擅自写破坏性迁移」的规则）。
+
+---
+
+## 5. 设计问题逐条回答（1.2，已按 P4/P5/P6 更新）
 
 **1. 原始日常照片是否单独建表？**
-建议**不单独建表**。原图只在 staging 期间存在；确认裁剪后原图可选保留或删除（见 Q4）。
-若负责人要求「原图长期保留」，则需 `source_photos` 表——这是**新增产品决策**，列入 §7。
+**是**（P4/P5 定案后修正初稿）。原图生命周期 ≤24h 且会被清理，正式照片是永久的，
+两者不能共用 `garment_photos`。新增 `photo_batch_images` 存原图、
+`photo_regions` 存识别区域、`photo_batches` 存批次。
 
 **2. 原图与裁剪图如何关联？**
-`garment_photos.source_original_path` 存原图相对路径 + `crop_x/y/w/h`。
-坐标是**原图像素坐标**，与裁剪图尺寸一起足以还原。不需要额外表。
+`photo_regions` 通过 `(user_id, image_id)` 关联原图，并存 `crop_x/y/w/h`（原图像素坐标）。
+确认建衣时生成 `garment_photos` 行，用 `source_batch_id` 溯源；批次过期**不级联删**正式照片。
 
 **3. 删除衣物时如何处理关联照片？**
-衣物是软删除。照片处理建议：
 - 软删除衣物 → 照片**保留**（历史计划/事件可能引用）。
-- 物理清理由离线任务按保留期限执行（期限未定，见 §7）。
-- `garment_photos` 行不随软删除消失，但查询时 join `garments.deleted_at is null`。
+- 物理删衣物 → `on delete restrict` 拦下（与既有风格一致）。
+- 删除用户 → `garments` cascade，照片随之 cascade（已用真实库验证可行）。
 
 **4. 删除原图时如何处理已确认的衣物照片？**
-裁剪图已独立重编码存盘，**不依赖原图**。原图删除不影响已确认照片。
-`source_original_path` 变成悬空引用——查询时容忍（允许为空）。
+裁剪图已独立重编码并迁入正式目录，**不依赖原图**。原图 24h 后被清理，
+`source_batch_id` 成为可空悬空引用，查询时容忍。
 
 **5. 如何保证 1–3 张有效照片？**
-上限 3：DB 触发器 + `unique(garment_id, position)`。
-下限 1：创建事务内强制（见 §3.6）。**已存在但无照片的历史衣物**
-（`garments` 已有数据）不自动补——见 Q7。
+上限 3：`BEFORE INSERT` 触发器计数 + `unique(garment_id, position)`（并发下应用层数数会漏）。
+下限 1：**只在新创建事务内**由应用层保证；DB 不强制（D17，历史数据兼容）。
 
 **6. 如何避免文件系统与 PostgreSQL 事务不一致？**
-顺序：**先写文件（staging）→ 再开 DB 事务 → 提交前把文件 rename 到正式目录 → 提交**。
-- 若 rename 成功但 DB 提交失败 → 残留孤儿文件，由清理任务按「无 DB 引用的文件」删除。
-- 若 DB 提交成功但 rename 失败 → 不可能（rename 在提交前）。
-- 孤儿清理是**幂等**的，不需要分布式事务。
+**写临时文件 → 开事务 → 写 DB 行 → rename 到正式目录 → commit**。
+- commit 失败但 rename 已发生 → 孤儿文件，由清理任务按「无 DB 引用」删除（幂等）。
+- 先 rename 后 commit 的顺序保证 DB 永远不指向不存在的文件。
 
 **7. Migration 如何安全升级现有数据库？**
-`004_garment_photos.sql`：
-- 只 `create table if not exists` + 索引 + 触发器，**不改任何已有表**。
-- **不加**「goto 已有衣物」的约束，因为历史衣物没有照片；不得让迁移失败。
-- 可重复执行（`if not exists` / `drop ... if exists` 后再建，与 003 风格一致）。
-- 迁移后做一次只读核对，不写数据。
+`004_garment_photos_and_batches.sql`：只 `create table if not exists`，
+不改任何已有表，不加「至少一张」约束，可重复执行（见 §4A）。
+
+**8.（新增，P4）草稿如何清理？**
+定时任务扫 `photo_batches.expires_at < now()` → 删除 batch 行（级联 images/regions）
+→ 删文件 → 记日志。失败保留行、下轮重试。幂等。
+
+**9.（新增，P6）上传目录如何定位？**
+`UPLOAD_ROOT` 默认 `./var/uploads`，相对**后端项目根**解析（用 `Path(__file__)` 定位，
+不用 cwd）。env 可覆盖。不位于 public/static。加入 `.gitignore`。
+
+---
+
+## 5A. 两条流程共用同一个「正式衣物创建事务」
+
+单件录入（A）与日常照片（B）**最终汇入同一条创建路径**，
+差别只在照片从哪来：
+
+```
+A: 上传 → Qwen 识别 → 用户确认属性 ─┐
+                                      ├→ POST /api/garments (multipart)
+B: 上传 → 检测区域 → 用户勾选 → 裁剪 ─┘        │
+                                              ▼
+                        ┌─────────────────────────────────┐
+                        │ 单一事务（api/garments.py）      │
+                        │ 1. 校验字段（core.validate_garment）│
+                        │ 2. 校验 photo_ids 归属 + 1–3 张  │
+                        │ 3. insert garments               │
+                        │ 4. insert garment_photos × N     │
+                        │ 5. rename 裁剪图 → 正式目录      │
+                        │ 6. 置 photo_batches.status=consumed │
+                        │ commit                           │
+                        └─────────────────────────────────┘
+```
+
+要点：
+
+- **A 与 B 不各自实现一遍插入逻辑**。B 只多一步「从 batch 里取已裁剪的图」。
+- `photo_ids` 既可以是批次裁剪图，也可以是直接上传图；服务端统一校验
+  「属于当前用户 + 未被消费 + 未过期」。
+- 任一步失败 → 整个事务回滚；已 rename 的文件成为孤儿，由清理任务回收，
+  **不会**出现「有照片行但没文件」或「有衣物但没照片」。
+- 未确认草稿（`status != consumed`）不会产生任何 `garments` 行。
 
 ---
 
@@ -241,22 +393,21 @@ unique (user_id, id)
 
 ---
 
-## 7. 待决策事项（按负责人审核编号；1.1 更新）
-
-> **编号说明：** 本文初稿自用的 P1–P5 与负责人审核回复里的 P1–P6 不是同一套。
-> 为避免歧义，此处**统一采用负责人回复的编号**；初稿编号只保留对照。
+## 7. 决策状态总表（1.2）
 
 | # | 事项 | 状态 |
 |---|---|---|
-| **P1** | 是否引入 `Pillow` | ✅ **已批准**（固定 `Pillow==13.0.0`）。用途：解码验证、EXIF 清理、重新编码、服务端裁剪、像素炸弹防护 |
-| **P2** | `POST /api/garments` 是否改 multipart（A/B/C 方案） | ✅ **已批准 A 方案**：新建必须有 1–3 张照片，无照片 422；历史数据读取/修改/删除不受影响，补录另行设计 |
-| **P3** | 新增 `payload_too_large`(413) / `photo_required`(422) | ✅ **已批准**，已同步 plan §5 与 MVD 1.6 |
-| **P4** | 识别草稿是否需跨重启持久化（是否需要 `photo_batches` 表） | ⏳ **待定**（初稿称 P2） |
-| **P5** | 原图保留期限（确认后删除还是长期保留） | ⏳ **待定**（初稿称 P3） |
-| **P6** | `UPLOAD_ROOT` 默认值 | ⏳ **待定**（初稿称 P5） |
-| — | 是否允许历史「无照片衣物」存在 | ✅ 由 P2 隐含确定：**允许**，只约束新创建（初稿称 P4） |
+| **P1** | `Pillow` 依赖 | ✅ 批准（`Pillow==13.0.0`） |
+| **P2** | `POST /api/garments` 改 multipart | ✅ 批准 A 方案；历史兼容见 §7A |
+| **P3** | 新错误码 `payload_too_large`(413) / `photo_required`(422) | ✅ 批准并登记 |
+| **P4** | 识别草稿持久化 | ✅ **批准**：`photo_batches` 表、24h、与 user 绑定、跨重启保留 |
+| **P5** | 照片保留期限 | ✅ **批准**：正式照片随衣物；原图 ≤24h；裁剪图确认后转正；草稿 24h 清理；取消可提前 |
+| **P6** | 上传目录 | ✅ **批准**：`UPLOAD_ROOT=./var/uploads`，相对后端根，可覆盖，不入静态目录，加 `.gitignore` |
+| **T1** | 单区域非法 | ✅ **批准**：局部丢弃 + note；顶层结构非法仍 502；坐标服务端校验、裁剪服务端执行 |
+| **T2** | `warmth_level` 非法/缺失 | ✅ **批准**：置 `null`，不丢区域 |
+| **T3** | `regions=[]` | ✅ **批准**：200 + note；非法 JSON 502；不可用 503 |
 
-**仍未定的产品/技术点：** P4、P5、P6，以及 T1/T2/T3 的非法区域处理策略（见测试计划 §4）。
+**仍待定：** 前端交互细节、历史衣物补录策略（D17 已明确另议）。
 
 ---
 
