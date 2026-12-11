@@ -81,7 +81,8 @@ def test_creating_a_location_returns_the_contract_shape(alice):
     assert location["name"] == "家"
     assert location["city"] == "杭州"
     assert location["user_id"] == user["id"]
-    assert location["is_current"] is False
+    # 首个地点自动成为当前地点（D16）。
+    assert location["is_current"] is True
 
 
 def test_a_created_location_is_persisted(alice):
@@ -114,13 +115,47 @@ def test_cardinal_boundary_coordinates_are_accepted(alice):
     assert location["longitude"] == 180
 
 
-def test_creating_never_marks_the_location_current(alice):
-    """契约未规定「首个地点自动成为当前地点」，所以两条都不应被自动置为当前。"""
+def test_the_first_location_becomes_current(alice):
+    """MVD D16：用户第一次建地点，它自动成为当前地点，响应如实反映库内状态。"""
+    client, _ = alice
+    location = _create(client, name="家")
+
+    assert location["is_current"] is True
+    assert _list(client)[0]["is_current"] is True
+
+
+def test_a_later_location_does_not_override_current(alice):
+    """第二个地点不夺走 current；响应同样如实反映。"""
+    client, _ = alice
+    first = _create(client, name="家")
+    second = _create(client, name="公司")
+
+    assert first["is_current"] is True
+    assert second["is_current"] is False
+    assert next(row for row in _list(client) if row["is_current"])["id"] == first["id"]
+
+
+def test_a_new_location_does_not_override_a_manually_switched_current(alice):
     client, _ = alice
     _create(client, name="家")
-    _create(client, name="公司")
+    office = _create(client, name="公司")
+    client.put(f"/api/locations/{office['id']}/current", headers=_csrf(client))
 
-    assert all(item["is_current"] is False for item in _list(client))
+    third = _create(client, name="健身房")
+
+    assert third["is_current"] is False
+    assert next(row for row in _list(client) if row["is_current"])["id"] == office["id"]
+
+
+def test_first_locations_are_independent_per_user(api, alice, bob):
+    alice_client, _ = alice
+    bob_client, _ = bob
+
+    alices = _create(alice_client, name="A 的家")
+    bobs = _create(bob_client, name="B 的家")
+
+    assert alices["is_current"] is True
+    assert bobs["is_current"] is True
 
 
 # ---- 查询 ----
@@ -192,9 +227,9 @@ def test_switching_to_another_users_location_is_404_and_changes_nothing(api, ali
 
     assert resp.status_code == 404
     assert resp.json() == {"error": "not_found", "message": "地点不存在"}
-    # 自己的当前地点不受影响，B 的地点也没被改。
+    # 自己的当前地点不受影响；B 的地点也没被改（B 的 current 仍是他自己的首个地点）。
     assert next(r for r in _list(alice_client) if r["is_current"])["id"] == mine["id"]
-    assert all(not row["is_current"] for row in _list(bob_client))
+    assert next(r for r in _list(bob_client) if r["is_current"])["id"] == bobs["id"]
 
 
 @pytest.mark.parametrize(

@@ -16,8 +16,9 @@
 - 身份只来自服务端会话；请求体里的 `user_id` / `is_current` 是未知字段，
   直接 400（与 `api/garments.py` 一致）。
 - 别人的地点与不存在的地点一律 404，不泄露存在性。
-- 新建地点**不自动**成为当前地点：契约没有规定，文档也没有定案
-  （见实施报告「待决策」）。当前地点只由 `PUT /{id}/current` 切换。
+- 新建地点遵循 MVD D16：用户**首个**地点自动成为当前地点，之后新建不夺走
+  current；主动切换仍只由 `PUT /{id}/current` 完成。`db.locations` 用
+  事务级 advisory lock 串行化同一用户的 current 变更。
 - CSRF 由 `CsrfMiddleware` 统一拦截（POST/PUT 都在 `UNSAFE_METHODS` 里）。
 """
 from __future__ import annotations
