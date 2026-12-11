@@ -211,6 +211,41 @@ def test_the_duplicate_note_counts_regions_without_double_counting():
     assert "已忽略 1 个无法采用的区域" in result.notes[0]
 
 
+def test_two_duplicates_are_counted_as_two_dropped_regions():
+    first = _region(crop={"x": 120, "y": 340, "w": 480, "h": 620})
+    second = _region(crop={"x": 122, "y": 341, "w": 480, "h": 620})
+    third = _region(crop={"x": 121, "y": 339, "w": 480, "h": 620})
+
+    result = _parse({"regions": [first, second, third]})
+
+    assert len(result.regions) == 1
+    assert len(result.notes) == 1
+    assert "已忽略 2 个无法采用的区域" in result.notes[0]
+    assert "重复" in result.notes[0]
+
+
+def test_dropped_regions_of_different_reasons_are_counted_separately():
+    duplicate_a = _region(crop={"x": 100, "y": 100, "w": 400, "h": 400})
+    duplicate_b = _region(crop={"x": 103, "y": 101, "w": 400, "h": 400})
+    duplicate_c = _region(crop={"x": 104, "y": 102, "w": 400, "h": 400})
+
+    result = _parse(
+        {
+            "regions": [
+                duplicate_a,
+                duplicate_b,
+                duplicate_c,
+                _region(category="hat"),
+            ]
+        }
+    )
+
+    assert len(result.regions) == 1
+    joined = "\n".join(result.notes)
+    assert "已忽略 2 个无法采用的区域：重复区域" in joined
+    assert "已忽略 1 个无法采用的区域：品类" in joined
+
+
 # ---- T2：warmth_level ----
 
 

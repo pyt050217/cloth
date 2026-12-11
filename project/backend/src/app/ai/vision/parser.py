@@ -49,8 +49,10 @@ class _RejectionCounter:
 
     reasons: dict[str, int] = field(default_factory=dict)
 
-    def add(self, reason: str) -> None:
-        self.reasons[reason] = self.reasons.get(reason, 0) + 1
+    def add(self, reason: str, count: int = 1) -> None:
+        if count < 1:
+            return
+        self.reasons[reason] = self.reasons.get(reason, 0) + count
 
     def notes(self) -> list[str]:
         notes: list[str] = []
@@ -101,7 +103,9 @@ class VisionOutputParser:
                 continue
             deduped.append(region)
         if duplicates:
-            rejected.add("重复区域（与已有区域重合度过高，保留其中一个）")
+            rejected.add(
+                "重复区域（与已有区域重合度过高，保留其中一个）", duplicates
+            )
 
         notes = rejected.notes()
         if not deduped:

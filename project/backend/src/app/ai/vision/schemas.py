@@ -57,10 +57,12 @@ class ImageSize:
     height: int
 
     def __post_init__(self) -> None:
-        if isinstance(self.width, bool) or isinstance(self.height, bool):
-            raise VisionRequestError("图片尺寸必须是整数")
-        if self.width <= 0 or self.height <= 0:
-            raise VisionRequestError("图片尺寸必须为正")
+        for name in ("width", "height"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise VisionRequestError(f"图片尺寸 {name} 必须是整数")
+            if value <= 0:
+                raise VisionRequestError(f"图片尺寸 {name} 必须为正")
 
 
 @dataclass(frozen=True)

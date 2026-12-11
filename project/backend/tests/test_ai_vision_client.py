@@ -237,6 +237,50 @@ def test_a_non_image_request_object_is_rejected():
         VisionRequest(kind=VisionKind.DAILY_PHOTO, images=())
 
 
+def _forge_request(kind, images):
+    """绕过 dataclass 的构造校验，直接做一个非法请求，用于测试客户端自己的检查。
+
+    正常路径已经在 `VisionRequest.__post_init__` 拦住了，但客户端不能只依赖
+    调用方守规矩——如果以后有人用 `object.__new__` 或反序列化造出请求，
+    `detect()` 仍然必须在发网络之前拒绝。
+    """
+    request = object.__new__(VisionRequest)
+    object.__setattr__(request, "kind", kind)
+    object.__setattr__(request, "images", images)
+    object.__setattr__(request, "json_object", True)
+    object.__setattr__(request, "max_tokens", None)
+    object.__setattr__(request, "temperature", 0.0)
+    return request
+
+
+@pytest.mark.parametrize(
+    "kind,count",
+    [
+        (VisionKind.SINGLE_GARMENT, 0),
+        (VisionKind.SINGLE_GARMENT, 4),
+        (VisionKind.DAILY_PHOTO, 0),
+        (VisionKind.DAILY_PHOTO, 9),
+    ],
+)
+def test_the_client_itself_rejects_bad_counts_before_any_network_call(kind, count):
+    transport = _Transport()
+    request = _forge_request(kind, tuple(_image() for _ in range(count)))
+
+    with pytest.raises(VisionRequestError):
+        _client(transport).detect(request)
+
+    assert transport.calls == []
+
+
+def test_the_fake_client_also_rejects_bad_counts_before_any_call():
+    fake = FakeVisionClient()
+    request = _forge_request(VisionKind.DAILY_PHOTO, tuple(_image() for _ in range(9)))
+
+    with pytest.raises(VisionRequestError):
+        fake.detect(request)
+
+    assert fake.calls == 0
+
 # ---- 图片大小防御 ----
 
 
@@ -257,6 +301,48 @@ def test_an_unsupported_mime_type_is_rejected_before_any_network_call():
         _client(transport).detect(_request(images=[_image(mime="image/gif")]))
 
     assert transport.calls == []
+
+
+def test_a_total_payload_over_twenty_megabytes_is_rejected():
+    # 每张 4 MB、共 6 张 = 24 MB：单张都没超，但合计超 20 MB。
+    four_mb = _image(data=b"\x00" * (4 * 1024 * 1024))
+
+    with pytest.raises(VisionRequestError) as exc:
+        _request(kind=VisionKind.DAILY_PHOTO, images=[four_mb] * 6)
+
+    assert "20 MB" in str(exc.value)
+
+
+def test_a_total_payload_of_exactly_twenty_megabytes_is_allowed():
+    # 5 张 × 4 MB = 20 MB，正好等于上限。单张 5 MB 与 8 张的限制都满足。
+    four_mb = _image(data=b"\x00" * (4 * 1024 * 1024))
+
+    request = _request(kind=VisionKind.DAILY_PHOTO, images=[four_mb] * 5)
+
+    assert len(request.images) == 5
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"width": 1200.5, "height": 1600},
+        {"width": "1200", "height": 1600},
+        {"width": None, "height": 1600},
+        {"width": 1200, "height": True},
+    ],
+)
+def test_image_size_rejects_non_integers_with_a_vision_error(kwargs):
+    from app.ai.vision.schemas import ImageSize
+
+    with pytest.raises(VisionRequestError):
+        ImageSize(**kwargs)
+
+
+def test_image_size_requires_positive_dimensions():
+    from app.ai.vision.schemas import ImageSize
+
+    with pytest.raises(VisionRequestError):
+        ImageSize(width=0, height=100)
 
 
 # ---- 17：正常响应 ----
@@ -288,7 +374,7 @@ def test_transport_errors_are_retried_once_then_reported(exc):
     assert len(transport.calls) == 2
 
 
-@pytest.mark.parametrize("status", [429, 500, 502, 503, 504])
+@pytest.mark.parametrize("status", [429, 500, 501, 502, 503, 504, 507])
 def test_retryable_statuses_are_retried_once(status):
     transport = _Transport(status=status, body="upstream error")
 
@@ -426,7 +512,7 @@ def test_fake_client_can_simulate_failures():
         FakeVisionClient(raise_invalid=InvalidVisionResponse("bad")).detect(_request())
 
 
-def test_fake_client_still_enforces_the_image_limits():
+def test_the_fake_client_still_enforces_the_image_limits():
     fake = FakeVisionClient()
 
     with pytest.raises(VisionRequestError):
@@ -460,19 +546,40 @@ def test_describe_vision_env_flags_a_truly_missing_key():
     assert status["VISION_API_KEY"] is False
 
 
-def test_a_missing_vision_model_or_base_url_stops_before_any_request():
+def test_a_missing_vision_variable_raises_naming_it_and_never_builds_a_client():
+    with pytest.raises(SettingsError) as exc:
+        load_vision_settings(env={"VISION_API_KEY": "k"})
+
+    message = str(exc.value)
+    assert "VISION_BASE_URL" in message
+    assert "k" not in message
+
+
+@pytest.mark.parametrize("missing", ["VISION_BASE_URL", "VISION_MODEL"])
+def test_missing_configuration_means_no_client_and_no_request(missing):
+    env = {
+        "VISION_BASE_URL": "http://x/v1",
+        "VISION_API_KEY": "k",
+        "VISION_MODEL": "m",
+    }
+    del env[missing]
     transport = _Transport()
 
+    # 配置缺失时根本拿不到 settings，所以也无法构造客户端、无法发请求。
     with pytest.raises(SettingsError):
-        load_vision_settings(env={"VISION_API_KEY": "k"})
+        settings = load_vision_settings(env=env)
+        QwenVisionClient(settings=settings, transport=transport, sleep=lambda _s: None)
+
     assert transport.calls == []
 
 
 # ---- 解耦 ----
 
 
-def test_vision_client_does_not_import_web_or_database_layers():
-    source = pathlib.Path("src/app/ai/vision/client.py").read_text(encoding="utf-8")
+@pytest.mark.parametrize("module", ["client.py", "parser.py", "schemas.py", "prompt.py"])
+def test_vision_modules_do_not_import_web_or_database_layers(module):
+    path = pathlib.Path(__file__).resolve().parents[1] / "src" / "app" / "ai" / "vision" / module
+    source = path.read_text(encoding="utf-8")
     tree = ast.parse(source)
     imported: set[str] = set()
     for node in ast.walk(tree):
@@ -482,7 +589,7 @@ def test_vision_client_does_not_import_web_or_database_layers():
             imported.add(node.module)
 
     forbidden = ("fastapi", "starlette", "psycopg", "app.db", "app.api", "app.core", "PIL")
-    for module in imported:
-        assert not module.startswith(forbidden), (
-            f"vision.client 不应依赖 {module}：传输层必须与 Web/DB/业务/图像库解耦"
+    for name in imported:
+        assert not name.startswith(forbidden), (
+            f"ai/vision/{module} 不应依赖 {name}：视觉链路必须与 Web/DB/业务/图像库解耦"
         )

@@ -69,7 +69,9 @@ MAX_RETRY_ELAPSED_SECONDS = 20.0
 MAX_ATTEMPTS = 2
 USER_AGENT = "ai-wardrobe/0.1"
 
-RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
+def _is_retryable_status(status: int) -> bool:
+    """429 与**所有** 5xx 都可重试一次（MVD §7「5xx」）。"""
+    return status == 429 or 500 <= status <= 599
 
 Transport = Callable[[str, Mapping[str, str], Any, float], tuple[int, str]]
 
@@ -218,7 +220,7 @@ class QwenVisionClient:
             except Exception as exc:  # noqa: BLE001 - 统一收敛并脱敏
                 raise VisionUnavailable(self._redact(f"视觉模型调用失败：{exc}")) from None
 
-            if status in RETRYABLE_STATUSES:
+            if _is_retryable_status(status):
                 last_error = VisionUnavailable(f"上游返回 HTTP {status}")
                 continue
             if status >= 400:
