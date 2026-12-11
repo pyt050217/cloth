@@ -457,3 +457,28 @@ def test_the_cli_reports_a_redacted_error_when_the_database_is_down(monkeypatch,
     assert code != 0
     assert "sup3r-secret" not in captured.err
     assert "Traceback" not in captured.err
+
+
+def test_now_selects_the_expiry_cutoff(conn, storage):
+    """--now 之前的批次被视为到期；之后的仍在保留期内。"""
+    from datetime import datetime, timedelta, timezone
+
+    user_id = _user(conn)
+    batch = _expired_batch(conn, storage, user_id)  # expires_at = now - 1h
+
+    before_expiry = datetime.now(timezone.utc) - timedelta(hours=2)
+    report = run_cleanup(conn, storage, now=before_expiry)
+
+    assert report.expired_batches == 0
+    with conn.cursor() as cur:
+        cur.execute("select count(*) from photo_batches where id = %s", (batch.id,))
+        assert cur.fetchone()[0] == 1
+
+
+def test_the_cli_rejects_a_bad_now(monkeypatch, capsys):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@127.0.0.1:5432/x")
+
+    code = cli.main(["cleanup-photos", "--now", "not-a-date"])
+
+    assert code != 0
+    assert "--now" in capsys.readouterr().err

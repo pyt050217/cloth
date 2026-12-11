@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from datetime import datetime
 from typing import Callable
 from urllib.parse import urlsplit
 
@@ -119,9 +120,21 @@ def _default_apply_migrations(url: str) -> list[str]:
     return apply_migrations(url)
 
 
+def _parse_now(value: str | None) -> "datetime | None":
+    if not value:
+        return None
+    from datetime import datetime
+
+    try:
+        return datetime.fromisoformat(value)
+    except ValueError:
+        raise SettingsError(f"--now 不是合法的 ISO8601 时间：{value!r}") from None
+
+
 def _cmd_cleanup_photos(
     *,
     dry_run: bool,
+    now: "datetime | None" = None,
     run: Callable[..., object] | None = None,
 ) -> int:
     """清理过期识别草稿与待删文件（MVD D21）。只打印计数与失败摘要。"""
@@ -136,7 +149,7 @@ def _cmd_cleanup_photos(
     runner = run or run_cleanup
     try:
         with connect(dsn) as conn:
-            report = runner(conn, storage, dry_run=dry_run)
+            report = runner(conn, storage, dry_run=dry_run, now=now)
     except Exception as exc:  # noqa: BLE001 - CLI 必须给出可读错误而不是 Traceback
         print(
             f"cleanup-photos 失败（{_describe_dsn(dsn)}）："
@@ -201,6 +214,9 @@ def build_parser() -> argparse.ArgumentParser:
         "cleanup-photos", help="清理过期识别草稿与待删文件（可 cron 调度）"
     )
     cleanup.add_argument("--dry-run", action="store_true", help="只统计，不写库不删文件")
+    cleanup.add_argument(
+        "--now", default=None, help="以指定的 ISO8601 时间作为清理基准（默认用数据库时间）"
+    )
     return parser
 
 
@@ -222,7 +238,9 @@ def main(
         if args.command == "check":
             return _cmd_check()
         if args.command == "cleanup-photos":
-            return _cmd_cleanup_photos(dry_run=args.dry_run)
+            return _cmd_cleanup_photos(
+                dry_run=args.dry_run, now=_parse_now(args.now)
+            )
     except SettingsError as exc:
         print(str(exc), file=sys.stderr)
         return EXIT_ERROR
