@@ -1034,3 +1034,105 @@ def test_a_crop_url_for_an_uncropped_region_is_404(api, alice):
     region_id = _detect(client, batch["id"]).json()["regions"][0]["id"]
 
     assert client.get(f"/api/photos/crops/{region_id}").status_code == 404
+
+
+# ---- 规范化后的合计大小 ----
+
+
+def _noisy_png(side: int) -> bytes:
+    """随机噪声的 PNG：几乎压不动，用来制造「原始小、重编码后大」的差异。"""
+    import os
+
+    buffer = io.BytesIO()
+    Image.frombytes("RGB", (side, side), os.urandom(side * side * 3)).save(
+        buffer, format="PNG"
+    )
+    return buffer.getvalue()
+
+
+def test_normalised_bytes_exactly_at_twenty_megabytes_are_accepted(api, alice):
+    """5 张 × 4 MB 的规范化结果正好 20 MB：必须接受（边界含等于）。"""
+    import app.api.photos as photos
+    from app.storage.images import NormalizedImage
+
+    client, _ = alice
+    payload = b"\x00" * (4 * 1024 * 1024)
+
+    real_normalize = photos.normalize_image
+
+    def fake_normalize(data, **_kwargs):
+        return NormalizedImage(
+            data=payload, mime_type="image/png", extension="png", width=800, height=600
+        )
+
+    photos.normalize_image = fake_normalize
+    try:
+        resp = _upload(client, images=[_png() for _ in range(5)])
+    finally:
+        photos.normalize_image = real_normalize
+
+    assert resp.status_code == 201
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select count(*) from photo_batch_images")
+        assert cur.fetchone()[0] == 5
+
+
+def test_normalised_bytes_over_twenty_megabytes_are_rejected_and_cleaned_up(api, alice):
+    """6 张 × 4 MB = 24 MB 的规范化结果：拒绝，且不留批次、行或文件。"""
+    import app.api.photos as photos
+    from app.storage.images import NormalizedImage
+
+    client, _ = alice
+    payload = b"\x00" * (4 * 1024 * 1024)
+    real_normalize = photos.normalize_image
+
+    def fake_normalize(data, **_kwargs):
+        return NormalizedImage(
+            data=payload, mime_type="image/png", extension="png", width=800, height=600
+        )
+
+    photos.normalize_image = fake_normalize
+    try:
+        resp = _upload(client, images=[_png() for _ in range(6)])
+    finally:
+        photos.normalize_image = real_normalize
+
+    assert resp.status_code == 413
+    assert resp.json()["error"] == "payload_too_large"
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select count(*) from photo_batches")
+        assert cur.fetchone()[0] == 0
+        cur.execute("select count(*) from photo_batch_images")
+        assert cur.fetchone()[0] == 0
+    # 未落盘任何文件
+    root = api.app.state.upload_root
+    assert not any(p.is_file() for p in root.rglob("*"))
+
+
+def test_a_reencode_that_blows_past_twenty_megabytes_is_caught_at_upload(api, alice):
+    """原始字节合计不大，但服务端重编码后超 20 MB：上传阶段就拒绝。"""
+    import app.api.photos as photos
+    from app.storage.images import NormalizedImage
+
+    client, _ = alice
+    real_normalize = photos.normalize_image
+
+    def inflating(data, **_kwargs):
+        return NormalizedImage(
+            data=b"\x00" * (18 * 1024 * 1024),
+            mime_type="image/png",
+            extension="png",
+            width=800,
+            height=600,
+        )
+
+    photos.normalize_image = inflating
+    try:
+        resp = _upload(client, images=[_png(), _png()])
+    finally:
+        photos.normalize_image = real_normalize
+
+    assert resp.status_code == 413
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select count(*) from photo_batches")
+        assert cur.fetchone()[0] == 0

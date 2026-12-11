@@ -257,6 +257,14 @@ def upload_batch(
     _validate_count(kind, len(images))
     payloads = _read_uploads(images)
     normalized = _normalize_all(payloads)
+    # 20 MB 以**规范化后**的字节为准：重编码可能变大（例如压缩极好的 PNG），
+    # 只检查原始上传字节会在 detect 阶段才失败，那时批次已经建好了。
+    total_bytes = sum(image.byte_size for image in normalized)
+    if total_bytes > MAX_TOTAL_UPLOAD_BYTES:
+        raise ApiError(
+            ERROR_PAYLOAD_TOO_LARGE,
+            "图片规范化后合计超过 20 MB 上限",
+        )
 
     storage = _storage(request)
     user_id = current.user.id
