@@ -1,6 +1,6 @@
 # AI Wardrobe 两天 MVP — 决策与有意偏离记录
 
-**版本：1.3（批准稿；修正模型接入代理，并确认 Look 合法结构为 OR 路线）**
+**版本：1.4（批准稿；修正模型接入代理，并确认 Look 合法结构为 OR 路线；T5.1-R 增补地点初始化与并发规则）**
 **状态：已由项目负责人批准；本文件是本期唯一决策记录。原 PRD v2、brief、design.md、ADR 一律不修改。**
 **适用范围：`mvp/two-day` 分支的两天 MVP（US-1 + US-2 + US-4）**
 
@@ -45,6 +45,7 @@
 | D13 | 模型失败 | 返回 503，保留用户输入与候选衣物，提供手动拼选路径；不做规则降级、不预置快照 |
 | D14 | 前端 | 四页面单页切换（登录、衣橱、推荐、穿着记录）；不新增前端依赖 |
 | D15 | Look 合法结构 | **OR 路线**：分体路线「上衣+下装+鞋」或连衣裙路线「连衣裙+鞋」各自独立成立；连衣裙是替代路线、不是必需品类。两路都不完整时分别列出各路线缺项，不合并为四个必需品类（详见 §7.1） |
+| D16 | 地点初始化与当前地点 | 用户**首次创建有效地点时自动设为当前地点**；之后创建的地点不改变已有 current。地点**允许重名**，不加唯一约束。主动切换仍只用 `PUT /api/locations/{id}/current`。不同用户的 current 相互独立。已有地点但无 current 的历史异常状态**不擅自自动修复**，保持既有行为并在报告中记录（详见 §6.6） |
 
 ---
 
@@ -239,6 +240,22 @@ for item in event.items:
 
 > 空结果分支的判据完全来自 `core.looks.compute_insufficient_note()`：返回非 `None` 即表示两条路线都不完整。AI 层不自行计算品类缺口。
 
+### 6.6 地点初始化与当前地点的并发规则（T5.1-R 定案，2026-12-11）
+
+| 场景 | 口径 | 实现位置 |
+|---|---|---|
+| 用户首次创建有效地点 | **自动设为当前地点**（`is_current = true`） | `db/locations.py::create_location`（`is_current=None` 时按「该用户是否已有未删除地点」判定） |
+| 已有地点后新建 | **不改变已有 current**，新地点为 `is_current = false` | 同上 |
+| 已有地点但无 current（历史异常） | **不擅自自动修复**；后续新建地点也不会因为「没有 current」就抢占 | 判定依据是「是否已有地点」而非「是否已有 current」 |
+| 地点重名 | **允许**，不加唯一约束 | 无额外实现（`locations` 表本来就没有名称唯一约束） |
+| 切换 current | 只通过 `PUT /api/locations/{id}/current`；新建永不代表切换 | `api/locations.py::set_current` |
+| 并发修改 current | 同一用户的创建、切换、软删除**串行化**：先取事务级 `pg_advisory_xact_lock(hash('ai-wardrobe:location-current:' || user_id))`，再在同一事务内清旧 current、置新 current | `db/locations.py::_lock_current_location` |
+| 锁的选择依据 | 用事务级 advisory lock 而不是进程内 `threading.Lock`：多 worker / 多进程下只有数据库锁能保护；事务结束自动释放；键按用户区分，不同用户不被全局串行化 | 同上 |
+| 唯一性兜底 | `locations_one_current_per_user` 部分唯一索引**保留**，不删除、不放宽 | `db/schema.sql`（既有） |
+| 失败处理 | 任何异常都让整个事务回滚，旧的 current 保持原样；不靠宽泛捕获或无限重试掩盖竞争 | 事务由调用方（`api/deps.py::get_db`）统一提交/回滚 |
+
+> 回归测试：`tests/test_db_locations.py`（D16 行为）、`tests/test_db_locations_concurrency.py`（真实多连接、`threading.Barrier` 制造并发）。
+
 ---
 
 ## 7. 模型调用的真实语义（R5）
@@ -401,3 +418,4 @@ AI 图像识别 · 身材照片 · 商品检索与购买建议 · 未拥有单�
 - **1.8（2026-12-10）：** T2.4-R 安全审查定案并同步 §11.4：`init-db` 的语义由「幂等初始化」扩展为「建表 + 受控 baseline」。版本事实唯一来源改为 `discover_migrations()`，`schema.sql` 不再播种版本；`init-db` 只在真空库建立 baseline，已有版本记录时只校验不补写，有业务表但无记录、或版本不一致时一律拒绝（`MigrationStateError`）。此条修正了 1.4 中「`init-db` 只是幂等初始化」的旧描述。其余 PRD、brief、design.md 与已审核规则均未改动。
 - **1.9（2026-12-10）：** T2.5.2-R 协议一致性修订。①§8.1 白名单补充 `wash_status`，使 AI 能识别待洗状态以遵守 D6/AC-3，未扩大其他可见字段；②R3 补充「模型不输出 `insufficient_note`」，该字段完全由服务端规则引擎产生，模型擅自返回的同类字段一律忽略；③AI 输出协议收紧为 `looks[{garment_ids, reason}]`，`reason` 改为必需的非空字符串。
 - **1.10（2026-12-10）：** T2.5.3-R 空结果与重复规则定案，见 §6.5.1：同套去重沿用 Core；跨套允许复用；完全相同的 Look 禁止凑数（在 `ai/compose.py` 实现，未改 Core）；空 `looks` 在候选不足时是合法空结果、候选够用时仍按 `no_looks` 拒绝。
+- **1.11（2026-12-11）：** T5.1-R 地点规则收口，新增 D16 与 §6.6：①用户首次创建有效地点自动成为当前地点，之后创建不改变已有 current；已有地点但无 current 的历史异常不自动修复；②地点允许重名，不加唯一约束；③current 变更（创建/切换/软删除）统一走事务级、按用户区分的 advisory lock，与 `locations_one_current_per_user` 唯一索引共同保证并发下最多一个 current；④地点接口范围不变，仍只有 `GET/POST /api/locations` 与 `PUT /api/locations/{id}/current`，既有 `GET /{id}/weather` 未改。
