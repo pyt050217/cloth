@@ -1,0 +1,215 @@
+# 视觉衣物识别 — API 契约（设计稿）
+
+- 状态：**设计稿，待审核；本阶段不实现**
+- 依据：MVD 1.5 §13；`vision-clothing-architecture.md`
+- 通用约定（全部沿用既有规范）：
+  - 错误体 `{"error": "<固定码>", "message": "<中文>", "details"?: {...}}`
+  - 写请求（POST/PUT/PATCH/DELETE）**必须**带 `X-CSRF-Token`，CSRF 在认证前校验
+  - 身份只来自会话 Cookie；请求体里的 `user_id` 一律**不参与**身份判定
+  - 别人的资源与不存在的资源返回**同一个** 404，不泄露存在性
+
+---
+
+## 1. 流程总览
+
+```
+① POST /api/photos/batches            上传图片（1–8 张），创建识别批次
+② POST /api/photos/batches/{id}/detect  触发识别，得到区域列表
+③ GET  /api/photos/batches/{id}        读取批次与区域（刷新页面用）
+④ POST /api/photos/batches/{id}/crops  用户勾选区域 → 服务端裁剪
+⑤ POST /api/garments                    创建正式衣物 + 照片（复用既有路由，扩 multipart）
+⑥ GET  /api/garments/{id}/photos        查看衣物照片
+⑦ DELETE /api/garments/{id}/photos/{pid} 删除单张照片
+⑧ GET  /api/photos/{photo_id}           读取图片二进制（鉴权）
+```
+
+**本阶段只给出契约，不实现。** 其中 ⑤ 与既有的 `POST /api/garments` 有冲突（现为 JSON），见 §6。
+
+---
+
+## 2. ① 上传批次
+
+`POST /api/photos/batches` · `multipart/form-data` · 需登录 + CSRF
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `kind` | text | 是 | `single_garment` 或 `daily_photo` |
+| `images` | file[] | 是 | 1–8 张；JPEG/PNG/WebP |
+
+限制：单张 ≤ 5 MB，合计 ≤ 20 MB，数量 ≤ 8。
+
+**201 响应**
+
+```json
+{
+  "batch": {
+    "id": "uuid",
+    "kind": "daily_photo",
+    "expires_at": "2026-12-11T12:30:00+08:00",
+    "images": [
+      {"id": "uuid", "width": 1200, "height": 1600, "url": "/api/photos/uuid"},
+      {"id": "uuid", "width": 1600, "height": 1200, "url": "/api/photos/uuid"}
+    ]
+  }
+}
+```
+
+**错误**
+
+| 状态 | error | 场景 |
+|---|---|---|
+| 400 | `validation_error` | 数量 0/9、字段缺失、`kind` 非法 |
+| 400 | `validation_error`，`details.invalid.files` | 伪装 MIME、解码失败、超 5 MB |
+| 401 | `unauthorized` | 未登录 |
+| 403 | `csrf_failed` | CSRF 失败 |
+| 413 | `payload_too_large`（**新码**） | 合计超 20 MB |
+
+> `payload_too_large` 不在现有固定码集合内 → **见 §6 待批准**。
+
+---
+
+## 3. ② 触发识别
+
+`POST /api/photos/batches/{batch_id}/detect` · JSON（可空 body）· 需登录 + CSRF
+
+**200 响应**
+
+```json
+{
+  "batch_id": "uuid",
+  "regions": [
+    {
+      "id": "uuid",
+      "image_id": "uuid",
+      "crop": {"x": 120, "y": 340, "w": 480, "h": 620},
+      "preview_url": "/api/photos/tmp-uuid",
+      "suggested": {
+        "category": "top",
+        "color": "藏青",
+        "style_tags": ["针织", "圆领"],
+        "warmth_level": 3
+      },
+      "confidence": "high",
+      "warning": null
+    }
+  ],
+  "notes": ["第 2 张图未识别到完整衣物"]
+}
+```
+
+规则（Parser 强制）：
+
+- `category` ∈ `{top, bottom, dress, shoes}`，否则该区域**丢弃**并记入 `notes`。
+- `warmth_level` ∈ `1..5` 或 `null`。
+- `color` 为非空字符串或 `null`；`style_tags` 为字符串数组（可为空）。
+- `crop` 必须满足 `x>=0, y>=0, w>=128, h>=128` 且 `x+w<=原图宽, y+h<=原图高`，否则丢弃。
+- 区域两两 IoU > 0.8 视为重复，保留一个。
+- **没有可识别区域时**返回 `regions: []` + `notes`，仍为 200。
+
+**错误**
+
+| 状态 | error | 场景 |
+|---|---|---|
+| 404 | `not_found` | 批次不存在 / 别人的 / 已过期 |
+| 502 | `model_output_invalid` | 模型 JSON 不合规、全部区域非法 |
+| 503 | `model_unavailable` | 超时、连接失败、401/403/429/5xx |
+| 400 | `validation_error` | 批次状态不允许重复识别 |
+
+---
+
+## 4. ③ 读取批次
+
+`GET /api/photos/batches/{batch_id}` · 需登录
+
+返回与 ② 相同的结构（`regions` 为最后一次识别结果）。
+用于前端刷新后恢复。过期 → 404。
+
+---
+
+## 5. ④ 勾选区域并生成裁剪图
+
+`POST /api/photos/batches/{batch_id}/crops` · 需登录 + CSRF
+
+```json
+{"region_ids": ["uuid", "uuid"]}
+```
+
+服务端按**自己保存的区域坐标**裁剪（**不接受客户端坐标**），写 staging。
+
+**200 响应**
+
+```json
+{
+  "crops": [
+    {"region_id": "uuid", "crop_id": "uuid", "url": "/api/photos/crop-uuid",
+     "width": 480, "height": 620}
+  ],
+  "skipped": [{"region_id": "uuid", "reason": "too_small"}]
+}
+```
+
+错误：404（批次/区域不存在或不属于该批次）、400（`region_ids` 为空或含未知 id）。
+
+---
+
+## 6. ⑤ 创建正式衣物 —— **与既有契约冲突，需决策**
+
+**现状**：`POST /api/garments` 是纯 JSON，创建时不带照片。
+**新规则**（MVD R1′）：每件正式衣物至少 1 张照片。
+
+三种可选方案：
+
+| 方案 | 做法 | 优点 | 代价 |
+|---|---|---|---|
+| **A（推荐）** | `POST /api/garments` 改为 `multipart/form-data`：`photo_ids` 字段（来自批次裁剪或直接上传） | 一处创建、事务一致 | **改既有已验收契约**；现有 JSON 测试全要改 |
+| B | 保持 JSON 创建，新增 `POST /api/garments/{id}/photos` 后续挂照片；「至少 1 张」用两阶段 | 不动既有路由 | **违反「先有照片才算正式衣物」**；会产生无照片衣物 |
+| C | 新增 `POST /api/garment-drafts` + `POST /api/garment-drafts/{id}/confirm` | 完全不碰既有 | 多一套草稿概念，代码量大 |
+
+**推荐 A**，但这是对已验收模块的修改，**必须你批准**。
+若选 A，`POST /api/garments` 的请求变为：
+
+```
+multipart/form-data:
+  name, category, location_id, wash_status,
+  color?, style_tags?, warmth_level?, price_cents?,
+  photo_ids[]:        1–3 个已上传的图片 id（staging 或已存正式）
+```
+
+响应体结构不变（`{"garment": {...}}`），另加 `"photos": [{"id","url","position"}]`。
+
+---
+
+## 7. ⑥⑦⑧ 照片读取与删除
+
+**`GET /api/garments/{id}/photos`** → `200 {"photos": [{"id","url","position","source_type","created_at"}]}`；别人的/不存在 → 404。
+
+**`DELETE /api/garments/{id}/photos/{photo_id}`** → `204`。
+约束：删除后若剩余 0 张 → `409 photo_required`（**新码**），除非同一事务里衣物也删。
+> 新错误码，见 §8。
+
+**`GET /api/photos/{photo_id}`** → 二进制。
+- 鉴权：必须是当前用户拥有的照片，或该批次 staging 属于当前用户。
+- `Content-Type` 为服务端判定的真实格式；`Content-Disposition: inline`。
+- 不缓存跨用户；加 `Cache-Control: private, max-age=300`。
+
+---
+
+## 8. 需要新增的错误码（待批准）
+
+现有固定集合无以下两项：
+
+| 码 | 状态 | 用途 |
+|---|---|---|
+| `payload_too_large` | 413 | 单次请求合计超限 |
+| `photo_required` | 409 | 删除最后一张照片会违反 R1′ |
+
+MVD §5 规定「新增代码必须先更新契约」——两者都需要**你先批准**，不能由我强行加入。
+
+---
+
+## 9. 明确不新增的 API
+
+- 不新增地点/天气/穿搭相关接口。
+- 不新增「自动保存识别结果」接口。
+- 不新增外部 URL 抓图接口。
+- 不新增管理端、批量导入、导出接口。
