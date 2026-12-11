@@ -12,6 +12,7 @@ from app import __version__
 from app.api.auth import router as auth_router
 from app.api.errors import register_error_handlers
 from app.api.garments import router as garments_router
+from app.api.locations import router as locations_router
 from app.api.middleware import CsrfMiddleware
 from app.api.outfits import router as outfits_router
 from app.api.weather import router as weather_router
@@ -28,6 +29,7 @@ def create_app() -> FastAPI:
     register_error_handlers(application)
     application.include_router(auth_router)
     application.include_router(garments_router)
+    application.include_router(locations_router)
     application.include_router(weather_router)
     application.include_router(outfits_router)
 
