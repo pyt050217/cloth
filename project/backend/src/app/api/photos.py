@@ -388,13 +388,21 @@ async def detect(
             ERROR_VALIDATION, "该批次的当前状态不允许再次识别"
         ) from None
 
+    # 结束刚才的只读事务，避免在 ~30 秒的模型调用期间一直占着数据库事务。
+    # 并发消费由 replace_regions() 的条件更新兜底，不会覆盖 consumed 状态。
+    conn.commit()
     regions, notes = _call_model(request, batch)
-    saved = replace_regions(
-        conn,
-        user_id=current.user.id,
-        batch_id=batch.id,
-        regions=regions,
-    )
+    try:
+        saved = replace_regions(
+            conn,
+            user_id=current.user.id,
+            batch_id=batch.id,
+            regions=regions,
+        )
+    except BatchStateError:
+        raise ApiError(
+            ERROR_VALIDATION, "该批次的当前状态不允许再次识别"
+        ) from None
     return _batch_payload(batch, saved, notes)
 
 

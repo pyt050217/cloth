@@ -702,3 +702,35 @@ def test_a_relative_upload_root_comes_from_settings(api, alice):
     from app.settings import load_upload_root
 
     assert api.app.state.upload_root == load_upload_root()
+
+
+def test_detect_does_not_hold_a_transaction_lock_across_the_model_call(api, alice):
+    """模型调用期间不得占着批次行锁：另一个连接必须能读到批次。"""
+    client, _ = alice
+
+    class SlowVision:
+        calls = 0
+
+        def detect(self, request):
+            from app.ai.vision.schemas import VisionResponse
+
+            self.calls += 1
+            # 模型「正在跑」时，用另一个连接读同一批次：不应被锁住。
+            with connect(api.app.state.dsn) as other, other.cursor() as cur:
+                cur.execute("set local statement_timeout = '2s'")
+                cur.execute(
+                    "select status from photo_batches where id = %s",
+                    (batch_id,),
+                )
+                assert cur.fetchone() is not None
+            return VisionResponse(content=_regions_payload(), model="slow")
+
+    batch_id = None
+
+    batch = _upload(client, images=[_png()]).json()["batch"]
+    batch_id = batch["id"]
+    api.app.state.vision_client = SlowVision()
+
+    resp = _detect(client, batch_id)
+
+    assert resp.status_code == 200

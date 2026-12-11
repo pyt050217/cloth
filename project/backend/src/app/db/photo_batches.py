@@ -291,9 +291,19 @@ def replace_regions(
     `regions` 每项：`image_id / crop_x / crop_y / crop_w / crop_h /
     suggested_category / suggested_color / suggested_style_tags /
     suggested_warmth_level / confidence`。
-    调用方已在事务内确认批次归属与状态。
+    调用方已在事务内确认批次归属；这里**再检查一次状态**：模型调用期间
+    如果批次被并发消费（consumed）或取消（cancelled），本次结果必须整体
+    丢弃并抛 `BatchStateError`，不能把已确认的草稿覆盖回 detected。
     """
     with conn.cursor() as cur:
+        cur.execute(
+            "update photo_batches set status = 'detected' "
+            "where id = %s and user_id = %s and status in ('uploaded', 'detected') "
+            "returning id",
+            (batch_id, user_id),
+        )
+        if cur.fetchone() is None:
+            raise BatchStateError("batch is no longer editable")
         cur.execute(
             "delete from photo_regions where batch_id = %s and user_id = %s",
             (batch_id, user_id),
@@ -325,36 +335,27 @@ def replace_regions(
                 ),
             )
             created.append(_region_row(cur.fetchone()))
-        cur.execute(
-            "update photo_batches set status = 'detected' "
-            "where id = %s and user_id = %s",
-            (batch_id, user_id),
-        )
     return created
 
 
 def claim_for_detection(
     conn: psycopg.Connection, *, user_id: str, batch_id: str
 ) -> Batch:
-    """行锁住批次并校验可识别状态，返回带 images 的 Batch。
+    """校验批次可识别并返回带 images 的 Batch（**不加行锁**）。
 
     可识别：`uploaded`（从未识别）或 `detected`（重试/重新识别）。
     `consumed` / `cancelled` 抛 `BatchStateError`；不存在/他户/过期抛
-    `BatchNotFound`。调用方必须在同一事务内提交。
+    `BatchNotFound`。
+
+    刻意不在 SQL 里 `for update`：调用方随后要跨网络调模型（可能 30 秒），
+    在这里加锁会把数据库事务与行锁拖满整个调用。并发消费由
+    `replace_regions()` 的「状态检查 + 条件更新」兜底——模型回来时若批次
+    已被 consumed/cancelled，写入失败并回滚，不会覆盖已确认状态。
     """
     batch = get_batch(conn, user_id=user_id, batch_id=batch_id)
     if batch is None:
         raise BatchNotFound()
-    with conn.cursor() as cur:
-        cur.execute(
-            "select status from photo_batches "
-            "where id = %s and user_id = %s for update",
-            (batch.id, user_id),
-        )
-        row = cur.fetchone()
-    if row is None:
-        raise BatchNotFound()
-    status = row[0]
+    status = batch.status
     if status not in {"uploaded", "detected"}:
         raise BatchStateError(status)
     return Batch(

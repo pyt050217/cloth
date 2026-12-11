@@ -278,3 +278,30 @@ def test_set_region_crop_path_writes_only_for_the_owner(conn):
     assert get_region(
         conn, user_id=alice, batch_id=batch.id, region_id=region.id
     ).crop_path == "staging/alice/b/crop/x.jpg"
+
+
+def test_replace_regions_refuses_to_overwrite_a_consumed_batch(conn):
+    """模型调用期间批次被消费：写入必须失败，不能把 confirmed 草稿改回 detected。"""
+    user_id = _user(conn)
+    batch = create_batch(conn, user_id=user_id, kind="daily_photo", images=[_image()])
+    with conn.cursor() as cur:
+        cur.execute(
+            "update photo_batches set status = 'consumed' where id = %s", (batch.id,)
+        )
+    conn.commit()
+
+    with pytest.raises(BatchStateError):
+        replace_regions(
+            conn, user_id=user_id, batch_id=batch.id,
+            regions=[_region(batch.images[0].id)],
+        )
+    conn.rollback()
+
+    assert _batch_row(conn, batch.id)[0] == "consumed"
+    assert list_regions(conn, user_id=user_id, batch_id=batch.id) == []
+
+
+def _batch_row(conn, batch_id):
+    with conn.cursor() as cur:
+        cur.execute("select status from photo_batches where id = %s", (batch_id,))
+        return cur.fetchone()
