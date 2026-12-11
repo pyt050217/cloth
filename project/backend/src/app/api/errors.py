@@ -20,6 +20,10 @@ ERROR_MODEL_OUTPUT_INVALID = "model_output_invalid"
 ERROR_WEATHER_UNAVAILABLE = "weather_unavailable"
 ERROR_USERNAME_TAKEN = "username_taken"
 ERROR_CSRF = "csrf_failed"
+#: 单次上传合计超 20 MB（MVD 1.6 P3 已批准）。
+ERROR_PAYLOAD_TOO_LARGE = "payload_too_large"
+#: 新建衣物无照片，或删除后剩 0 张（MVD 1.6 P3 已批准）。
+ERROR_PHOTO_REQUIRED = "photo_required"
 
 #: 契约内的固定集合。
 ERROR_CODES = frozenset(
@@ -33,6 +37,8 @@ ERROR_CODES = frozenset(
         ERROR_WEATHER_UNAVAILABLE,
         ERROR_USERNAME_TAKEN,
         ERROR_CSRF,
+        ERROR_PAYLOAD_TOO_LARGE,
+        ERROR_PHOTO_REQUIRED,
     }
 )
 
@@ -46,6 +52,8 @@ STATUS_BY_CODE = {
     ERROR_MODEL_OUTPUT_INVALID: 502,
     ERROR_MODEL_UNAVAILABLE: 503,
     ERROR_WEATHER_UNAVAILABLE: 503,
+    ERROR_PAYLOAD_TOO_LARGE: 413,
+    ERROR_PHOTO_REQUIRED: 422,
 }
 
 
