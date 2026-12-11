@@ -1,7 +1,8 @@
 # 视觉衣物识别 — API 契约（设计稿）
 
-- 状态：**设计稿，待审核；本阶段不实现**
-- 依据：MVD 1.5 §13；`vision-clothing-architecture.md`
+- 状态：**设计稿（1.1，已并入 P2/P3 审核决定）；本阶段不实现**
+- 依据：MVD 1.6 §13；`vision-clothing-architecture.md`
+- 已批准：P2 采用 A 方案（`POST /api/garments` 改 multipart）；P3 新增 `payload_too_large`(413) 与 `photo_required`(422)
 - 通用约定（全部沿用既有规范）：
   - 错误体 `{"error": "<固定码>", "message": "<中文>", "details"?: {...}}`
   - 写请求（POST/PUT/PATCH/DELETE）**必须**带 `X-CSRF-Token`，CSRF 在认证前校验
@@ -64,7 +65,7 @@
 | 403 | `csrf_failed` | CSRF 失败 |
 | 413 | `payload_too_large`（**新码**） | 合计超 20 MB |
 
-> `payload_too_large` 不在现有固定码集合内 → **见 §6 待批准**。
+> `payload_too_large` 已按 P3 批准并登记（见 §8）。
 
 ---
 
@@ -152,40 +153,44 @@
 
 ---
 
-## 6. ⑤ 创建正式衣物 —— **与既有契约冲突，需决策**
+## 6. ⑤ 创建正式衣物 —— **A 方案已批准（P2）**
 
-**现状**：`POST /api/garments` 是纯 JSON，创建时不带照片。
-**新规则**（MVD R1′）：每件正式衣物至少 1 张照片。
-
-三种可选方案：
-
-| 方案 | 做法 | 优点 | 代价 |
-|---|---|---|---|
-| **A（推荐）** | `POST /api/garments` 改为 `multipart/form-data`：`photo_ids` 字段（来自批次裁剪或直接上传） | 一处创建、事务一致 | **改既有已验收契约**；现有 JSON 测试全要改 |
-| B | 保持 JSON 创建，新增 `POST /api/garments/{id}/photos` 后续挂照片；「至少 1 张」用两阶段 | 不动既有路由 | **违反「先有照片才算正式衣物」**；会产生无照片衣物 |
-| C | 新增 `POST /api/garment-drafts` + `POST /api/garment-drafts/{id}/confirm` | 完全不碰既有 | 多一套草稿概念，代码量大 |
-
-**推荐 A**，但这是对已验收模块的修改，**必须你批准**。
-若选 A，`POST /api/garments` 的请求变为：
+`POST /api/garments` 改为 `multipart/form-data`。请求字段：
 
 ```
 multipart/form-data:
   name, category, location_id, wash_status,
   color?, style_tags?, warmth_level?, price_cents?,
-  photo_ids[]:        1–3 个已上传的图片 id（staging 或已存正式）
+  photo_ids[]:   1–3 个已上传图片 id（批次裁剪或直接上传）
 ```
 
-响应体结构不变（`{"garment": {...}}`），另加 `"photos": [{"id","url","position"}]`。
+- `photo_ids` 数量必须是 **1–3**；0 个 → **422 `photo_required`**；>3 → 400。
+- 全部字段校验、衣物插入、照片行插入、文件从 staging 迁入正式目录
+  **在同一事务内**完成；任一步失败整体回滚，staging 文件保留（可重试）。
+- 响应 `201`：`{"garment": {...}, "photos": [{"id","url","position","source_type"}]}`。
+
+### 6.1 历史数据兼容（P2 明确要求）
+
+| 场景 | 处理 |
+|---|---|
+| **新建**衣物 | 必须有 1–3 张照片，否则 422 |
+| **历史**衣物（已存在、无照片行） | `GET /api/garments`、`GET /api/garments/{id}`、`PATCH`、`DELETE` **全部照常工作**，`photos` 返回 `[]` |
+| 历史衣物的候选集/穿搭生成 | 不受影响（生成不查照片） |
+| 历史衣物补录 | **另行设计**，本阶段不实现、不加约束 |
+
+> 数据库层**不**强制「每件衣物至少 1 张」——否则历史行会让迁移和读路径失败。
+> 该约束只在新创建事务里由应用层保证。这一点必须落到实施测试里。
 
 ---
 
 ## 7. ⑥⑦⑧ 照片读取与删除
 
 **`GET /api/garments/{id}/photos`** → `200 {"photos": [{"id","url","position","source_type","created_at"}]}`；别人的/不存在 → 404。
+历史衣物返回 `{"photos": []}`，**不是** 404。
 
 **`DELETE /api/garments/{id}/photos/{photo_id}`** → `204`。
-约束：删除后若剩余 0 张 → `409 photo_required`（**新码**），除非同一事务里衣物也删。
-> 新错误码，见 §8。
+约束：删除后若剩余 0 张 → **422 `photo_required`**；除非同一事务里衣物也被软删除。
+（删除逻辑：先 count，再删，同一事务；不依赖 DB 触发器。）
 
 **`GET /api/photos/{photo_id}`** → 二进制。
 - 鉴权：必须是当前用户拥有的照片，或该批次 staging 属于当前用户。
@@ -194,16 +199,16 @@ multipart/form-data:
 
 ---
 
-## 8. 需要新增的错误码（待批准）
+## 8. 新增错误码（**P3 已批准**）
 
-现有固定集合无以下两项：
-
-| 码 | 状态 | 用途 |
+| 码 | HTTP | 用途 |
 |---|---|---|
-| `payload_too_large` | 413 | 单次请求合计超限 |
-| `photo_required` | 409 | 删除最后一张照片会违反 R1′ |
+| `payload_too_large` | **413** | 单次上传合计超 20 MB |
+| `photo_required` | **422** | 新建衣物无照片；或删除后剩 0 张 |
 
-MVD §5 规定「新增代码必须先更新契约」——两者都需要**你先批准**，不能由我强行加入。
+已同步到 `mvp-two-day-plan.md` §5 的固定集合，并在 MVD 1.6 登记。
+实施时需在 `api/errors.py` 的 `ERROR_CODES` 与 `STATUS_BY_CODE` 中加入，
+其余错误码语义不变。
 
 ---
 

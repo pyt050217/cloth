@@ -258,9 +258,16 @@ T2.5（事务与并发）是本计划最重的一环，宁可多留 30 分钟也
 | PUT | `/api/locations/{id}/current` | — | 200 `{location}` | 404 |
 | GET | `/api/locations/{id}/weather` | — | 200 `{weather}` | 400 未关联坐标 / 503 不可用 |
 | GET | `/api/garments?location_id=` | — | 200 `{garments}` | 401 |
-| POST | `/api/garments` | `{name, category, location_id, wash_status, color?, style_tags?, warmth_level?, price_cents?}` | 201 `{garment}` | 400 带 `missing` |
+| POST | `/api/garments` | **multipart/form-data**：`name, category, location_id, wash_status, photo_ids[1..3], color?, style_tags?, warmth_level?, price_cents?` | 201 `{garment, photos}` | 400 / **422 `photo_required`**（无照片） |
 | PATCH | `/api/garments/{id}` | 同上可选字段 | 200 `{garment}` | 404 |
 | DELETE | `/api/garments/{id}` | — | 204 | 404 |
+| POST | `/api/photos/batches` | **multipart**：`kind`（`single_garment`/`daily_photo`）+ `images[1..8]` | 201 `{batch}` | 400 / **413 `payload_too_large`** / 401 / 403 |
+| POST | `/api/photos/batches/{id}/detect` | — | 200 `{batch_id, regions[], notes[]}` | 404 / 502 / 503 |
+| GET | `/api/photos/batches/{id}` | — | 200 `{batch_id, regions[], notes[]}` | 404 |
+| POST | `/api/photos/batches/{id}/crops` | `{region_ids[]}` | 200 `{crops[], skipped[]}` | 400 / 404 |
+| GET | `/api/garments/{id}/photos` | — | 200 `{photos[]}` | 404 / 401 |
+| DELETE | `/api/garments/{id}/photos/{pid}` | — | 204 | 404 / **422 `photo_required`**（剩 0 张） |
+| GET | `/api/photos/{photo_id}` | — | 200 图片二进制 | 404 / 401 |
 | POST | `/api/outfits/generate` | `{location_id, activity_tag}` | 200 `{looks: [1..3], insufficient_note, weather}` | 400 / 502 模型输出不合规 / 503 不可用 |
 | POST | `/api/outfits` | `{location_id, activity_tag, look, reason?}` | 201 `{outfit}` | 400 |
 | GET | `/api/wears/summary` | — | 200 `{items:[{garment_id, wear_days, cpw_status, cpw?}]}` | 401 |
@@ -268,7 +275,11 @@ T2.5（事务与并发）是本计划最重的一环，宁可多留 30 分钟也
 | DELETE | `/api/wears/{id}` | — | 200 `{wear_event}` | 404 |
 
 **错误体统一：** `{"error": "<稳定代码>", "message": "<可读中文>", "details"?: {...}}`
-`error` 取值固定集合：`validation_error`、`unauthorized`、`not_found`、`daily_limit_reached`、`model_unavailable`、`model_output_invalid`、`weather_unavailable`、`username_taken`、`csrf_failed`。
+`error` 取值固定集合：`validation_error`、`unauthorized`、`not_found`、`daily_limit_reached`、`model_unavailable`、`model_output_invalid`、`weather_unavailable`、`username_taken`、`csrf_failed`、`payload_too_large`、`photo_required`。
+
+> **1.3 新增两个错误码（MVD 1.6，P3 已批准）：**
+> `payload_too_large` → **413**（单次上传合计超 20 MB）；
+> `photo_required` → **422**（新建正式衣物时没有照片，或删除后剩余 0 张）。
 
 ### 5.1 认证与会话调用约定（T2.2 定案）
 
