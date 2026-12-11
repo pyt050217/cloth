@@ -63,7 +63,8 @@
 |---|---|---|
 | **R1** | 移除照片上传 | ~~删除衣物照片、穿着照片全部字段与接口；**不引入 `python-multipart`**；`garment` 表无 `photo_path`~~ **【已被 R1′（1.12，2026-12-11）取代】** 原决定保留在此仅作历史记录 |
 | **R2** | 越界 ID 整份拒绝 | 模型返回的任何 Look 只要含 1 个不在候选集内的 ID，**整份结果拒绝**；返回 502，不展示任何一套；**禁止过滤非法 ID 后把剩余部分当作正常 Look 展示** |
-| **R3** | 不拥有的衣物建议移出 MVP | 模型输出只能包含候选 ID；缺品类由规则引擎在调用前算出并写入 `insufficient_note`；不存在「推荐购买 / 未拥有单品」区块。**模型不输出 `insufficient_note`**（T2.5.2-R 明确）：模型只返回 `looks`（每套含 `garment_ids` 与 `reason`），缺项说明完全由服务端规则引擎产生；即使模型擅自返回该字段也一律忽略 || **R4** | 撤销必须检查其他有效记录，并按状态版本恢复 | 撤销时逐件检查是否仍有**其他有效（confirmed）事件**包含该衣物；有则**不得提前恢复**，且不改动当前状态；无则在 `wash_state_version` 等于链基准 `chain_version_baseline` 时恢复到本次 `needs_wash` 链的**起始状态** `wash_status_before`，版本已变则保留用户后续修改。**连撤两条必须回到原始状态，不允许停在待洗。** 详见 §6.3 |
+| **R3** | 不拥有的衣物建议移出 MVP | 模型输出只能包含候选 ID；缺品类由规则引擎在调用前算出并写入 `insufficient_note`；不存在「推荐购买 / 未拥有单品」区块。**模型不输出 `insufficient_note`**（T2.5.2-R 明确）：模型只返回 `looks`（每套含 `garment_ids` 与 `reason`），缺项说明完全由服务端规则引擎产生；即使模型擅自返回该字段也一律忽略 |
+| **R4** | 撤销必须检查其他有效记录，并按状态版本恢复 | 撤销时逐件检查是否仍有**其他有效（confirmed）事件**包含该衣物；有则**不得提前恢复**，且不改动当前状态；无则在 `wash_state_version` 等于链基准 `chain_version_baseline` 时恢复到本次 `needs_wash` 链的**起始状态** `wash_status_before`，版本已变则保留用户后续修改。**连撤两条必须回到原始状态，不允许停在待洗。** 详见 §6.3 |
 | **R5** | 超时与「取消」真实语义 | `urllib` 的 timeout 是**单次 socket 操作**上限，不是端到端硬上限；最多 2 次尝试；前端「取消」只放弃客户端读取，**已发送的上游请求不会被取消**；禁止在 UI 或报告中宣称「已取消模型调用」 |
 | **R6** | 认证安全 | PBKDF2-HMAC-SHA256 / 600000 次 / 16 字节随机盐；登录用 `hmac.compare_digest`；会话令牌 32 字节随机、**库里只存 SHA-256 哈希**；Cookie 属性 `HttpOnly; SameSite=Lax; Path=/`，`Secure` 由 `COOKIE_SECURE=1` 开启；会话 7 天绝对过期；补齐多用户隔离测试 |
 | **R7** | 两套计数规则必须分开 | 规则甲：**每日最多 3 条有效 WearEvent**（按用户、按北京时间日期计事件数）。规则乙：**单件衣物按自然日去重计 1 次**（穿着次数 = 含该衣物的有效事件所覆盖的不同自然日数）。两条独立实现、独立测试，不得互相复用判断 |
@@ -259,7 +260,7 @@ for item in event.items:
 | 已有地点但无 current（历史异常） | **不擅自自动修复**；后续新建地点也不会因为「没有 current」就抢占 | 判定依据是「是否已有地点」而非「是否已有 current」 |
 | 地点重名 | **允许**，不加唯一约束 | 无额外实现（`locations` 表本来就没有名称唯一约束） |
 | 切换 current | 只通过 `PUT /api/locations/{id}/current`；新建永不代表切换 | `api/locations.py::set_current` |
-| 并发修改 current | 同一用户的创建、切换、软删除**串行化**：先取事务级 `pg_advisory_xact_lock(hash('ai-wardrobe:location-current:' || user_id))`，再在同一事务内清旧 current、置新 current | `db/locations.py::_lock_current_location` |
+| 并发修改 current | 同一用户的创建、切换、软删除**串行化**：先取事务级 `pg_advisory_xact_lock(hash('ai-wardrobe:location-current:' \|\| user_id))`，再在同一事务内清旧 current、置新 current | `db/locations.py::_lock_current_location` |
 | 锁的选择依据 | 用事务级 advisory lock 而不是进程内 `threading.Lock`：多 worker / 多进程下只有数据库锁能保护；事务结束自动释放；键按用户区分，不同用户不被全局串行化 | 同上 |
 | 唯一性兜底 | `locations_one_current_per_user` 部分唯一索引**保留**，不删除、不放宽 | `db/schema.sql`（既有） |
 | 失败处理 | 任何异常都让整个事务回滚，旧的 current 保持原样；不靠宽泛捕获或无限重试掩盖竞争 | 事务由调用方（`api/deps.py::get_db`）统一提交/回滚 |
