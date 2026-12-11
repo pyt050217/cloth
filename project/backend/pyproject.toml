@@ -15,6 +15,8 @@ dependencies = [
     "uvicorn>=0.29",
     # PostgreSQL 驱动（唯一的数据库新增依赖，MVD D3/D12；已获批准）
     "psycopg[binary]>=3.2,<4",
+    # multipart/form-data 解析，供衣物照片上传（MVD 1.5 D12′；仅此用途）
+    "python-multipart>=0.0.9",
 ]
 
 [project.optional-dependencies]
