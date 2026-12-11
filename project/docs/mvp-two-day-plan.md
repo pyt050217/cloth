@@ -1,6 +1,6 @@
 # AI Wardrobe 两天 MVP — 实施计划
 
-**版本：1.2（模型接入改为课程 OpenAI 兼容代理；其余任务不变）**
+**版本：1.3（衣物照片能力恢复：T5.1 与完工清单第 8 条同步 MVD 1.5 R1′/D12′；其余任务不变）**
 **状态：已获项目负责人批准，进入 TDD 实施。**
 **决策依据：`project/docs/mvp-decisions.md`（下称 MVD）。本计划不重复产品讨论，只做任务分解。**
 **分支：`mvp/two-day`**
@@ -175,7 +175,7 @@ project/frontend/vite.config.ts   [改] /api 代理
 
 | ID | 任务 | 涉及文件 | 测试命令 | 依赖 | 验收标准 | 工时 |
 |---|---|---|---|---|---|---|
-| **T5.1** | 衣橱/地点/天气路由 | `api/garments.py`、`api/locations.py`、`api/weather.py`、`main.py`、`tests/test_api_garments.py` | `pytest -q tests/test_api_garments.py` | T3.3、T2.3 | 衣橱 CRUD 全部 JSON（**无 multipart、无文件字段**）；缺字段 400 带 `missing`；地点切换；天气按坐标取 Open-Meteo 并转统一结构，30 分钟内存缓存，失败 503 且不编造 | 90m |
+| **T5.1** | 衣橱/地点/天气路由 | `api/garments.py`、`api/locations.py`、`api/weather.py`、`main.py`、`tests/test_api_garments.py` | `pytest -q tests/test_api_garments.py` | T3.3、T2.3 | 衣橱 CRUD ~~全部 JSON（**无 multipart、无文件字段**）~~ **【1.3 修订（MVD 1.5）：衣物创建支持 multipart 照片，见 R1′/D12′】**；缺字段 400 带 `missing`；地点切换；天气按坐标取 Open-Meteo 并转统一结构，30 分钟内存缓存，失败 503 且不编造 | 90m |
 | **T5.2** | 生成 Look + 保存计划 | `api/outfits.py`、`tests/test_api_outfits.py` | `pytest -q tests/test_api_outfits.py` | T4.2、T5.1、T2.4 | 流程：校验地点与场景 → 取天气 → 取候选 → 调模型 → core 校验 → **任一越界 ID 整份 502 且不落库不返回套** → 否则返回 1–3 套 + `insufficient_note`；模型不可用 503 且响应保留输入摘要；保存计划 `201` 且次数不变 | 90m |
 | **T5.3** | 确认/撤销/次数/CPW | `api/wears.py`、`tests/test_api_wears.py` | `pytest -q tests/test_api_wears.py` | T5.2、T2.5 | 确认返回 201；第 4 条 409；重复 `idempotency_key` 返回同一事件；撤销后次数与 CPW 重算且衣物状态按 R4 处理；次数接口返回 `wear_days` 与 `cpw_status` | 75m |
 
@@ -340,7 +340,7 @@ T2.5（事务与并发）是本计划最重的一环，宁可多留 30 分钟也
 | 5 | 撤销实现与 MVD §6.3.1 伪代码逐行对齐，§6.3.2 四个场景（单事件/多事件/手动修改后/重复撤销）都有测试，且多事件撤销最终回到原状态而非停在待洗 |
 | 6 | 确认事务含 advisory lock；`(user_id, idempotency_key)` 唯一索引存在 |
 | 7 | `model_calls` 与日志无提示词/回复原文/衣物清单/用户名/城市/密钥 |
-| 8 | 无 multipart、无文件上传、无 `python-multipart` 依赖 |
+| 8 | ~~无 multipart、无文件上传、无 `python-multipart` 依赖~~ **【1.3 修订（MVD 1.5）：允许 `python-multipart`，仅用于衣物照片上传；见 R1′/D12′。仍然禁止：图片二进制写入数据库、未鉴权的图片访问】** |
 | 9 | 密钥与 DSN 仅经 `settings.py` 从环境变量读取；仓库无 `.env` |
 | 10 | 错误体使用固定 `error` 代码集合 |
 | 11 | 全部测试命令可复现；无跳过且无注释掉的断言 |
