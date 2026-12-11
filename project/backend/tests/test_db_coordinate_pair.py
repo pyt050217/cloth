@@ -82,8 +82,14 @@ def _seed_already_at_002(dsn: str) -> None:
             "('001_multi_user_integrity.sql'), ('002_drop_session_expiry_check.sql') "
             "on conflict do nothing"
         )
+        # 删除 003 **以及之后所有**迁移的记录与对象：模拟「停在 002」必须是
+        # 版本列表的合法前缀，否则 _check_consistent 会正确拒绝。
         cur.execute(
-            "delete from schema_migrations where version = %s", (MIGRATION,)
+            "delete from schema_migrations where version >= %s", (MIGRATION,)
+        )
+        cur.execute(
+            "drop table if exists photo_file_deletions, photo_regions, "
+            "photo_batch_images, photo_batches, garment_photos cascade"
         )
         # 把约束退回 003 之前的样子，否则 003 无事可做、断言无从验证。
         cur.execute(
@@ -106,7 +112,10 @@ def test_upgrading_from_002_applies_only_003(db):
 
     applied = apply_migrations(db)
 
-    assert applied == [MIGRATION]
+    # 002 之后的全部迁移（含 003 及以后）；断言 003 在其中而不是唯一一个，
+    # 这样以后新增迁移不必再改这条测试。
+    assert MIGRATION in applied
+    assert all(version >= MIGRATION for version in applied)
     assert _constraint_def(db, PAIR_CONSTRAINT) is not None
     assert _constraint_def(db, "locations_coordinate_pair") is None
 

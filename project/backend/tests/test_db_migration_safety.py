@@ -29,6 +29,20 @@ from app.db.schema import apply_schema, load_schema_sql
 
 ALL_VERSIONS = [m.version for m in discover_migrations()]
 CURRENT = ALL_VERSIONS[-1]
+def _up_to(prefix: str) -> list[str]:
+    """返回版本号以 `prefix` 开头的那个迁移及之前的所有版本。
+
+    用前缀而不是字符串大小比较：`"002_drop_..."` 按字典序大于 `"002"`，
+    直接比较会把 002 本身排除掉。
+    """
+    index = next(i for i, v in enumerate(ALL_VERSIONS) if v.startswith(prefix))
+    return ALL_VERSIONS[: index + 1]
+
+
+#: 已到 002 的旧库应有的版本记录（随新增迁移自动跟随）
+THROUGH_002 = _up_to("002")
+#: 002 之后待补的迁移（随新增迁移自动跟随）
+PENDING_AFTER_002 = ALL_VERSIONS[len(THROUGH_002):]
 BUSINESS_TABLES = (
     "users",
     "sessions",
@@ -75,9 +89,19 @@ def _tables(db: str) -> set[str]:
 
 
 def _roll_back_to_002(db: str) -> None:
-    """把一个完整的库退回到「已应用 001、002，尚未 003」的真实状态。"""
+    """把一个完整的库退回到「已应用 001、002」的真实状态。
+
+    新增迁移后，模拟旧库要同时撤销**所有** 003 之后迁移的版本记录与结构，
+    否则版本列表不再是前缀，`_check_consistent` 会正确地拒绝。
+    """
+    later = [v for v in ALL_VERSIONS if v >= "003"]
     with connect(db) as conn, conn.cursor() as cur:
-        cur.execute(f"delete from schema_migrations where version = %s", (CURRENT,))
+        for version in later:
+            cur.execute("delete from schema_migrations where version = %s", (version,))
+        cur.execute(
+            "drop table if exists photo_file_deletions, photo_regions, "
+            "photo_batch_images, photo_batches, garment_photos cascade"
+        )
         cur.execute(
             "alter table locations drop constraint if exists "
             "locations_coordinate_pair_not_half"
@@ -122,12 +146,14 @@ def test_init_db_does_not_register_migrations_that_were_never_applied(db):
     _fresh(db)
     apply_schema(db)
     _roll_back_to_002(db)
-    assert _versions(db) == ALL_VERSIONS[:-1]
+    assert _versions(db) == THROUGH_002
     assert "locations_coordinate_pair" in _constraints(db, "locations_coordinate")
 
     apply_schema(db)
 
-    assert _versions(db) == ALL_VERSIONS[:-1], "init-db 不得补齐缺失的版本记录"
+    assert _versions(db) == THROUGH_002, (
+        "init-db 不得补齐缺失的版本记录"
+    )
     assert "locations_coordinate_pair_not_half" not in _constraints(
         db, "locations_coordinate"
     ), "结构没变，版本就不该变"
@@ -142,7 +168,7 @@ def test_init_db_leaves_an_existing_database_migratable(db):
 
     applied = apply_migrations(db)
 
-    assert applied == [CURRENT]
+    assert applied == PENDING_AFTER_002
     assert "locations_coordinate_pair_not_half" in _constraints(
         db, "locations_coordinate"
     )
@@ -169,7 +195,7 @@ def test_migrate_on_a_002_database_applies_only_the_missing_one(db):
 
     applied = apply_migrations(db)
 
-    assert applied == [CURRENT]
+    assert applied == PENDING_AFTER_002
     with connect(db) as conn, conn.cursor() as cur:
         cur.execute("select name, latitude, longitude from locations")
         assert cur.fetchall() == [("旧地点", 30.27, 120.15)]
@@ -305,7 +331,7 @@ def test_failed_migration_rolls_back_and_stays_recoverable(db):
     with pytest.raises(psycopg.errors.CheckViolation):
         apply_migrations(db)
 
-    assert _versions(db) == ALL_VERSIONS[:-1]
+    assert _versions(db) == THROUGH_002
     assert "locations_coordinate_pair_not_half" not in _constraints(
         db, "locations_coordinate"
     )
@@ -313,7 +339,7 @@ def test_failed_migration_rolls_back_and_stays_recoverable(db):
     with connect(db) as conn, conn.cursor() as cur:
         cur.execute("delete from locations where name = '半对'")
         conn.commit()
-    assert apply_migrations(db) == [CURRENT]
+    assert apply_migrations(db) == PENDING_AFTER_002
 
 
 # ---- 场景 G：正式库护栏 ----

@@ -201,6 +201,161 @@ create table if not exists event_logs (
 
 create index if not exists event_logs_user_idx on event_logs (user_id, created_at);
 
+-- ---------------------------------------------------------------- 衣物照片与识别草稿
+-- 与对应的版本化迁移保持一致（版本号只由 discover_migrations() 决定，
+-- 本文件不出现版本字面量）；已有库由 migrate 补齐。
+-- 这里同样**不**加「每件衣物至少 1 张」的约束（MVD D17：历史衣物兼容）。
+
+-- ---------------------------------------------------------------- 正式衣物照片
+
+create table if not exists garment_photos (
+    id                   uuid primary key default gen_random_uuid(),
+    user_id              uuid not null references users (id) on delete cascade,
+    garment_id           uuid not null,
+    photo_path           text not null,
+    source_type          text not null
+                         check (source_type in ('direct_upload', 'daily_photo_crop')),
+    source_batch_id      uuid,
+    crop_x               integer,
+    crop_y               integer,
+    crop_w               integer,
+    crop_h               integer,
+    width                integer not null check (width > 0),
+    height               integer not null check (height > 0),
+    byte_size            integer not null check (byte_size > 0),
+    sha256               bytea not null,
+    position             smallint not null,
+    created_at           timestamptz not null default now(),
+    constraint garment_photos_path_not_blank check (length(btrim(photo_path)) > 0),
+    constraint garment_photos_position_range check (position between 1 and 3),
+    -- 裁剪图必须成对带着四个坐标，且短边不小于 128（MVD §13.7）。
+    constraint garment_photos_crop_pair check (
+        (source_type = 'direct_upload'
+            and crop_x is null and crop_y is null
+            and crop_w is null and crop_h is null)
+        or (
+            source_type = 'daily_photo_crop'
+            and crop_x is not null and crop_y is not null
+            and crop_w is not null and crop_h is not null
+            and crop_x >= 0 and crop_y >= 0
+            and crop_w >= 128 and crop_h >= 128
+        )
+    ),
+    constraint garment_photos_user_id_id_key unique (user_id, id),
+    constraint garment_photos_garment_position_key unique (garment_id, position),
+    -- 衣物必须属于同一用户；RESTRICT 与既有子表风格一致（衣物走软删除）。
+    constraint garment_photos_user_garment_fkey
+        foreign key (user_id, garment_id)
+        references garments (user_id, id) on delete restrict
+);
+
+create index if not exists garment_photos_user_garment_idx
+    on garment_photos (user_id, garment_id);
+
+-- ---------------------------------------------------------------- 识别草稿
+
+create table if not exists photo_batches (
+    id           uuid primary key default gen_random_uuid(),
+    user_id      uuid not null references users (id) on delete cascade,
+    kind         text not null check (kind in ('single_garment', 'daily_photo')),
+    status       text not null default 'uploaded'
+                 check (status in ('uploaded', 'detected', 'consumed', 'cancelled')),
+    created_at   timestamptz not null default now(),
+    expires_at   timestamptz not null default now() + interval '24 hours',
+    consumed_at  timestamptz,
+    constraint photo_batches_user_id_id_key unique (user_id, id)
+);
+
+-- 清理任务按 expires_at 扫描；列表按用户与时间。
+create index if not exists photo_batches_expires_idx on photo_batches (expires_at);
+create index if not exists photo_batches_user_created_idx
+    on photo_batches (user_id, created_at);
+
+create table if not exists photo_batch_images (
+    id             uuid primary key default gen_random_uuid(),
+    user_id        uuid not null references users (id) on delete cascade,
+    batch_id       uuid not null,
+    original_path  text not null,
+    width          integer not null check (width > 0),
+    height         integer not null check (height > 0),
+    byte_size      integer not null check (byte_size > 0),
+    created_at     timestamptz not null default now(),
+    constraint photo_batch_images_path_not_blank check (length(btrim(original_path)) > 0),
+    constraint photo_batch_images_user_id_id_key unique (user_id, id),
+    constraint photo_batch_images_user_batch_fkey
+        foreign key (user_id, batch_id)
+        references photo_batches (user_id, id) on delete cascade
+);
+
+create index if not exists photo_batch_images_user_batch_idx
+    on photo_batch_images (user_id, batch_id);
+
+create table if not exists photo_regions (
+    id                      uuid primary key default gen_random_uuid(),
+    user_id                 uuid not null references users (id) on delete cascade,
+    batch_id                uuid not null,
+    image_id                uuid not null,
+    crop_x                  integer not null,
+    crop_y                  integer not null,
+    crop_w                  integer not null,
+    crop_h                  integer not null,
+    suggested_category      text,
+    suggested_color         text,
+    suggested_style_tags    text[],
+    suggested_warmth_level  integer,
+    confidence              text,
+    crop_path               text,
+    created_at              timestamptz not null default now(),
+    -- 坐标由服务端校验后写入；短边下限与正式照片一致。
+    constraint photo_regions_crop_valid check (
+        crop_x >= 0 and crop_y >= 0 and crop_w >= 128 and crop_h >= 128
+    ),
+    -- 建议品类若存在，必须属于现有四个品类；非法值由 Parser 置 NULL，不落库。
+    constraint photo_regions_category_known check (
+        suggested_category is null
+        or suggested_category in ('top', 'bottom', 'dress', 'shoes')
+    ),
+    constraint photo_regions_warmth check (
+        suggested_warmth_level is null
+        or suggested_warmth_level between 1 and 5
+    ),
+    constraint photo_regions_user_id_id_key unique (user_id, id),
+    constraint photo_regions_user_batch_fkey
+        foreign key (user_id, batch_id)
+        references photo_batches (user_id, id) on delete cascade,
+    constraint photo_regions_user_image_fkey
+        foreign key (user_id, image_id)
+        references photo_batch_images (user_id, id) on delete cascade
+);
+
+create index if not exists photo_regions_user_batch_idx
+    on photo_regions (user_id, batch_id);
+
+-- ---------------------------------------------------------------- 待删文件队列
+
+-- 为什么单独一张表：数据库行删除后，文件路径不能跟着消失。
+-- 若先删批次行再删文件，一旦文件删除失败就永远不知道要删哪个文件
+-- （违反 MVD D21「不得先删除数据库追踪再丢失文件清理能力」）。
+-- 顺序固定：路径入队 → 删批次行 → 删文件 → 删队列行。
+-- 内部队列、不对外暴露，因此用 bigserial 而不是 uuid（项目负责人批准）。
+
+create table if not exists photo_file_deletions (
+    id               bigint generated always as identity primary key,
+    path             text not null,
+    reason           text not null
+                     check (reason in ('expired', 'cancelled', 'consumed', 'orphan')),
+    attempts         integer not null default 0 check (attempts >= 0),
+    last_error       text,
+    next_attempt_at  timestamptz not null default now(),
+    created_at       timestamptz not null default now(),
+    constraint photo_file_deletions_path_not_blank check (length(btrim(path)) > 0),
+    -- 同一路径只排一次队，重试由 attempts/next_attempt_at 表达。
+    constraint photo_file_deletions_path_key unique (path)
+);
+
+create index if not exists photo_file_deletions_due_idx
+    on photo_file_deletions (next_attempt_at, id);
+
 -- 簿记表：迁移版本记录。**不在这里播种版本**。
 --
 -- 为什么不能播种：本文件建出的结构已经包含 001/002/003 的全部成果，但

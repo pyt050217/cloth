@@ -21,6 +21,20 @@ from app.db.migrate import apply_migrations, applied_versions, discover_migratio
 from app.db.schema import apply_schema, load_schema_sql
 
 
+def _all_versions() -> list[str]:
+    return [m.version for m in discover_migrations()]
+
+
+def _up_to(prefix: str) -> list[str]:
+    """版本号以 `prefix` 开头的那一个及之前的所有版本（含本身）。
+
+    不能直接用字符串比较：`"002_drop_..."` 按字典序大于 `"002"`。
+    """
+    versions = _all_versions()
+    index = next(i for i, v in enumerate(versions) if v.startswith(prefix))
+    return versions[: index + 1]
+
+
 def _fresh_database(db: str) -> None:
     """模拟「空数据库」：清掉 public 与簿记表。"""
     with psycopg.connect(db, autocommit=True) as conn, conn.cursor() as cur:
@@ -166,21 +180,41 @@ def _constraint_names(db: str, table: str) -> set[str]:
 # ---- B：已有数据库（已到 002）----
 
 
-def test_existing_002_database_upgrades_to_003(db):
-    _fresh_database(db)
-    apply_schema(db)
-    # 退回到「只应用到 002」的状态，模拟真实已部署库
+def _roll_back_to_002(db: str) -> None:
+    """把完整的库退回「已应用 001、002」的真实状态。
+
+    新迁移加入后，模拟旧库必须同时撤销该迁移的版本记录与结构，
+    否则版本列表不再是前缀，`_check_consistent` 会（正确地）拒绝。
+    """
     with connect(db) as conn, conn.cursor() as cur:
         cur.execute(
             "delete from schema_migrations "
-            "where version = '003_locations_coordinate_pair.sql'"
+            "where version in ("
+            "  '003_locations_coordinate_pair.sql',"
+            "  '004_garment_photos_and_batches.sql')"
         )
-        cur.execute("alter table locations drop constraint if exists locations_coordinate_pair_not_half")
+        cur.execute(
+            "drop table if exists photo_file_deletions, photo_regions, "
+            "photo_batch_images, photo_batches, garment_photos cascade"
+        )
+        cur.execute(
+            "alter table locations drop constraint if exists "
+            "locations_coordinate_pair_not_half"
+        )
         cur.execute(
             "alter table locations add constraint locations_coordinate_pair "
             "check ((latitude is null and longitude is null) "
             "or (latitude between -90 and 90 and longitude between -180 and 180))"
         )
+        conn.commit()
+
+
+def test_existing_002_database_upgrades_to_003(db):
+    _fresh_database(db)
+    apply_schema(db)
+    # 退回到「只应用到 002」的状态，模拟真实已部署库
+    _roll_back_to_002(db)
+    with connect(db) as conn, conn.cursor() as cur:
         cur.execute(
             "insert into users (username, password_hash, salt, iterations) "
             "values ('existing', %s, %s, 1)",
@@ -194,7 +228,8 @@ def test_existing_002_database_upgrades_to_003(db):
 
     applied = apply_migrations(db)
 
-    assert applied == ["003_locations_coordinate_pair.sql"]
+    # 002 之后的每个迁移都应在此补齐（新增迁移时本断言自动跟随，不必再改）。
+    assert applied == _all_versions()[len(_up_to("002")):]
     # 已有数据必须原样保留
     with connect(db) as conn, conn.cursor() as cur:
         cur.execute("select name, latitude, longitude from locations")
@@ -241,17 +276,8 @@ def test_failed_migration_rolls_back_and_records_nothing(db):
     """003 在一个含半对坐标的库上必然失败：数据与版本都不得被改动。"""
     _fresh_database(db)
     apply_schema(db)
+    _roll_back_to_002(db)
     with connect(db) as conn, conn.cursor() as cur:
-        cur.execute(
-            "delete from schema_migrations "
-            "where version = '003_locations_coordinate_pair.sql'"
-        )
-        cur.execute("alter table locations drop constraint locations_coordinate_pair_not_half")
-        cur.execute(
-            "alter table locations add constraint locations_coordinate_pair "
-            "check ((latitude is null and longitude is null) "
-            "or (latitude between -90 and 90 and longitude between -180 and 180))"
-        )
         cur.execute(
             "insert into users (username, password_hash, salt, iterations) "
             "values ('dirty', %s, %s, 1)",
