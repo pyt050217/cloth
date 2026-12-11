@@ -229,8 +229,14 @@ def test_daily_photo_flow_creates_crops_as_formal_photos(conn, storage):
         assert storage.exists(photo.photo_path)
 
 
-def test_one_daily_photo_can_feed_multiple_garments(conn, storage):
-    """同一张日常照片的多个区域可以分别建成不同衣物。"""
+def test_a_daily_batch_is_single_use_until_the_owner_approves_multi_item_confirmation(
+    conn, storage
+):
+    """当前行为：批次首次建衣即 consumed，同一批次的第二个区域会被拒。
+
+    已批准流程 B 写的是「逐件确认」，这与 §8B「建衣成功 → consumed」冲突；
+    本用例钉住当前行为，避免在负责人裁定前悄悄改变语义。见验收报告 §7。
+    """
     user_id = _user(conn)
     home = _location(conn, user_id)
     batch_id, region_ids = _daily_batch(conn, storage, user_id, regions=2)
@@ -238,7 +244,7 @@ def test_one_daily_photo_can_feed_multiple_garments(conn, storage):
     first = create_garment_with_photos(
         conn, storage, _request(user_id, batch_id, [region_ids[0]], location_id=home)
     )
-    # 第一个 region 已随批次消费；但同一批次不能再次确认（防止重复衣物）。
+    # 第二个区域被拒——这正是待裁定的限制。
     with pytest.raises(BatchConflict):
         create_garment_with_photos(
             conn, storage, _request(user_id, batch_id, [region_ids[1]], location_id=home)
