@@ -438,6 +438,7 @@ def test_the_cli_dry_run_does_not_touch_anything(conn, storage, db, monkeypatch,
 
     assert code == 0
     out = capsys.readouterr().out
+    assert "dry-run" in out
     assert "expired_batches=1" in out
     with connect(db) as check, check.cursor() as cur:
         cur.execute("select count(*) from photo_batches where id = %s", (batch.id,))

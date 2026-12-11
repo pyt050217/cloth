@@ -40,10 +40,12 @@ class CleanupReport:
     elapsed_ms: int = 0
     backlog: int = 0
     failures: list[tuple[str, str, int]] = field(default_factory=list)
+    dry_run: bool = False
 
     def as_line(self) -> str:
+        prefix = "cleanup-photos (dry-run): " if self.dry_run else "cleanup-photos: "
         return (
-            f"cleanup-photos: expired_batches={self.expired_batches} "
+            f"{prefix}expired_batches={self.expired_batches} "
             f"consumed_batches={self.consumed_batches} "
             f"files_deleted={self.files_deleted} "
             f"files_failed={self.files_failed} "
@@ -234,7 +236,7 @@ def _dry_run(
     clock,
 ) -> CleanupReport:
     """只统计：不删除批次、不删除文件、不入队。"""
-    report = CleanupReport()
+    report = CleanupReport(dry_run=True)
     as_of = "now()" if now is None else "%s"
     params: list[object] = [] if now is None else [now]
 
@@ -251,10 +253,14 @@ def _dry_run(
             params,
         )
         report.consumed_batches = int(cur.fetchone()[0])
+        # 用与真实运行相同的基准时间，避免 dry-run 与实跑给出不同预测。
         cur.execute(
-            "select count(*) from photo_file_deletions where next_attempt_at <= now()"
+            "select count(*) from photo_file_deletions "
+            f"where next_attempt_at <= {as_of}",
+            params,
         )
-        report.files_deleted = int(cur.fetchone()[0])  # 预计会处理的数量
+        # dry-run 下这个数字是「将会处理的数量」，报告前缀已标明 dry-run。
+        report.files_deleted = int(cur.fetchone()[0])
 
     report.backlog = file_deletions.backlog(conn)
     report.elapsed_ms = 0
