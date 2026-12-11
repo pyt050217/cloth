@@ -32,7 +32,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi import File, Form, UploadFile
 from starlette.concurrency import run_in_threadpool
 
-from app.ai.vision.client import Client, FakeVisionClient, QwenVisionClient
+from app.ai.vision.client import Client, QwenVisionClient
 from app.ai.vision.errors import (
     InvalidVisionResponse,
     VisionRequestError,

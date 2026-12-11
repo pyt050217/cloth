@@ -30,13 +30,12 @@ from dataclasses import dataclass
 import psycopg
 
 from app.core.garments import validate_garment
-from app.core.models import Category, Garment, WashStatus
+from app.core.models import Garment
 from app.db import garment_photos
 from app.db.garments import UnknownLocation, create_garment
 from app.db.photo_batches import (
     Batch,
     BatchNotFound,
-    BatchStateError,
     get_batch,
     get_batch_image,
     get_region,

@@ -31,11 +31,10 @@ from app.api.garment_creation import (
 from app.db.garment_photos import (
     MAX_PHOTOS,
     delete_photo as db_delete_photo,
-    get_photo as db_get_photo,
     list_photos as db_list_photos,
 )
 from app.db.photo_batches import BatchNotFound
-from app.core.garments import REQUIRED_FIELDS, validate_garment
+from app.core.garments import validate_garment
 from app.core.models import Garment
 from app.db.garments import (
     UnknownLocation,
