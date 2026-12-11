@@ -240,6 +240,9 @@ def create_garment_with_photos(
             photo_rows.append(row)
 
         _mark_consumed(conn, user_id=request.user_id, batch_id=batch.id)
+        # 在这里提交，而不是交给 get_db：文件已经移走，若提交推迟到
+        # 请求返回之后才失败，就会出现「正式照片已移动、数据库没有追踪」。
+        # 提交失败会进入下面的 except → 回滚 + 把文件移回 staging。
         conn.commit()
     except (UnknownLocation, UnsafePath, OSError):
         conn.rollback()
