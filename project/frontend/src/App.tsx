@@ -1,18 +1,172 @@
-function App() {
-  return (
-    <main>
-      <h1>AI Wardrobe</h1>
-      <p className="tagline">根据天气与活动，从你的衣橱推荐当日穿搭。</p>
+import { useEffect, useState } from 'react'
+import './App.css'
+import {
+  createLocation,
+  currentUser,
+  listLocations,
+  logout as apiLogout,
+  onUnauthorized,
+} from './api/client'
+import { ErrorBanner } from './components/Feedback'
+import { CapturePage } from './pages/CapturePage'
+import { LoginPage } from './pages/LoginPage'
+import { RecommendPage } from './pages/RecommendPage'
+import { WardrobePage } from './pages/WardrobePage'
+import type { Location, User } from './types'
 
-      <section className="status">
-        <h2>后端健康检查</h2>
-        <p>
-          这里将显示后端健康检查状态（占位说明）。后续前端会调用{' '}
-          <code>/api/health</code> 判断后端是否在线。
-        </p>
-      </section>
-    </main>
+type Tab = 'wardrobe' | 'capture' | 'recommend'
+
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'wardrobe', label: '衣橱' },
+  { key: 'capture', label: '添加衣物' },
+  { key: 'recommend', label: '今日推荐' },
+]
+
+export default function App() {
+  const [checking, setChecking] = useState(true)
+  const [user, setUser] = useState<User | null>(null)
+  const [tab, setTab] = useState<Tab>('wardrobe')
+  const [locations, setLocations] = useState<Location[]>([])
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [error, setError] = useState<string | null>(null)
+  const [locationTried, setLocationTried] = useState(false)
+
+  // 会话失效时统一回到登录页。
+  useEffect(() => {
+    onUnauthorized(() => {
+      setUser(null)
+      setLocations([])
+    })
+    return () => onUnauthorized(null)
+  }, [])
+
+  // 刷新页面后恢复登录状态。
+  useEffect(() => {
+    let cancelled = false
+    currentUser()
+      .then((restored) => {
+        if (!cancelled) setUser(restored)
+      })
+      .catch(() => {
+        if (!cancelled) setUser(null)
+      })
+      .finally(() => {
+        if (!cancelled) setChecking(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!user) return
+    setLocationTried(false)
+    listLocations()
+      .then(setLocations)
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : '读取地点失败'),
+      )
+      .finally(() => setLocationTried(true))
+  }, [user])
+
+  // 新用户没有地点就无法建衣物；按 MVP 范围自动建一个「家」。
+  // 只在首次读取完成且确实为空时执行一次，避免失败后无限重试。
+  useEffect(() => {
+    if (!user || !locationTried || locations.length > 0) return
+    let cancelled = false
+    createLocation({ name: '家' })
+      .then((created) => {
+        if (!cancelled) setLocations([created])
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : '创建默认地点失败')
+        }
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [user, locationTried, locations.length])
+
+  async function signOut() {
+    try {
+      await apiLogout()
+    } catch {
+      // 登出失败也要清前端状态，否则用户卡在页面里。
+    }
+    setUser(null)
+    setLocations([])
+    setTab('wardrobe')
+  }
+
+  if (checking) {
+    return (
+      <main className="centered">
+        <p className="muted">正在检查登录状态…</p>
+      </main>
+    )
+  }
+
+  if (!user) {
+    return <LoginPage onSignedIn={setUser} />
+  }
+
+  return (
+    <div className="shell">
+      <header className="app-header">
+        <div>
+          <strong>AI Wardrobe</strong>
+          <span className="muted"> · {user.username}</span>
+        </div>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => void signOut()}
+        >
+          退出登录
+        </button>
+      </header>
+
+      <nav className="tabs" role="tablist">
+        {TABS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.key}
+            className={tab === item.key ? 'tab active' : 'tab'}
+            onClick={() => setTab(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
+      <main className="page">
+        <ErrorBanner message={error} />
+
+        {tab === 'wardrobe' ? (
+          <WardrobePage
+            refreshKey={refreshKey}
+            onQuickAdd={() => setTab('capture')}
+          />
+        ) : null}
+
+        {tab === 'capture' ? (
+          <CapturePage
+            locations={locations}
+            onCreated={() => setRefreshKey((value) => value + 1)}
+          />
+        ) : null}
+
+        {tab === 'recommend' ? (
+          locations.length === 0 ? (
+            <p className="muted">还没有地点，正在创建默认地点…</p>
+          ) : (
+            <RecommendPage locations={locations} />
+          )
+        ) : null}
+      </main>
+    </div>
   )
 }
-
-export default App

@@ -1,0 +1,125 @@
+export type Category = 'top' | 'bottom' | 'dress' | 'shoes'
+export type WashStatus = 'available' | 'needs_wash'
+
+export interface User {
+  id: string
+  username: string
+  created_at: string | null
+}
+
+export interface Location {
+  id: string
+  name: string
+  city: string | null
+  latitude: number | null
+  longitude: number | null
+  is_current: boolean
+}
+
+export interface Garment {
+  id: string
+  name: string
+  category: Category
+  location_id: string
+  wash_status: WashStatus
+  color: string | null
+  style_tags: string[]
+  warmth_level: number | null
+  price_cents: number | null
+  confirmation_status: string
+  ownership_status: string
+  deleted_at: string | null
+}
+
+export interface GarmentPhoto {
+  id: string
+  url: string
+  position: number
+  source_type: string
+  created_at: string
+}
+
+export interface BatchImage {
+  id: string
+  width: number
+  height: number
+  url: string
+}
+
+export interface Batch {
+  id: string
+  kind: 'single_garment' | 'daily_photo'
+  status: string
+  created_at: string
+  expires_at: string
+  images: BatchImage[]
+}
+
+export interface RegionSuggestions {
+  category: string | null
+  color: string | null
+  style_tags: string[]
+  warmth_level: number | null
+}
+
+export interface Region {
+  id: string
+  image_id: string
+  crop: { x: number; y: number; w: number; h: number }
+  suggested: RegionSuggestions
+  confidence: string | null
+  crop_url: string | null
+  warning: string | null
+}
+
+export interface DetectResult {
+  batch_id: string
+  kind: string
+  status: string
+  images: BatchImage[]
+  regions: Region[]
+  notes: string[]
+}
+
+export interface LookItem {
+  garment_id: string
+  category: string
+}
+
+export interface Look {
+  items: LookItem[]
+  reason: string
+}
+
+export interface Weather {
+  temperature_c: number
+  apparent_temperature_c: number
+  precipitation_mm: number
+  wind_speed_kmh: number
+  weather_code: number
+  temp_max_c: number
+  temp_min_c: number
+  precipitation_probability: number
+  source: string
+  fetched_at: string
+}
+
+export interface GenerateResult {
+  looks: Look[]
+  insufficient_note: string
+  weather: Weather | null
+}
+
+export const CATEGORY_LABELS: Record<Category, string> = {
+  top: '上衣',
+  bottom: '下装',
+  dress: '连衣裙',
+  shoes: '鞋',
+}
+
+export const WASH_LABELS: Record<WashStatus, string> = {
+  available: '可穿',
+  needs_wash: '待洗',
+}
+
+export const ACTIVITY_TAGS = ['上课', '通勤', '聚会', '运动', '正式'] as const

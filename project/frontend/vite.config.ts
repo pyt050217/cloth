@@ -4,4 +4,14 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // 开发期同源：浏览器只和 5173 说话，/api 全部转给后端。
+    // 这样会话 Cookie 与 CSRF Cookie 都是同源 Cookie，不需要开 CORS。
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: false,
+      },
+    },
+  },
 })
