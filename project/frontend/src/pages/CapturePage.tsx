@@ -539,59 +539,71 @@ export function CapturePage({
             每件检出的衣物是一张卡片；取消勾选可跳过，修改属性后批量创建。
             已选 {selectedCount} 件。
           </p>
-          {result && result.regions.length > 0 && batch?.images[0] ? (
+          {result && result.regions.length > 0 && batch ? (
             <div className="annotate-layout">
-              <div className="annotate-canvas">
-                <img
-                  className="annotate-image"
-                  src={`/api/photos/${batch.images[0].id}`}
-                  alt="日常照片"
-                />
-                {/*
-                坐标一律换算成**百分比**（服务端可信像素 / 图片自然宽高），
-                因此图片如何缩放、object-fit 如何裁剪，框都贴合原图。
-                */}
-                {result.regions.map((region, index) => {
-                  const width = batch.images[0].width
-                  const height = batch.images[0].height
-                  const left = (region.crop.x / width) * 100
-                  const top = (region.crop.y / height) * 100
-                  const w = (region.crop.w / width) * 100
-                  const h = (region.crop.h / height) * 100
-                  const selected = forms[region.id]?.selected
-                  return (
-                    <div
-                      key={region.id}
-                      className={selected ? 'annot-box' : 'annot-box dimmed'}
-                      style={{
-                        left: `${left}%`,
-                        top: `${top}%`,
-                        width: `${w}%`,
-                        height: `${h}%`,
-                      }}
-                      onClick={() =>
-                        updateForm(region.id, { selected: !selected })
-                      }
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(event) => {
-                        if (event.key === 'Enter' || event.key === ' ') {
-                          updateForm(region.id, { selected: !selected })
-                        }
-                      }}
-                    >
-                      <span className="annot-badge">{index + 1}</span>
-                      {/*
-                      箭头从编号指向检测框中心：SVG 线从框外伸入框内，
-                      路径完全由前端按百分比计算，不来自模型。
-                      */}
-                      <svg className="annot-arrow" aria-hidden="true">
-                        <line x1="0" y1="0" x2="50%" y2="50%" />
-                      </svg>
+              {/*
+              每张上传的照片各画一块画布；多张照片的区域跨图累计，编号连续。
+              坐标一律换算成百分比（服务端可信像素 / 图片自然宽高），
+              因此图片缩放、object-fit 如何裁剪，框都贴合原图。
+              */}
+              {batch.images.map((image, imageIndex) => {
+                const regions = result.regions
+                  .map((region, index) => ({ region, number: index + 1 }))
+                  .filter(({ region }) => region.image_id === image.id)
+                if (regions.length === 0) return null
+                return (
+                  <div className="annotate-figure" key={image.id}>
+                    <div className="annotate-canvas">
+                      <img
+                        className="annotate-image"
+                        src={`/api/photos/${image.id}`}
+                        alt={`日常照片 ${imageIndex + 1}`}
+                      />
+                      {regions.map(({ region, number }) => {
+                        const left = (region.crop.x / image.width) * 100
+                        const top = (region.crop.y / image.height) * 100
+                        const w = (region.crop.w / image.width) * 100
+                        const h = (region.crop.h / image.height) * 100
+                        const selected = forms[region.id]?.selected
+                        return (
+                          <div
+                            key={region.id}
+                            className={selected ? 'annot-box' : 'annot-box dimmed'}
+                            style={{
+                              left: `${left}%`,
+                              top: `${top}%`,
+                              width: `${w}%`,
+                              height: `${h}%`,
+                            }}
+                            onClick={() =>
+                              updateForm(region.id, { selected: !selected })
+                            }
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                updateForm(region.id, { selected: !selected })
+                              }
+                            }}
+                          >
+                            <span className="annot-badge">{number}</span>
+                            {/*
+                            虚线从编号指向检测框中心；路径完全由前端按
+                            百分比计算，不来自模型。
+                            */}
+                            <svg className="annot-arrow" aria-hidden="true">
+                              <line x1="0" y1="0" x2="50%" y2="50%" />
+                            </svg>
+                          </div>
+                        )
+                      })}
                     </div>
-                  )
-                })}
-              </div>
+                    <p className="muted annotate-caption">
+                      照片 {imageIndex + 1}：{regions.length} 件
+                    </p>
+                  </div>
+                )
+              })}
             </div>
           ) : null}
 
