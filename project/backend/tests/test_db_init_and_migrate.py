@@ -191,7 +191,8 @@ def _roll_back_to_002(db: str) -> None:
             "delete from schema_migrations "
             "where version in ("
             "  '003_locations_coordinate_pair.sql',"
-            "  '004_garment_photos_and_batches.sql')"
+            "  '004_garment_photos_and_batches.sql',"
+            "  '005_garment_photo_deletion_reason.sql')"
         )
         cur.execute(
             "drop table if exists photo_file_deletions, photo_regions, "

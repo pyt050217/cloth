@@ -175,6 +175,26 @@ class PhotoStorage:
         except FileNotFoundError:
             return True
 
+    def delete_formal(self, relative: str) -> bool:
+        """删除一张**正式**衣物照片（仅用于衣物被删除后的清理）。
+
+        与 `delete()` 的区别只有一条：接受 `garments/` 前缀。它不会放宽
+        临时清理路径的守卫——`delete()` / `ensure_cleanable()` 依旧拒绝正式
+        照片。调用方必须是清理队列里 `reason='garment_deleted'` 的那一类，
+        且必须先让数据库行入队再调用，保证失败可重试、不丢路径。
+
+        仍断言路径在 `UPLOAD_ROOT` 内（同样的穿越/符号链接防护），
+        且确实以 `garments/` 开头，避免被误用去删 staging 或库外文件。
+        """
+        if not self.is_garment_photo(relative):
+            raise UnsafePath(f"只接受正式照片路径：{relative}")
+        target = self.resolve_inside(relative)
+        try:
+            target.unlink()
+            return True
+        except FileNotFoundError:
+            return True
+
     def exists(self, relative: str) -> bool:
         return self.resolve_inside(relative).exists()
 

@@ -22,6 +22,7 @@ from app.api.errors import (
     ERROR_VALIDATION,
     ApiError,
 )
+from app.api.garment_deletion import delete_garment_with_photos
 from app.api.garment_creation import (
     BatchConflict,
     BatchCreationItem,
@@ -41,7 +42,6 @@ from app.core.models import Garment
 from app.db.garments import (
     UnknownLocation,
     create_garment,
-    delete_garment,
     get_garment,
     list_garments,
     update_garment,
@@ -473,11 +473,20 @@ def delete_photo(
 @router.delete("/{garment_id}", status_code=204)
 def remove(
     garment_id: str,
+    request: Request,
     conn: psycopg.Connection = Depends(get_db),
     current: CurrentUser = Depends(current_user),
 ) -> Response:
-    if not delete_garment(
-        conn, user_id=current.user.id, garment_id=garment_id
-    ):
+    """软删除衣物，并清理它的正式照片（先入删除队列，提交后再删文件）。
+
+    历史引用（计划/穿着事件）不受影响；照片文件不会成为永久孤儿。
+    """
+    result = delete_garment_with_photos(
+        conn,
+        _storage_for(request),
+        user_id=current.user.id,
+        garment_id=garment_id,
+    )
+    if result is None:
         raise _not_found()
     return Response(status_code=204)

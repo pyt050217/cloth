@@ -230,6 +230,10 @@ export async function listGarments(locationId?: string): Promise<Garment[]> {
   return data.garments
 }
 
+export async function deleteGarment(garmentId: string): Promise<void> {
+  await sendJson<void>('DELETE', `/api/garments/${garmentId}`)
+}
+
 export async function listGarmentPhotos(
   garmentId: string,
 ): Promise<GarmentPhoto[]> {

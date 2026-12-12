@@ -985,3 +985,118 @@ def test_batch_endpoint_requires_csrf(api, alice):
         json={"batch_id": batch["id"], "items": [{"fields": {}, "photo_ids": []}]},
     )
     assert resp.status_code == 403
+
+
+# ---- 删除：照片与文件清理（第三轮）----
+
+
+def _photo_paths(api, garment_id: str) -> list[str]:
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "select photo_path from garment_photos where garment_id = %s "
+            "order by position",
+            (garment_id,),
+        )
+        return [row[0] for row in cur.fetchall()]
+
+
+def _queue_paths(api) -> list[str]:
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute("select path from photo_file_deletions order by id")
+        return [row[0] for row in cur.fetchall()]
+
+
+def test_delete_soft_deletes_garment_and_removes_photo_rows_and_files(api, alice):
+    client, _, _ = alice
+    created = _create(client, _location(client))
+    paths = _photo_paths(api, created["id"])
+    assert paths and len(paths) == 1
+    photo_file = client.app.state.photo_storage.resolve_inside(paths[0])
+    assert photo_file.exists()
+
+    resp = client.delete(f"/api/garments/{created['id']}", headers=_csrf(client))
+
+    assert resp.status_code == 204
+    assert client.get("/api/garments").json() == {"garments": []}
+    # 照片行与文件都被清理；队列已排空（成功删除后不留追踪行）。
+    assert _photo_paths(api, created["id"]) == []
+    assert not photo_file.exists()
+    assert _queue_paths(api) == []
+    rows = _db_rows(api)
+    assert len(rows) == 1 and rows[0][6] is not None
+
+
+def test_delete_keeps_other_garments_and_their_photos(api, alice):
+    client, _, _ = alice
+    home = _location(client)
+    keep = _create(client, home, name="留下")
+    gone = _create(client, home, name="删掉")
+    keep_paths = _photo_paths(api, keep["id"])
+
+    client.delete(f"/api/garments/{gone['id']}", headers=_csrf(client))
+
+    assert [g["id"] for g in client.get("/api/garments").json()["garments"]] == [keep["id"]]
+    assert _photo_paths(api, keep["id"]) == keep_paths
+    for path in keep_paths:
+        assert client.app.state.photo_storage.resolve_inside(path).exists()
+
+
+def test_delete_enqueues_photos_before_removing_them(api, alice, monkeypatch):
+    """文件删除失败时，路径必须留在队列里等待重试，不能丢失。"""
+    client, _, _ = alice
+    created = _create(client, _location(client))
+    paths = _photo_paths(api, created["id"])
+    storage = client.app.state.photo_storage
+
+    def _boom(_path):
+        raise OSError("disk busy")
+
+    # PhotoStorage 是 frozen dataclass，不能 setattr；用 object.__setattr__
+    # 直接写实例字典里的同名属性，模拟「磁盘删除失败」。
+    object.__setattr__(storage, "delete_formal", _boom)
+
+    resp = client.delete(f"/api/garments/{created['id']}", headers=_csrf(client))
+
+    assert resp.status_code == 204
+    # 数据库侧已完成删除；文件仍在、路径仍在队列里。
+    assert _photo_paths(api, created["id"]) == []
+    assert storage.resolve_inside(paths[0]).exists()
+    assert _queue_paths(api) == paths
+
+
+def test_delete_of_someone_elses_garment_is_404_and_changes_nothing(api, alice, bob):
+    owner_client, _, _ = alice
+    created = _create(owner_client, _location(owner_client))
+    paths = _photo_paths(api, created["id"])
+
+    intruder, _, _ = bob
+    resp = intruder.delete(f"/api/garments/{created['id']}", headers=_csrf(intruder))
+
+    assert resp.status_code == 404
+    # 所有者数据与文件完好无损。
+    assert [g["id"] for g in owner_client.get("/api/garments").json()["garments"]] == [
+        created["id"]
+    ]
+    assert _photo_paths(api, created["id"]) == paths
+    assert owner_client.app.state.photo_storage.resolve_inside(paths[0]).exists()
+
+
+def test_delete_requires_a_session(api, alice):
+    client, _, _ = alice
+    created = _create(client, _location(client))
+    anonymous = TestClient(api.app)
+    anonymous.__enter__()
+
+    resp = anonymous.delete(f"/api/garments/{created['id']}")
+
+    assert resp.status_code == 403  # CSRF 先于认证
+    assert _photo_paths(api, created["id"]) != []
+
+
+def test_delete_of_an_unknown_id_is_404(api, alice):
+    client, _, _ = alice
+    resp = client.delete(
+        "/api/garments/00000000-0000-0000-0000-000000000000",
+        headers=_csrf(client),
+    )
+    assert resp.status_code == 404

@@ -183,12 +183,17 @@ def _drain_queue(
         )
         due = cur.fetchall()
 
-    for deletion_id, path, _reason, attempts in due:
+    for deletion_id, path, reason, attempts in due:
         try:
             if storage.is_garment_photo(path):
-                raise UnsafePath("正式照片不在临时清理范围内")
-            storage.ensure_cleanable(path)
-            storage.delete(path)
+                # 正式照片只有在「衣物已被删除」时才可以被清理；
+                # 其它 reason 的正式照片仍然拒绝，避免误删仍有引用的照片。
+                if reason != "garment_deleted":
+                    raise UnsafePath("正式照片不在临时清理范围内")
+                storage.delete_formal(path)
+            else:
+                storage.ensure_cleanable(path)
+                storage.delete(path)
         except (UnsafePath, OSError) as exc:
             file_deletions.mark_failed(
                 conn, deletion_id=deletion_id, error=str(exc) or type(exc).__name__

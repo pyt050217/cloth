@@ -343,7 +343,8 @@ create table if not exists photo_file_deletions (
     id               bigint generated always as identity primary key,
     path             text not null,
     reason           text not null
-                     check (reason in ('expired', 'cancelled', 'consumed', 'orphan')),
+                     check (reason in ('expired', 'cancelled', 'consumed', 'orphan',
+                                       'garment_deleted')),
     attempts         integer not null default 0 check (attempts >= 0),
     last_error       text,
     next_attempt_at  timestamptz not null default now(),

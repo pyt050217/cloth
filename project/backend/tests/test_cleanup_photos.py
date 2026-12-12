@@ -483,3 +483,70 @@ def test_the_cli_rejects_a_bad_now(monkeypatch, capsys):
 
     assert code != 0
     assert "--now" in capsys.readouterr().err
+
+
+# ---- garment_deleted：衣物删除后的正式照片清理（第三轮）----
+
+
+def test_a_garment_deleted_queue_entry_removes_the_formal_photo(conn, storage):
+    """reason=garment_deleted 的正式照片可以删；文件与队列行一起清掉。"""
+    user_id = _user(conn)
+    formal = f"garments/{user_id}/g/p.png"
+    storage.write_bytes(formal, _png())
+    _enqueue(conn, formal, reason="garment_deleted")
+
+    report = run_cleanup(conn, storage)
+
+    assert report.files_deleted == 1
+    assert not storage.exists(formal)
+    with conn.cursor() as cur:
+        cur.execute("select count(*) from photo_file_deletions")
+        assert cur.fetchone()[0] == 0
+
+
+def test_a_garment_deleted_failure_is_retried_without_losing_the_path(conn, storage):
+    """删文件失败：文件名保留、路径不退队、attempts 增加。"""
+    user_id = _user(conn)
+    formal = f"garments/{user_id}/g/p.png"
+    storage.write_bytes(formal, _png())
+    _enqueue(conn, formal, reason="garment_deleted")
+
+    real_delete = storage.delete_formal
+
+    def _boom(path):
+        raise OSError("disk busy")
+
+    object.__setattr__(storage, "delete_formal", _boom)
+    first = run_cleanup(conn, storage)
+    object.__setattr__(storage, "delete_formal", real_delete)
+
+    assert first.files_failed == 1
+    assert storage.exists(formal)
+    with conn.cursor() as cur:
+        cur.execute("select path, attempts from photo_file_deletions")
+        row = cur.fetchone()
+        assert row[0] == formal and row[1] == 1
+        # 把下一次尝试提前，模拟退避到期。
+        cur.execute("update photo_file_deletions set next_attempt_at = now()")
+    conn.commit()
+
+    second = run_cleanup(conn, storage)
+
+    assert second.files_deleted == 1
+    assert not storage.exists(formal)
+    with conn.cursor() as cur:
+        cur.execute("select count(*) from photo_file_deletions")
+        assert cur.fetchone()[0] == 0
+
+
+def test_a_garment_prefix_with_a_non_deletion_reason_is_still_refused(conn, storage):
+    """其它 reason 的正式照片照旧拒绝（安全边界不因 005 放宽）。"""
+    user_id = _user(conn)
+    formal = f"garments/{user_id}/g/p.png"
+    storage.write_bytes(formal, _png())
+    _enqueue(conn, formal, reason="orphan")
+
+    report = run_cleanup(conn, storage)
+
+    assert report.files_failed == 1
+    assert storage.exists(formal)

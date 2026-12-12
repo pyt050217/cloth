@@ -302,9 +302,14 @@ def test_004_applies_alone_on_a_database_parked_at_003(db):
         _garment(conn, user)
         conn.commit()
 
-    # 退回「停在 003」的状态（删除 004 的记录与对象）。
+    # 退回「停在 003」的状态：删除 004 及之后所有迁移的记录与对象。
+    # 新增迁移时这里要一起回退，否则版本列表不再是连续前缀。
     with connect(db) as conn, conn.cursor() as cur:
-        cur.execute("delete from schema_migrations where version = %s", (VERSION_004,))
+        cur.execute(
+            "delete from schema_migrations where version in ("
+            "  '004_garment_photos_and_batches.sql',"
+            "  '005_garment_photo_deletion_reason.sql')"
+        )
         cur.execute(
             "drop table if exists photo_file_deletions, photo_regions, "
             "photo_batch_images, photo_batches, garment_photos cascade"
@@ -313,7 +318,9 @@ def test_004_applies_alone_on_a_database_parked_at_003(db):
 
     applied = apply_migrations(db)
 
-    assert applied == [VERSION_004]
+    # 004 及之后的所有迁移都应补齐（新增迁移时自动跟随）。
+    assert applied[0] == VERSION_004
+    assert all(version >= VERSION_004 for version in applied)
     assert VERSION_004 in applied_versions(db)
     with connect(db) as conn, conn.cursor() as cur:
         cur.execute("select count(*) from garments")
