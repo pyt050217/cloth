@@ -192,12 +192,17 @@ def _roll_back_to_002(db: str) -> None:
             "where version in ("
             "  '003_locations_coordinate_pair.sql',"
             "  '004_garment_photos_and_batches.sql',"
-            "  '005_garment_photo_deletion_reason.sql')"
+            "  '005_garment_photo_deletion_reason.sql',"
+            "  '006_daily_outfits_and_wear_unique.sql')"
         )
         cur.execute(
             "drop table if exists photo_file_deletions, photo_regions, "
             "photo_batch_images, photo_batches, garment_photos cascade"
         )
+        cur.execute("drop table if exists wear_daily_claims cascade")
+        cur.execute("drop trigger if exists outfit_plans_assign_slot on outfit_plans")
+        cur.execute("alter table outfit_plans drop column if exists plan_slot")
+        cur.execute("alter table outfit_plans drop column if exists plan_date")
         cur.execute(
             "alter table locations drop constraint if exists "
             "locations_coordinate_pair_not_half"

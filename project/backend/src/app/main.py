@@ -18,6 +18,8 @@ from app.api.locations import router as locations_router
 from app.api.middleware import CsrfMiddleware
 from app.api.photos import router as photos_router
 from app.api.outfits import router as outfits_router
+from app.api.plans import router as plans_router
+from app.api.wears import router as wears_router
 from app.api.weather import router as weather_router
 from app.core import ping
 
@@ -40,6 +42,8 @@ def create_app(*, weather_provider: Any = None) -> FastAPI:
     application.include_router(locations_router)
     application.include_router(weather_router)
     application.include_router(outfits_router)
+    application.include_router(plans_router)
+    application.include_router(wears_router)
     application.include_router(photos_router)
 
     if weather_provider is None:

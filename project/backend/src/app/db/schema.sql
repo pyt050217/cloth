@@ -101,6 +101,9 @@ create table if not exists outfit_plans (
     location_id    uuid not null,
     activity_tag   text not null,
     reason         text,
+    plan_date      date not null
+                   default ((now() at time zone 'Asia/Shanghai')::date),
+    plan_slot      smallint check (plan_slot between 1 and 3),
     created_at     timestamptz not null default now(),
     constraint outfit_plans_user_id_id_key unique (user_id, id),
     constraint outfit_plans_user_location_fkey
@@ -109,6 +112,45 @@ create table if not exists outfit_plans (
 );
 
 create index if not exists outfit_plans_user_id_idx on outfit_plans (user_id);
+create index if not exists outfit_plans_user_date_idx
+    on outfit_plans (user_id, plan_date);
+
+-- 每日最多 3 套计划：触发器分配名额并在满额时拒绝（不依赖前端）。
+create or replace function assign_daily_plan_slot() returns trigger as $$
+declare
+    used smallint[];
+    candidate smallint;
+begin
+    perform pg_advisory_xact_lock(
+        hashtextextended('ai-wardrobe:plan-day:' || new.user_id::text
+                         || ':' || new.plan_date::text, 0)
+    );
+    select array_agg(plan_slot) into used
+      from outfit_plans
+     where user_id = new.user_id
+       and plan_date = new.plan_date
+       and id is distinct from new.id
+       and plan_slot is not null;
+    if new.plan_slot is null then
+        candidate := 1;
+        while candidate <= 3 and used @> array[candidate] loop
+            candidate := candidate + 1;
+        end loop;
+        if candidate > 3 then
+            raise exception 'daily_plan_limit_reached' using errcode = 'check_violation';
+        end if;
+        new.plan_slot := candidate;
+    elsif used @> array[new.plan_slot] then
+        raise exception 'daily_plan_slot_taken' using errcode = 'unique_violation';
+    end if;
+    return new;
+end;
+$$ language plpgsql;
+
+drop trigger if exists outfit_plans_assign_slot on outfit_plans;
+create trigger outfit_plans_assign_slot
+    before insert or update of user_id, plan_date, plan_slot on outfit_plans
+    for each row execute function assign_daily_plan_slot();
 
 create table if not exists outfit_plan_items (
     user_id      uuid not null,
@@ -167,6 +209,23 @@ create table if not exists wear_event_items (
 
 create index if not exists wear_event_items_garment_idx
     on wear_event_items (user_id, garment_id);
+
+-- 每日穿着唯一性兜底（MVD 规则乙）：每个 (user, garment, date) 最多一行。
+-- 只在「确认穿着」时插入、「撤销」时删除，因此行集合恰好等于有效穿着。
+create table if not exists wear_daily_claims (
+    user_id       uuid not null references users (id) on delete cascade,
+    garment_id    uuid not null,
+    beijing_date  date not null,
+    event_id      uuid not null,
+    created_at    timestamptz not null default now(),
+    primary key (user_id, garment_id, beijing_date),
+    constraint wear_daily_claims_event_fkey
+        foreign key (user_id, event_id)
+        references wear_events (user_id, id) on delete cascade,
+    constraint wear_daily_claims_garment_fkey
+        foreign key (user_id, garment_id)
+        references garments (user_id, id) on delete cascade
+);
 
 -- 模型调用日志：只允许计数与枚举，无自由文本列（R9）。
 create table if not exists model_calls (
