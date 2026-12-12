@@ -83,6 +83,19 @@ class CreationResult:
     photos: tuple[garment_photos.GarmentPhoto, ...]
 
 
+@dataclass(frozen=True)
+class BatchCreationItem:
+    """批量确认中的一件衣物：属性 + 该衣物使用的照片/区域 id。"""
+
+    fields: dict
+    photo_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class BatchCreationResult:
+    created: tuple[CreationResult, ...]
+
+
 def _field_errors(payload: dict) -> dict:
     result = validate_garment(payload)
     if result.missing or result.invalid or result.unknown:
@@ -261,6 +274,138 @@ def create_garment_with_photos(
     return CreationResult(garment=garment, photos=tuple(photo_rows))
 
 
+def create_garments_from_batch(
+    conn: psycopg.Connection,
+    storage: PhotoStorage,
+    *,
+    user_id: str,
+    batch_id: str,
+    items: tuple[BatchCreationItem, ...],
+) -> BatchCreationResult:
+    """一次确认为多件正式衣物（MVD D23 起的批量审核）。
+
+    适用场景：一张日常照片检出多件衣物、或多张照片累计多件衣物。
+    与 `create_garment_with_photos` 的差别只有两点：
+
+    - 一个批次里建 **N 件**衣物，每件带走自己那组照片/裁剪区域；
+    - 批次在**全部衣物都建好之后**才置 `consumed`，再统一提交。
+
+    事务语义仍然是全有或全无：任一衣物字段非法、照片不属于该批次、
+    文件移动失败或 DB 失败 → 整体回滚，已移动的文件全部移回 staging，
+    不留下半批衣物。同一批次被并发确认时，`_mark_consumed` 的条件更新
+    会失配并抛 `BatchConflict`，绝不产生第二批。
+
+    不做的事：不判断「区域是否已被别的衣物用过」之外的业务规则；
+    去重与选择由用户在审核界面完成，这里只保证同一批照片不会同时落进
+    两件衣物（`photo_ids` 全局唯一）。
+    """
+    if not items:
+        raise GarmentCreationError({"items": "至少需要一件衣物"})
+
+    # 先做纯校验，避免走到文件移动才发现某项缺字段。
+    validated: list[tuple[dict, tuple[str, ...]]] = []
+    seen_photo_ids: set[str] = set()
+    for index, item in enumerate(items):
+        fields = _field_errors(dict(item.fields))
+        _check_photo_count(len(item.photo_ids))
+        if len(set(item.photo_ids)) != len(item.photo_ids):
+            raise GarmentCreationError({"photo_ids": "同一张照片重复出现"})
+        overlap = seen_photo_ids.intersection(item.photo_ids)
+        if overlap:
+            raise GarmentCreationError(
+                {"photo_ids": f"第 {index + 1} 件复用了其它衣物的照片"}
+            )
+        seen_photo_ids.update(item.photo_ids)
+        validated.append((fields, item.photo_ids))
+
+    batch = get_batch(conn, user_id=user_id, batch_id=batch_id)
+    if batch is None:
+        raise BatchNotFound()
+    if batch.status in {"consumed", "cancelled"}:
+        raise BatchConflict(batch.status)
+
+    # 一次性把所有源文件解析出来：任何一张不属于该批次都整体拒绝。
+    resolved: list[list[PhotoSource]] = []
+    try:
+        for _fields, photo_ids in validated:
+            resolved.append(
+                _resolve_sources(
+                    conn,
+                    storage,
+                    user_id=user_id,
+                    batch=batch,
+                    photo_ids=photo_ids,
+                )
+            )
+    except OSError:
+        raise GarmentCreationError({"photo_ids": "照片文件已不可用"}) from None
+
+    results: list[CreationResult] = []
+    moved: list[tuple[str, str]] = []
+    try:
+        for (fields, _photo_ids), sources in zip(validated, resolved):
+            garment = create_garment(
+                conn,
+                user_id=user_id,
+                name=str(fields["name"]).strip(),
+                category=fields["category"],
+                location_id=fields["location_id"],
+                wash_status=fields["wash_status"],
+                color=fields.get("color"),
+                style_tags=fields.get("style_tags"),
+                warmth_level=fields.get("warmth_level"),
+                price_cents=fields.get("price_cents"),
+            )
+            photo_rows: list[garment_photos.GarmentPhoto] = []
+            for position, source in enumerate(sources, start=1):
+                extension = source.path.rsplit(".", 1)[-1]
+                target = storage.garment_photo_path(
+                    user_id=user_id,
+                    garment_id=garment.id,
+                    photo_id=str(uuid.uuid4()),
+                    extension=extension,
+                )
+                storage.move(source.path, target)
+                moved.append((target, source.path))
+                digest = hashlib.sha256(
+                    storage.resolve_inside(target).read_bytes()
+                ).digest()
+                photo_rows.append(
+                    garment_photos.insert_photo(
+                        conn,
+                        user_id=user_id,
+                        garment_id=garment.id,
+                        photo_path=target,
+                        source_type=source.source_type,
+                        width=source.width,
+                        height=source.height,
+                        byte_size=source.byte_size,
+                        sha256=digest,
+                        position=position,
+                        source_batch_id=batch.id,
+                        crop=source.crop,
+                    )
+                )
+            results.append(CreationResult(garment=garment, photos=tuple(photo_rows)))
+
+        _mark_consumed(conn, user_id=user_id, batch_id=batch.id)
+        conn.commit()
+    except (UnknownLocation, UnsafePath, OSError):
+        conn.rollback()
+        _restore(storage, moved)
+        raise GarmentCreationError({"photo_ids": "照片无法转为正式文件"}) from None
+    except BatchConflict:
+        conn.rollback()
+        _restore(storage, moved)
+        raise
+    except Exception:
+        conn.rollback()
+        _restore(storage, moved)
+        raise
+
+    return BatchCreationResult(created=tuple(results))
+
+
 def _mark_consumed(
     conn: psycopg.Connection, *, user_id: str, batch_id: str
 ) -> None:
@@ -287,8 +432,11 @@ def _restore(storage: PhotoStorage, moved: list[tuple[str, str]]) -> None:
 
 __all__ = [
     "BatchConflict",
+    "BatchCreationItem",
+    "BatchCreationResult",
     "CreationRequest",
     "CreationResult",
     "GarmentCreationError",
     "create_garment_with_photos",
+    "create_garments_from_batch",
 ]

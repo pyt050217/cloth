@@ -24,9 +24,11 @@ from app.api.errors import (
 )
 from app.api.garment_creation import (
     BatchConflict,
+    BatchCreationItem,
     CreationRequest,
     GarmentCreationError,
     create_garment_with_photos,
+    create_garments_from_batch,
 )
 from app.db.garment_photos import (
     MAX_PHOTOS,
@@ -46,6 +48,20 @@ from app.db.garments import (
 )
 
 router = APIRouter(prefix="/api/garments", tags=["garments"])
+
+#: 批量确认一次最多处理多少件衣物；与日常照片单批最多 8 张相乘留有余量。
+MAX_BATCH_ITEMS = 24
+
+
+def _storage_for(request: Request):
+    """取存储门面：优先 `app.state.photo_storage`，否则按 UPLOAD_ROOT 构建。"""
+    from app.storage.photos import PhotoStorage
+    from app.settings import load_upload_root
+
+    return getattr(request.app.state, "photo_storage", None) or PhotoStorage(
+        root=load_upload_root()
+    )
+
 
 
 def _public_garment(garment: Garment) -> dict[str, Any]:
@@ -261,6 +277,117 @@ def _create_from_form(
     return {
         "garment": _public_garment(result.garment),
         "photos": [_public_photo(photo) for photo in result.photos],
+    }
+
+
+@router.post("/batch", status_code=201)
+async def create_batch(
+    request: Request,
+    conn: psycopg.Connection = Depends(get_db),
+    current: CurrentUser = Depends(current_user),
+) -> dict[str, Any]:
+    """一次确认多件正式衣物（JSON，D23 批量审核）。
+
+    请求体：`{batch_id, items: [{fields: {...}, photo_ids: [...]}, ...]}`。
+    每件衣物带走自己那组照片/区域；批次在全部建好后置 consumed。
+    任一件失败整体回滚，不产生半批衣物。
+    """
+    from starlette.concurrency import run_in_threadpool
+
+    payload = await _json_body(request)
+    return await run_in_threadpool(
+        _create_batch_from_json, conn, current, request, payload
+    )
+
+
+def _create_batch_from_json(
+    conn: psycopg.Connection,
+    current: CurrentUser,
+    request: Request,
+    payload: Mapping[str, Any],
+) -> dict[str, Any]:
+    batch_id = payload.get("batch_id")
+    raw_items = payload.get("items")
+    if not isinstance(batch_id, str) or not batch_id.strip():
+        raise ApiError(
+            ERROR_VALIDATION,
+            "缺少 batch_id",
+            details={"missing": ["batch_id"]},
+        )
+    if not isinstance(raw_items, list) or not raw_items:
+        raise ApiError(
+            ERROR_VALIDATION,
+            "items 必须是非空数组",
+            details={"invalid": {"items": "必须是非空数组"}},
+        )
+    if len(raw_items) > MAX_BATCH_ITEMS:
+        raise ApiError(
+            ERROR_VALIDATION,
+            f"一次最多确认 {MAX_BATCH_ITEMS} 件衣物",
+            details={"invalid": {"items": f"最多 {MAX_BATCH_ITEMS} 件"}},
+        )
+
+    items: list[BatchCreationItem] = []
+    for index, raw in enumerate(raw_items):
+        if not isinstance(raw, Mapping):
+            raise ApiError(
+                ERROR_VALIDATION,
+                f"items[{index}] 必须是对象",
+                details={"invalid": {"items": f"第 {index + 1} 项不是对象"}},
+            )
+        fields = raw.get("fields")
+        photo_ids = raw.get("photo_ids")
+        if not isinstance(fields, Mapping):
+            raise ApiError(
+                ERROR_VALIDATION,
+                f"items[{index}].fields 必须是对象",
+                details={"invalid": {"fields": f"第 {index + 1} 项缺少 fields"}},
+            )
+        if not isinstance(photo_ids, list) or not all(
+            isinstance(pid, str) for pid in photo_ids
+        ):
+            raise ApiError(
+                ERROR_VALIDATION,
+                f"items[{index}].photo_ids 必须是字符串数组",
+                details={"invalid": {"photo_ids": f"第 {index + 1} 项 photo_ids 非法"}},
+            )
+        items.append(
+            BatchCreationItem(fields=dict(fields), photo_ids=tuple(photo_ids))
+        )
+
+    storage = _storage_for(request)
+    try:
+        result = create_garments_from_batch(
+            conn,
+            storage,
+            user_id=current.user.id,
+            batch_id=batch_id.strip(),
+            items=tuple(items),
+        )
+    except BatchNotFound:
+        raise ApiError(ERROR_NOT_FOUND, "批次不存在") from None
+    except BatchConflict:
+        raise ApiError(ERROR_VALIDATION, "该批次已被确认或已失效") from None
+    except UnknownLocation:
+        raise ApiError(
+            ERROR_VALIDATION,
+            "地点不存在或不属于当前用户",
+            details={"invalid": {"location_id": "地点不存在或不属于当前用户"}},
+        ) from None
+    except GarmentCreationError as exc:
+        details = exc.args[0] if exc.args and isinstance(exc.args[0], dict) else {}
+        if details.get("photo_ids") == "photo_required":
+            raise ApiError(ERROR_PHOTO_REQUIRED, "每件衣物必须带照片") from None
+        raise ApiError(ERROR_VALIDATION, "衣物字段不符合要求", details=details) from None
+
+    return {
+        "garments": [
+            {
+                "garment": _public_garment(item.garment),
+                "photos": [_public_photo(photo) for photo in item.photos],
+            }
+            for item in result.created
+        ]
     }
 
 

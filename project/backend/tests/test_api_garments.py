@@ -889,3 +889,99 @@ def test_bad_photo_count_over_three_is_400(api, alice):
     )
 
     assert resp.status_code == 400
+
+
+# ---- 批量确认（D23；日常照片多件）----
+
+
+def test_batch_endpoint_creates_multiple_garments(api, alice):
+    client, _user, _token = alice
+    location_id = _location(client)
+    batch = _upload_batch(client, "daily_photo", 1)
+    region_ids = _photo_ids(client, batch, kind="daily_photo")
+    # 一张日常照片检出多件：断言每条区域都能成为独立衣物。
+    from app.db.photo_batches import replace_regions
+
+    with connect(api.app.state.dsn) as conn:
+        # _photo_ids 已用 FakeVisionClient 造了 1 个区域；补足到 3 个。
+        replace_regions(
+            conn,
+            user_id=client.get("/api/auth/me").json()["user"]["id"],
+            batch_id=batch["id"],
+            regions=[
+                {
+                    "image_id": batch["images"][0]["id"],
+                    "crop_x": 10 + i * 40,
+                    "crop_y": 10,
+                    "crop_w": 200,
+                    "crop_h": 200,
+                    "suggested_category": cat,
+                }
+                for i, cat in enumerate(["top", "bottom", "shoes"])
+            ],
+        )
+        conn.commit()
+        # 为新区域生成裁剪文件（真实裁剪路由需要 region_id）。
+        from app.db.photo_batches import list_regions
+
+        regions = list_regions(
+            conn,
+            user_id=client.get("/api/auth/me").json()["user"]["id"],
+            batch_id=batch["id"],
+        )
+    ids = [region.id for region in regions]
+    cropped = client.post(
+        f"/api/photos/batches/{batch['id']}/crops",
+        json={"region_ids": ids},
+        headers=_csrf(client),
+    )
+    assert cropped.status_code == 200, cropped.text
+
+    items = [
+        {
+            "fields": {
+                "name": f"批量衣物{i}",
+                "category": cat,
+                "location_id": location_id,
+                "wash_status": "available",
+            },
+            "photo_ids": [region_id],
+        }
+        for i, (cat, region_id) in enumerate(zip(["top", "bottom", "shoes"], ids))
+    ]
+    resp = client.post(
+        "/api/garments/batch",
+        json={"batch_id": batch["id"], "items": items},
+        headers=_csrf(client),
+    )
+    assert resp.status_code == 201, resp.text
+    body = resp.json()
+    assert len(body["garments"]) == 3
+    assert [g["garment"]["category"] for g in body["garments"]] == [
+        "top",
+        "bottom",
+        "shoes",
+    ]
+    listed = client.get("/api/garments").json()["garments"]
+    assert len(listed) == 3
+
+
+def test_batch_endpoint_rejects_empty_items(api, alice):
+    client, _user, _token = alice
+    batch = _upload_batch(client, "single_garment", 1)
+    resp = client.post(
+        "/api/garments/batch",
+        json={"batch_id": batch["id"], "items": []},
+        headers=_csrf(client),
+    )
+    assert resp.status_code == 400
+
+
+def test_batch_endpoint_requires_csrf(api, alice):
+    client, _user, _token = alice
+    batch = _upload_batch(client, "single_garment", 1)
+    resp = client.post(
+        "/api/garments/batch",
+        json={"batch_id": batch["id"], "items": [{"fields": {}, "photo_ids": []}]},
+    )
+    assert resp.status_code == 403

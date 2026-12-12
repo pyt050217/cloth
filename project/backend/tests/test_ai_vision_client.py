@@ -619,3 +619,14 @@ def test_user_message_omits_sizes_when_unknown():
 
     user_text = transport.calls[0]["payload"]["messages"][1]["content"][0]["text"]
     assert "像素尺寸" not in user_text
+
+
+# ---- 第二轮：日常照片提示词强调多衣物 ----
+
+
+def test_daily_prompt_forbids_treating_a_whole_outfit_as_one_garment():
+    from app.ai.vision.prompt import SYSTEM_PROMPTS
+
+    daily = SYSTEM_PROMPTS[VisionKind.DAILY_PHOTO]
+    assert "不要把一整套穿搭当成一件衣物" in daily
+    assert "多个同类衣物" in daily

@@ -495,3 +495,112 @@ def test_duplicate_photo_ids_are_rejected_clearly(conn, storage):
     assert "重复" in str(exc.value.args[0]["photo_ids"])
     assert _garment_count(conn) == 0
     assert storage.exists(_original_path(conn, image_ids[0]))
+
+
+# ---- 批量确认（D23；场景 B/C）----
+
+
+def _batch_items(region_ids, location_id, categories=None):
+    """为一组区域各造一件衣物的确认项。"""
+    from app.api.garment_creation import BatchCreationItem
+
+    categories = categories or ["top"] * len(region_ids)
+    return tuple(
+        BatchCreationItem(
+            fields={
+                "name": f"衣物{i + 1}",
+                "category": categories[i],
+                "location_id": location_id,
+                "wash_status": "available",
+            },
+            photo_ids=(region_id,),
+        )
+        for i, region_id in enumerate(region_ids)
+    )
+
+
+def test_batch_creates_one_garment_per_region(conn, storage):
+    from app.api.garment_creation import create_garments_from_batch
+
+    user_id = _user(conn, "batch_owner")
+    home = _location(conn, user_id)
+    batch_id, region_ids = _daily_batch(conn, storage, user_id, regions=3)
+
+    result = create_garments_from_batch(
+        conn,
+        storage,
+        user_id=user_id,
+        batch_id=batch_id,
+        items=_batch_items(region_ids, home, ["top", "bottom", "shoes"]),
+    )
+
+    assert len(result.created) == 3
+    assert [g.garment.category.value for g in result.created] == [
+        "top",
+        "bottom",
+        "shoes",
+    ]
+    for item in result.created:
+        assert item.photos[0].source_type == "daily_photo_crop"
+        assert storage.exists(item.photos[0].photo_path)
+    # 批次被消费，无法再次确认。
+    assert get_batch(conn, user_id=user_id, batch_id=batch_id).status == "consumed"
+    with pytest.raises(BatchConflict):
+        create_garments_from_batch(
+            conn,
+            storage,
+            user_id=user_id,
+            batch_id=batch_id,
+            items=_batch_items(region_ids[:1], home),
+        )
+
+
+def test_batch_is_all_or_nothing_when_one_item_is_invalid(conn, storage):
+    from app.api.garment_creation import create_garments_from_batch
+
+    user_id = _user(conn, "batch_rollback")
+    home = _location(conn, user_id)
+    batch_id, region_ids = _daily_batch(conn, storage, user_id, regions=2)
+
+    items = list(_batch_items(region_ids, home))
+    # 第二件缺必填字段 → 整批回滚。
+    items[1] = type(items[1])(fields={"name": "", "category": "top"}, photo_ids=items[1].photo_ids)
+
+    with pytest.raises(GarmentCreationError):
+        create_garments_from_batch(
+            conn, storage, user_id=user_id, batch_id=batch_id, items=tuple(items)
+        )
+
+    assert _garment_count(conn) == 0
+    # 批次保持可编辑，文件仍在 staging。
+    assert get_batch(conn, user_id=user_id, batch_id=batch_id).status == "detected"
+
+
+def test_batch_rejects_reusing_a_region_across_items(conn, storage):
+    from app.api.garment_creation import create_garments_from_batch
+
+    user_id = _user(conn, "batch_reuse")
+    home = _location(conn, user_id)
+    batch_id, region_ids = _daily_batch(conn, storage, user_id, regions=2)
+
+    items = list(_batch_items(region_ids, home))
+    items[1] = type(items[1])(fields=items[1].fields, photo_ids=(region_ids[0],))
+
+    with pytest.raises(GarmentCreationError) as exc:
+        create_garments_from_batch(
+            conn, storage, user_id=user_id, batch_id=batch_id, items=tuple(items)
+        )
+    assert "复用" in str(exc.value.args[0]["photo_ids"])
+    assert _garment_count(conn) == 0
+
+
+def test_empty_batch_items_is_rejected(conn, storage):
+    from app.api.garment_creation import create_garments_from_batch
+
+    user_id = _user(conn, "batch_empty")
+    batch_id, _ = _daily_batch(conn, storage, user_id, regions=1)
+
+    with pytest.raises(GarmentCreationError):
+        create_garments_from_batch(
+            conn, storage, user_id=user_id, batch_id=batch_id, items=()
+        )

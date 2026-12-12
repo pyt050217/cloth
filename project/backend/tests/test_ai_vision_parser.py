@@ -437,3 +437,56 @@ def test_notes_count_the_dropped_regions_by_reason():
     joined = "\n".join(result.notes)
     assert "2" in joined and "品类" in joined
     assert "1" in joined and "坐标" in joined
+
+
+# ---- 第二轮：多衣物识别专项 ----
+
+
+def test_one_photo_can_hold_multiple_garments():
+    """一张日常照片同时检出一整套衣物（上衣/下装/鞋）。"""
+    regions = [
+        _region(category="top", crop={"x": 0, "y": 0, "w": 500, "h": 500}),
+        _region(category="bottom", crop={"x": 620, "y": 0, "w": 500, "h": 700}),
+        _region(category="shoes", crop={"x": 300, "y": 800, "w": 300, "h": 300}),
+    ]
+    result = _parse({"regions": regions})
+
+    assert [r.category for r in result.regions] == ["top", "bottom", "shoes"]
+
+
+def test_two_tops_on_the_same_photo_are_both_kept():
+    """允许同一照片里出现多个 top（不是把整套当一件）。"""
+    regions = [
+        _region(crop={"x": 0, "y": 0, "w": 400, "h": 400}),
+        _region(crop={"x": 600, "y": 0, "w": 400, "h": 400}),
+    ]
+    result = _parse({"regions": regions})
+
+    assert len(result.regions) == 2
+    assert all(r.category == "top" for r in result.regions)
+
+
+def test_multiple_photos_accumulate_regions():
+    """多张照片分别检出的区域会累计，各自保留 image_index。"""
+    regions = [
+        _region(image_index=0, crop={"x": 0, "y": 0, "w": 400, "h": 400}),
+        _region(image_index=1, crop={"x": 0, "y": 0, "w": 400, "h": 400}),
+        _region(image_index=1, category="bottom", crop={"x": 600, "y": 0, "w": 400, "h": 400}),
+    ]
+    result = _parse({"regions": regions}, images=TWO_IMAGES)
+
+    assert len(result.regions) == 3
+    assert [r.image_index for r in result.regions] == [0, 1, 1]
+
+
+def test_a_partially_invalid_region_does_not_poison_the_rest():
+    """部分区域非法（越界坐标）只丢弃它自己，其余有效区域照常保留。"""
+    regions = [
+        _region(crop={"x": 0, "y": 0, "w": 400, "h": 400}),
+        _region(crop={"x": 1000, "y": 1400, "w": 900, "h": 900}),  # 越界
+        _region(category="bottom", crop={"x": 600, "y": 0, "w": 400, "h": 400}),
+    ]
+    result = _parse({"regions": regions})
+
+    assert [r.category for r in result.regions] == ["top", "bottom"]
+    assert any("已忽略 1 个无法采用的区域" in note for note in result.notes)
