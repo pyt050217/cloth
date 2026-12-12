@@ -43,6 +43,7 @@ from app.api.errors import (
 from app.core.candidates import build_candidate_set
 from app.core.looks import LookViolation
 from app.core.models import Garment, Location
+from app.core.weather import ManualWeather, ManualWeatherError, parse_manual_weather
 from app.db.garments import list_garments
 from app.db.locations import get_location
 
@@ -76,6 +77,23 @@ def _parse_request(payload: dict[str, Any]) -> tuple[str, str]:
             ERROR_VALIDATION, "生成请求不符合要求", details={"invalid": problems}
         )
     return location_id.strip(), activity_tag
+
+
+def _manual_weather(payload: dict[str, Any]) -> ManualWeather | None:
+    """解析可选的手动天气；缺省返回 `None`（走自动天气）。
+
+    手动天气优先于自动天气，且只作用于本次生成（不落库）。
+    """
+    if "manual_weather" not in payload or payload["manual_weather"] is None:
+        return None
+    try:
+        return parse_manual_weather(payload["manual_weather"])
+    except ManualWeatherError as exc:
+        raise ApiError(
+            ERROR_VALIDATION,
+            "手动天气不符合要求",
+            details={"invalid": {"manual_weather": str(exc)}},
+        ) from None
 
 
 def _load_location(conn, user_id: str, location_id: str) -> Location:
@@ -116,6 +134,35 @@ def _weather(request: Request, location: Location) -> WeatherResult | None:
     if provider is None:
         return None
     return provider(location)
+
+
+def _manual_weather_result(manual: ManualWeather) -> WeatherResult:
+    """把手动天气转成与自动天气同构的 `WeatherResult`。
+
+    可选字段缺失时沿用 `WeatherResult` 的零值占位，但 `source="manual"`
+    明确标记来源；模型看到的仍是温度/体感/风/降水等同一组字段。
+    """
+    temperature = manual.temperature_c
+    return WeatherResult(
+        temperature_c=temperature,
+        apparent_temperature_c=(
+            temperature
+            if manual.apparent_temperature_c is None
+            else manual.apparent_temperature_c
+        ),
+        precipitation_mm=0.0
+        if manual.precipitation_mm is None
+        else manual.precipitation_mm,
+        wind_speed_kmh=0.0
+        if manual.wind_speed_kmh is None
+        else manual.wind_speed_kmh,
+        weather_code=manual.weather_code,
+        temp_max_c=temperature,
+        temp_min_c=temperature,
+        precipitation_probability=0,
+        source="manual",
+        fetched_at=None,
+    )
 
 
 def _build_ai_input(
@@ -210,11 +257,16 @@ async def generate(
     conn: psycopg.Connection = Depends(get_db),
     current: CurrentUser = Depends(current_user),
 ) -> dict[str, Any]:
-    location_id, activity_tag = _parse_request(await _json_body(request))
+    payload = await _json_body(request)
+    location_id, activity_tag = _parse_request(payload)
     location = _load_location(conn, current.user.id, location_id)
 
     candidates = _normal_candidates(conn, current.user.id, location)
-    weather = _weather(request, location)
+    # 手动天气优先于自动天气；手动数据只作用于本次生成，不落库。
+    manual = _manual_weather(payload)
+    weather = (
+        _manual_weather_result(manual) if manual is not None else _weather(request, location)
+    )
     ai_input = _build_ai_input(candidates, activity_tag, weather)
 
     content = _call_model(_client(request), ai_input)

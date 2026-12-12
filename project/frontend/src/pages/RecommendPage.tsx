@@ -9,11 +9,34 @@ import { Empty, ErrorBanner, Loading } from '../components/Feedback'
 import {
   ACTIVITY_TAGS,
   CATEGORY_LABELS,
+  WEATHER_CONDITIONS,
   type Category,
   type Garment,
   type GenerateResult,
   type Location,
+  type ManualWeather,
 } from '../types'
+
+interface AutoWeather {
+  temperature_c: number
+  apparent_temperature_c: number
+  precipitation_mm: number
+  wind_speed_kmh: number
+  weather_code: number
+  precipitation_probability: number
+  source: string
+  fetched_at: string | null
+}
+
+type WeatherMode = 'auto' | 'manual'
+
+const EMPTY_MANUAL = {
+  temperature: '',
+  condition: '晴',
+  apparent: '',
+  wind: '',
+  precipitation: '',
+}
 
 export function RecommendPage({ locations }: { locations: Location[] }) {
   const [locationId, setLocationId] = useState(
@@ -27,6 +50,14 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
   const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({})
   const [elapsed, setElapsed] = useState<number | null>(null)
 
+  const [weatherMode, setWeatherMode] = useState<WeatherMode>('auto')
+  const [autoWeather, setAutoWeather] = useState<AutoWeather | null>(null)
+  const [autoStatus, setAutoStatus] = useState<'idle' | 'loading' | 'ok' | 'failed'>(
+    'idle',
+  )
+  const [autoError, setAutoError] = useState<string | null>(null)
+  const [manual, setManual] = useState(EMPTY_MANUAL)
+
   useEffect(() => {
     if (locationId) return
     const fallback = locations.find((item) => item.is_current) ?? locations[0]
@@ -37,7 +68,6 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
     try {
       const own = await listGarments()
       setGarments(own)
-      // 每件衣物取第一张照片；失败只是不显示图，不影响推荐本身。
       const entries = await Promise.all(
         own.map(async (garment) => {
           try {
@@ -56,16 +86,83 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
     }
   }
 
+  // 选中地点变化时刷新自动天气；失败只记录状态，不伪装成任何天气。
+  useEffect(() => {
+    if (!locationId) return
+    let cancelled = false
+    setAutoStatus('loading')
+    setAutoError(null)
+    setAutoWeather(null)
+    fetch(`/api/locations/${locationId}/weather`, { credentials: 'include' })
+      .then(async (response) => {
+        if (cancelled) return
+        if (response.status === 404) {
+          setAutoStatus('failed')
+          setAutoError('地点不存在')
+          return
+        }
+        const body = (await response.json().catch(() => null)) as
+          | { weather?: AutoWeather; message?: string }
+          | null
+        if (!response.ok || !body?.weather) {
+          setAutoStatus('failed')
+          setAutoError(body?.message ?? '天气服务不可用')
+          return
+        }
+        setAutoWeather(body.weather)
+        setAutoStatus('ok')
+      })
+      .catch(() => {
+        if (cancelled) return
+        setAutoStatus('failed')
+        setAutoError('网络异常，无法获取天气')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [locationId])
+
   useEffect(() => {
     void loadGarments()
   }, [])
 
   const byId = new Map(garments.map((garment) => [garment.id, garment]))
 
+  function buildManualWeather(): ManualWeather | null | 'invalid' {
+    const temp = Number(manual.temperature.replace(',', '.'))
+    if (manual.temperature.trim() === '' || Number.isNaN(temp)) return 'invalid'
+    const payload: ManualWeather = {
+      temperature_c: temp,
+      condition: manual.condition,
+    }
+    const apparent = Number(manual.apparent.replace(',', '.'))
+    if (manual.apparent.trim() !== '' && !Number.isNaN(apparent)) {
+      payload.apparent_temperature_c = apparent
+    }
+    const wind = Number(manual.wind.replace(',', '.'))
+    if (manual.wind.trim() !== '' && !Number.isNaN(wind)) {
+      payload.wind_speed_kmh = wind
+    }
+    const precipitation = Number(manual.precipitation.replace(',', '.'))
+    if (manual.precipitation.trim() !== '' && !Number.isNaN(precipitation)) {
+      payload.precipitation_mm = precipitation
+    }
+    return payload
+  }
+
   async function generate() {
     if (!locationId) {
       setError('请先选择地点')
       return
+    }
+    let manualWeather: ManualWeather | undefined
+    if (weatherMode === 'manual') {
+      const built = buildManualWeather()
+      if (built === 'invalid') {
+        setError('手动天气需要填写有效的温度')
+        return
+      }
+      if (built) manualWeather = built
     }
     setBusy(true)
     setError(null)
@@ -73,7 +170,7 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
     setElapsed(null)
     const started = performance.now()
     try {
-      const generated = await generateOutfits(locationId, activity)
+      const generated = await generateOutfits(locationId, activity, manualWeather)
       setResult(generated)
       setElapsed(Math.round(performance.now() - started) / 1000)
     } catch (err) {
@@ -82,6 +179,8 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
       setBusy(false)
     }
   }
+
+  const displayedWeather = result?.weather ?? null
 
   return (
     <section className="stack">
@@ -121,6 +220,125 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
           </div>
         </div>
 
+        <div className="field">
+          <span>天气</span>
+          <div className="mode-tabs">
+            <button
+              type="button"
+              className={weatherMode === 'auto' ? 'chip active' : 'chip'}
+              onClick={() => setWeatherMode('auto')}
+              disabled={busy}
+            >
+              自动天气
+            </button>
+            <button
+              type="button"
+              className={weatherMode === 'manual' ? 'chip active' : 'chip'}
+              onClick={() => setWeatherMode('manual')}
+              disabled={busy}
+            >
+              手动输入
+            </button>
+          </div>
+
+          {weatherMode === 'auto' ? (
+            <div className="weather-box">
+              {autoStatus === 'loading' ? <p className="muted">正在获取天气…</p> : null}
+              {autoStatus === 'ok' && autoWeather ? (
+                <>
+                  <p>
+                    {autoWeather.temperature_c}°C · 体感{' '}
+                    {autoWeather.apparent_temperature_c}°C ·{' '}
+                    {describeCode(autoWeather.weather_code)}
+                    {autoWeather.precipitation_mm > 0
+                      ? ` · 降水 ${autoWeather.precipitation_mm} mm`
+                      : ''}
+                    {autoWeather.wind_speed_kmh > 0
+                      ? ` · 风速 ${autoWeather.wind_speed_kmh} km/h`
+                      : ''}
+                  </p>
+                  <p className="muted">
+                    来源：{autoWeather.source}
+                    {autoWeather.fetched_at
+                      ? ` · 获取时间：${formatTime(autoWeather.fetched_at)}`
+                      : ''}
+                  </p>
+                </>
+              ) : null}
+              {autoStatus === 'failed' ? (
+                <p className="notice">
+                  自动天气获取失败（{autoError ?? '未知原因'}）。可切换到「手动输入」，
+                  本次推荐将使用你填写的天气。
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <div className="stack">
+              <p className="muted">
+                手动天气只作用于本次生成，不会保存；温度与天气情况必填。
+              </p>
+              <div className="manual-grid">
+                <label className="field">
+                  <span>温度（°C）*</span>
+                  <input
+                    value={manual.temperature}
+                    onChange={(event) =>
+                      setManual({ ...manual, temperature: event.target.value })
+                    }
+                    inputMode="decimal"
+                    placeholder="例如：12"
+                  />
+                </label>
+                <label className="field">
+                  <span>天气情况 *</span>
+                  <select
+                    value={manual.condition}
+                    onChange={(event) =>
+                      setManual({ ...manual, condition: event.target.value })
+                    }
+                  >
+                    {WEATHER_CONDITIONS.map((condition) => (
+                      <option key={condition} value={condition}>
+                        {condition}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>体感温度（可选）</span>
+                  <input
+                    value={manual.apparent}
+                    onChange={(event) =>
+                      setManual({ ...manual, apparent: event.target.value })
+                    }
+                    inputMode="decimal"
+                  />
+                </label>
+                <label className="field">
+                  <span>风速 km/h（可选）</span>
+                  <input
+                    value={manual.wind}
+                    onChange={(event) =>
+                      setManual({ ...manual, wind: event.target.value })
+                    }
+                    inputMode="decimal"
+                  />
+                </label>
+                <label className="field">
+                  <span>降水 mm（可选）</span>
+                  <input
+                    value={manual.precipitation}
+                    onChange={(event) =>
+                      setManual({ ...manual, precipitation: event.target.value })
+                    }
+                    inputMode="decimal"
+                  />
+                </label>
+              </div>
+            </div>
+          )}
+        </div>
+
         <button
           type="button"
           className="primary"
@@ -143,16 +361,17 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
             <p className="muted">本次生成耗时约 {elapsed.toFixed(1)} 秒。</p>
           ) : null}
 
-          {result.weather ? (
+          {displayedWeather ? (
             <p className="muted">
-              天气：{result.weather.temperature_c}°C，体感{' '}
-              {result.weather.apparent_temperature_c}°C，降水{' '}
-              {result.weather.precipitation_mm} mm
-              {result.weather.source ? `（${result.weather.source}）` : ''}
+              本次推荐使用天气：{displayedWeather.temperature_c}°C
+              {displayedWeather.source === 'manual' ? '（手动输入）' : ''}
+              {displayedWeather.source && displayedWeather.source !== 'manual'
+                ? `（${displayedWeather.source}）`
+                : ''}
             </p>
           ) : (
             <p className="notice">
-              天气暂不可用，本次推荐只依据活动与衣物，未使用任何天气数据。
+              本次推荐未使用天气数据（天气不可用），只依据活动与衣物。
             </p>
           )}
 
@@ -204,4 +423,38 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
       ) : null}
     </section>
   )
+}
+
+const CODE_LABELS: Record<number, string> = {
+  0: '晴',
+  1: '大部晴朗',
+  2: '多云',
+  3: '阴',
+  45: '雾',
+  48: '雾凇',
+  51: '小毛毛雨',
+  53: '毛毛雨',
+  55: '强毛毛雨',
+  61: '小雨',
+  63: '中雨',
+  65: '大雨',
+  71: '小雪',
+  73: '中雪',
+  75: '大雪',
+  80: '小阵雨',
+  81: '阵雨',
+  82: '强阵雨',
+  95: '雷雨',
+  96: '雷雨伴冰雹',
+  99: '强雷雨伴冰雹',
+}
+
+function describeCode(code: number): string {
+  return CODE_LABELS[code] ?? `天气代码 ${code}`
+}
+
+function formatTime(value: string): string {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleString()
 }

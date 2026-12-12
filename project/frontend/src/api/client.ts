@@ -15,6 +15,7 @@ import type {
   GarmentPhoto,
   GenerateResult,
   Location,
+  ManualWeather,
   User,
 } from '../types'
 
@@ -401,9 +402,13 @@ export async function createGarment(
 export async function generateOutfits(
   locationId: string,
   activityTag: string,
+  manualWeather?: ManualWeather,
 ): Promise<GenerateResult> {
-  return sendJson<GenerateResult>('POST', '/api/outfits/generate', {
+  const body: Record<string, unknown> = {
     location_id: locationId,
     activity_tag: activityTag,
-  })
+  }
+  // 手动天气只作用于本次生成；不传则用自动天气。
+  if (manualWeather) body.manual_weather = manualWeather
+  return sendJson<GenerateResult>('POST', '/api/outfits/generate', body)
 }

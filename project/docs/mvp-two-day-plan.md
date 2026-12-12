@@ -268,7 +268,7 @@ T2.5（事务与并发）是本计划最重的一环，宁可多留 30 分钟也
 | GET | `/api/garments/{id}/photos` | — | 200 `{photos[]}` | 404 / 401 |
 | DELETE | `/api/garments/{id}/photos/{pid}` | — | 204 | 404 / **422 `photo_required`**（剩 0 张） |
 | GET | `/api/photos/{photo_id}` | — | 200 图片二进制 | 404 / 401 |
-| POST | `/api/outfits/generate` | `{location_id, activity_tag}` | 200 `{looks: [1..3], insufficient_note, weather}` | 400 / 502 模型输出不合规 / 503 不可用 |
+| POST | `/api/outfits/generate` | `{location_id, activity_tag, manual_weather?}` | 200 `{looks: [1..3], insufficient_note, weather}` | 400 / 502 模型输出不合规 / 503 不可用 |
 | POST | `/api/outfits` | `{location_id, activity_tag, look, reason?}` | 201 `{outfit}` | 400 |
 | GET | `/api/wears/summary` | — | 200 `{items:[{garment_id, wear_days, cpw_status, cpw?}]}` | 401 |
 | POST | `/api/wears` | `{date?, garment_ids, outfit_id?, idempotency_key}` | 201 `{wear_event}` | 400 / 409 上限 / 200 重复幂等返回 |

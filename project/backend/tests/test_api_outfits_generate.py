@@ -623,3 +623,76 @@ def test_route_does_not_reimplement_core_rules():
     source = Path("src/app/api/outfits.py").read_text(encoding="utf-8")
     for leaked in ("Category.TOP", "Category.BOTTOM", "incomplete_look", "duplicate_garment"):
         assert leaked not in source, f"路由不应出现 {leaked}"
+
+
+# ---- 手动天气（D24；场景 F）----
+
+
+def test_manual_weather_overrides_automatic_and_is_marked_manual(api):
+    client, user = _sign_in(api.app, "alice")
+    location = _location(api.app.state.dsn, user["id"])
+    w = _full_wardrobe(api.app.state.dsn, user["id"], location)
+    _app(
+        api,
+        content=_looks((w["top"], w["bottom"])),
+        weather=WeatherResult(temperature_c=30.0, source="open-meteo"),
+    )
+
+    resp = _generate(
+        client,
+        location,
+        manual_weather={"temperature_c": -2, "condition": "雪"},
+    )
+
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["weather"]["source"] == "manual"
+    assert body["weather"]["temperature_c"] == -2
+
+
+def test_manual_weather_reaches_the_model_prompt(api):
+    client, user = _sign_in(api.app, "alice")
+    location = _location(api.app.state.dsn, user["id"])
+    w = _full_wardrobe(api.app.state.dsn, user["id"], location)
+    _app(api, content=_looks((w["top"], w["bottom"])), weather=None)
+
+    _generate(
+        client,
+        location,
+        manual_weather={
+            "temperature_c": 4,
+            "condition": "小雨",
+            "wind_speed_kmh": 20,
+        },
+    )
+
+    prompt = api.app.state.ai_client.last_request.messages[-1].content
+    assert "4.0°C" in prompt or "4°C" in prompt
+    assert "风速 20" in prompt
+
+
+def test_invalid_manual_weather_is_400_and_does_not_call_the_model(api):
+    client, user = _sign_in(api.app, "alice")
+    location = _location(api.app.state.dsn, user["id"])
+    _full_wardrobe(api.app.state.dsn, user["id"], location)
+    _app(api, content="{}", weather=None)
+
+    resp = _generate(client, location, manual_weather={"temperature_c": 10})
+
+    assert resp.status_code == 400
+    assert api.app.state.ai_client.calls == 0
+
+
+def test_generation_without_manual_weather_keeps_automatic_source(api):
+    client, user = _sign_in(api.app, "alice")
+    location = _location(api.app.state.dsn, user["id"])
+    w = _full_wardrobe(api.app.state.dsn, user["id"], location)
+    _app(
+        api,
+        content=_looks((w["top"], w["bottom"])),
+        weather=WeatherResult(temperature_c=15.0, source="open-meteo"),
+    )
+
+    resp = _generate(client, location)
+
+    assert resp.json()["weather"]["source"] == "open-meteo"

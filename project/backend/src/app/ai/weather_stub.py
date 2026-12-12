@@ -33,6 +33,10 @@ class WeatherResult:
     temp_max_c: float = 0.0
     temp_min_c: float = 0.0
     precipitation_probability: int = 0
+    #: 数据来源：`open-meteo` 为自动抓取；`manual` 为用户本次手动输入。
+    source: str = "open-meteo"
+    #: 抓取时间（自动天气才有；手动输入没有抓取时间）。
+    fetched_at: str | None = None
 
     @classmethod
     def from_weather(cls, weather: Any) -> "WeatherResult":
@@ -57,6 +61,8 @@ class WeatherResult:
             "temp_max_c": self.temp_max_c,
             "temp_min_c": self.temp_min_c,
             "precipitation_probability": self.precipitation_probability,
+            "source": self.source,
+            "fetched_at": self.fetched_at,
         }
 
 

@@ -596,3 +596,22 @@ img {
 .region-crop-empty {
   border: 1px dashed #cbd5e1;
 }
+
+/* ---- 天气展示与手动输入（第二轮）---- */
+
+.weather-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.weather-box p {
+  margin: 4px 0;
+}
+
+.manual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}

@@ -101,7 +101,28 @@ export interface Weather {
   temp_min_c: number
   precipitation_probability: number
   source: string
-  fetched_at: string
+  fetched_at: string | null
+}
+
+export const WEATHER_CONDITIONS = [
+  '晴',
+  '多云',
+  '阴',
+  '小雨',
+  '中雨',
+  '大雨',
+  '雷雨',
+  '雪',
+  '雾',
+  '大风',
+] as const
+
+export interface ManualWeather {
+  temperature_c: number
+  condition: string
+  apparent_temperature_c?: number
+  wind_speed_kmh?: number
+  precipitation_mm?: number
 }
 
 export interface GenerateResult {
