@@ -395,3 +395,204 @@ img {
   border-top: 1px solid #edf0f3;
   color: #3e4c59;
 }
+
+/* ---- 多图上传与识别标注（第二轮）---- */
+
+.mode-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.dropzone {
+  border: 2px dashed #b8c4d0;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  background: #f8fafc;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.dropzone.active {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.dropzone p {
+  margin: 4px 0;
+}
+
+.hidden-input {
+  display: none;
+}
+
+.thumb-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 10px;
+}
+
+.thumb {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #eef2f6;
+  aspect-ratio: 1 / 1;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.thumb-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.7);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.thumb-size {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.65);
+  color: #fff;
+  font-size: 11px;
+}
+
+.annotate-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.annotate-canvas {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  align-self: center;
+  line-height: 0;
+}
+
+.annotate-image {
+  max-width: 100%;
+  max-height: 52vh;
+  border-radius: 10px;
+  display: block;
+}
+
+.annot-box {
+  position: absolute;
+  border: 2px solid #2563eb;
+  border-radius: 4px;
+  background: rgba(37, 99, 235, 0.08);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.annot-box.dimmed {
+  border-color: #94a3b8;
+  background: rgba(148, 163, 184, 0.1);
+  opacity: 0.55;
+}
+
+.annot-badge {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  transform: translate(-50%, -50%);
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+}
+
+.annot-box.dimmed .annot-badge {
+  background: #64748b;
+}
+
+.annot-arrow {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.annot-arrow line {
+  stroke: #2563eb;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.region-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.region-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.muted-card {
+  opacity: 0.6;
+}
+
+.region-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.region-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.region-crop {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #f0f2f5;
+}
+
+.region-crop-empty {
+  border: 1px dashed #cbd5e1;
+}

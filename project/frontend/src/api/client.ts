@@ -241,12 +241,75 @@ export async function listGarmentPhotos(
 
 // ---- 照片识别 ----
 
-export async function uploadBatch(files: File[]): Promise<Batch> {
+export type BatchKind = 'single_garment' | 'daily_photo'
+
+export interface UploadedBatch {
+  batch: Batch
+}
+
+/** 上传 1–3 张（单件）或 1–8 张（日常）照片。 */
+export async function uploadBatch(
+  files: File[],
+  kind: BatchKind = 'single_garment',
+): Promise<Batch> {
   const form = new FormData()
-  form.append('kind', 'single_garment')
+  form.append('kind', kind)
   for (const file of files) form.append('images', file)
-  const data = await sendForm<{ batch: Batch }>('/api/photos/batches', form)
+  const data = await sendForm<UploadedBatch>('/api/photos/batches', form)
   return data.batch
+}
+
+/** 带进度回调的上传：用 XHR 上报上传百分比（fetch 无法拿到上传进度）。 */
+export async function uploadBatchWithProgress(
+  files: File[],
+  kind: BatchKind,
+  onProgress: (percent: number) => void,
+): Promise<Batch> {
+  const form = new FormData()
+  form.append('kind', kind)
+  for (const file of files) form.append('images', file)
+  const token = await ensureCsrf()
+
+  return new Promise<Batch>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', '/api/photos/batches')
+    xhr.withCredentials = true
+    xhr.setRequestHeader(CSRF_HEADER, token)
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.round((event.loaded / event.total) * 100))
+      }
+    }
+    xhr.onload = () => {
+      let body: unknown = null
+      try {
+        body = JSON.parse(xhr.responseText)
+      } catch {
+        body = null
+      }
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve((body as UploadedBatch).batch)
+        return
+      }
+      const error = body as
+        | { error?: string; message?: string; details?: Record<string, unknown> }
+        | null
+      if (xhr.status === 401 && unauthorizedHandler) unauthorizedHandler()
+      reject(
+        new ApiError(
+          error?.error ?? 'http_error',
+          xhr.status,
+          error?.message ?? `上传失败（HTTP ${xhr.status}）`,
+          error?.details,
+        ),
+      )
+    }
+    xhr.onerror = () =>
+      reject(
+        new ApiError('network_error', 0, '上传失败，请检查网络后重试'),
+      )
+    xhr.send(form)
+  })
 }
 
 export async function detectBatch(batchId: string): Promise<DetectResult> {
@@ -254,6 +317,48 @@ export async function detectBatch(batchId: string): Promise<DetectResult> {
     'POST',
     `/api/photos/batches/${batchId}/detect`,
   )
+}
+
+/** 按服务端保存的可信坐标裁剪区域；返回每个区域的裁剪 URL。 */
+export async function createCrops(
+  batchId: string,
+  regionIds: string[],
+): Promise<Record<string, string>> {
+  const data = await sendJson<{
+    crops: { region_id: string; url: string }[]
+    skipped: { region_id: string; reason: string }[]
+  }>('POST', `/api/photos/batches/${batchId}/crops`, {
+    region_ids: regionIds,
+  })
+  const urls: Record<string, string> = {}
+  for (const crop of data.crops) urls[crop.region_id] = crop.url
+  return urls
+}
+
+export interface GarmentDraft {
+  name: string
+  category: string
+  location_id: string
+  wash_status: string
+  color?: string
+  style_tags?: string[]
+  warmth_level?: number
+}
+
+export interface BatchCreateItem {
+  fields: GarmentDraft
+  photo_ids: string[]
+}
+
+/** 一次确认多件正式衣物（一张日常照片可检出多件）。 */
+export async function createGarmentsBatch(
+  batchId: string,
+  items: BatchCreateItem[],
+): Promise<{ garment: Garment; photos: GarmentPhoto[] }[]> {
+  const data = await sendJson<{
+    garments: { garment: Garment; photos: GarmentPhoto[] }[]
+  }>('POST', '/api/garments/batch', { batch_id: batchId, items })
+  return data.garments
 }
 
 export interface CreateGarmentInput {
