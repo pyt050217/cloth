@@ -59,6 +59,8 @@
 | D25 | 衣物删除与照片清理（1.18 增补） | 衣物删除沿用**软删除**（`deleted_at`），历史计划/穿着事件引用不破坏。同一事务内：正式照片路径**先入** `photo_file_deletions`（reason=`garment_deleted`）→ 删 `garment_photos` 行 → 软删衣物 → 提交；提交后再删文件，成功即出队，失败留在队列由 `cleanup-photos` 退避重试（路径绝不丢失）。Migration 005 只把 `garment_deleted` 加入 reason 白名单；清理流程**仅**对这个 reason 允许删 `garments/` 下的正式照片，其它 reason 照旧拒绝 |
 | D26 | 自动天气与当前位置（1.18 增补） | 推荐页按**选中地点**自动取天气并展示温度/体感/情况/风/降水/来源/获取时间；切换地点立即清空并重取，旧响应不得覆盖新地点。地点缺坐标时明确提示补充坐标。允许「使用当前位置」：经浏览器 Geolocation 授权后按坐标临时查询 `POST /api/locations/by-coordinates/weather`，**不落库**、不静默定位；拒绝/失败保留手动天气。自动天气进入 `AiInput` 并传给 DeepSeek；手动天气仍优先。所有失败明确提示，绝不伪造天气或沿用上一地点数据 |
 | D27 | 每日穿搭与 CPW（1.19 增补） | 每日穿搭**计划**（`outfit_plans`）与**实际穿着**（`wear_events`）严格分离：保存计划不计数、不改状态、不计 CPW；只有确认穿着才产生 wear event。每天最多 3 套计划（`plan_slot` + 数据库触发器保证），每天最多 3 条有效穿着事件（规则甲）。同一用户同一衣物同一自然日最多计 1 次（`wear_daily_claims` 主键兜底，规则乙），即使两套确认计划都含它。编辑/删除计划不影响历史穿着；撤销按 R4 恢复衣物状态。CPW 沿用 `core/cpw.py`（Decimal、ROUND_HALF_UP、两位小数），次数永远由事件重算；无价格/未穿着显示原因而非 0 |
+| D28 | 洗涤状态手动管理（1.20 增补，取代 §6.3 中「确认置待洗、撤销恢复」的行为） | 洗涤状态**完全由用户手动管理**：衣橱直接切换、详情修改、新建时设定。确认穿着**不再**把衣物置 `needs_wash`、撤销**不再**恢复；`wear_event_items` 仍记录确认时刻的状态快照（历史审计），但不回写 `garments`。手动修改走既有 `wash_state_version` 机制（状态真变才 +1）；`PATCH` 可带 `expected_wash_version` 做乐观并发，版本过期返回 409 语义的错误且**不覆盖用户最新选择**。待洗衣物仍不进正常候选（D6）。 |
+| D29 | 购衣推荐 Shopping Advisor（1.20 增补） | 新增 `POST /api/advisor/suggestions`：只读本人衣物 → 结构化画像（类别/颜色/保暖/版型分布、各类别缺失基础色）→ DeepSeek → Core 校验（类别、按类别的版型、优先级、重复、warmth 1–5）。建议 3–6 条，分「优先补充/值得考虑」；资料不足返回空建议 + 说明，不强行生成。类别在前端展示为上衣/裤子/鞋子/裙子/连衣裙，但**不新增 Category 枚举**：裤子与裙子均落库为 `bottom`，细分由分析层按名称/标签派生，避免破坏穿搭组合与历史。无副作用、不读他人衣橱、不涉及品牌或商品链接。 |
 
 ---
 
@@ -594,3 +596,4 @@ CLI **不依赖 Web 服务启动**；不使用进程内后台线程；不引入 
 - **1.17（2026-12-12）：** 第二轮第五阶段并入。**D24**：手动天气输入（温度+情况必填，体感/风/降水可选），`source=manual`，优先于自动天气，仅作用于本次生成、不落库；新增 `core/weather.py` 纯校验与 `POST /api/outfits/generate` 的可选 `manual_weather` 字段。前端推荐页显示自动天气来源与获取时间，失败时明确提示并提供手动入口。
 - **1.18（2026-12-12）：** 第三轮并入。**D25** 衣物删除软删除 + 照片先入队、提交后删文件、失败重试；Migration 005 增 `garment_deleted` reason（未改历史迁移）。**D26** 推荐页按地点自动取天气、切换清空重取、缺坐标提示、「使用当前位置」经授权按坐标临时查询不落库；自动天气进入 AiInput/Prompt，手动天气仍优先。前端删除入口含二次确认与 Loading。
 - **1.19（2026-12-12）：** 第三轮每日穿搭并入。**D27** 计划与实际穿着分离（`/api/plans` vs `/api/wears`）；Migration 006 增 `outfit_plans.plan_date/plan_slot`（触发器保证每日 ≤3 套）与 `wear_daily_claims`（同一衣物每日唯一）。Core `wear.py`/`cpw.py`/撤销协议未改，全部复用。前端新增每日穿搭页、价格录入与 CPW/穿着天数展示。
+- **1.20（2026-12-12）：** 下一阶段并入。**D28** 洗涤状态改为完全手动：确认/撤销穿着不再改写 `garments.wash_status`（`wear_event_items` 仅存历史快照），`PATCH` 支持 `expected_wash_version` 乐观并发。**D29** 新增 Shopping Advisor（`/api/advisor/suggestions`）：结构化衣橱画像 + DeepSeek，Core 校验类别/版型/优先级/重复；裤子与裙子由既有 `bottom` 派生，未改 Category 枚举。更新 `mvp-two-day-plan.md` 契约与 `demo.md`。

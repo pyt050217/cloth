@@ -272,6 +272,7 @@ T2.5（事务与并发）是本计划最重的一环，宁可多留 30 分钟也
 | POST | `/api/outfits/generate` | `{location_id, activity_tag, manual_weather?}` | 200 `{looks: [1..3], insufficient_note, weather}` | 400 / 502 模型输出不合规 / 503 不可用 |
 | POST | `/api/outfits` | `{location_id, activity_tag, look, reason?}` | 201 `{outfit}` | 400 |
 | GET | `/api/plans?date=` | — | 200 `{date, plans[]}` | 400 / 401 |
+| POST | `/api/advisor/suggestions` | — | 200 `{profile, suggestions[0..6], note}` | 401 / 502 输出不合规 / 503 不可用 |
 | POST | `/api/plans` | `{date, location_id, activity_tag, garment_ids, reason?}` | 201 `{plan}` | 400 / 409 每日 3 套 |
 | PUT | `/api/plans/{id}` | `{garment_ids, reason?, activity_tag?}` | 200 `{plan}` | 400 / 404 |
 | DELETE | `/api/plans/{id}` | — | 204 | 404 |
