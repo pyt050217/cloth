@@ -184,3 +184,37 @@ export interface GarmentStat {
   cpw: string | null
   cpw_reason: string | null
 }
+
+export interface ShoppingSuggestion {
+  name: string
+  category: string
+  category_label: string
+  color: string
+  warmth_level: number
+  fit: string
+  priority: string
+  reason: string
+  gap: string
+}
+
+export interface AdvisorProfile {
+  total: number
+  by_category: Record<string, number>
+  by_color: Record<string, number>
+  by_warmth: Record<string, number>
+  by_fit: Record<string, number>
+  missing_basic_colors: Record<string, string[]>
+}
+
+export interface AdvisorResult {
+  profile: {
+    total: number
+    by_category: Record<string, number>
+    by_color: Record<string, number>
+    by_warmth: Record<string, number>
+    by_fit: Record<string, number>
+    missing_basic_colors: Record<string, string[]>
+  }
+  suggestions: ShoppingSuggestion[]
+  note: string | null
+}

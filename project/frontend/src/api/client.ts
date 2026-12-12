@@ -9,6 +9,7 @@
  */
 
 import type {
+  AdvisorResult,
   Batch,
   DetectResult,
   Garment,
@@ -536,6 +537,11 @@ export async function garmentSummary(
     'GET',
     `/api/wears/summary${query}`,
   )
+}
+
+/** 基于本人衣橱生成购衣建议（无副作用）。 */
+export async function fetchShoppingSuggestions(): Promise<AdvisorResult> {
+  return sendJson<AdvisorResult>('POST', '/api/advisor/suggestions')
 }
 
 /** 修改洗涤状态；带版本号做乐观并发（409/400 时不覆盖他人最新选择）。 */

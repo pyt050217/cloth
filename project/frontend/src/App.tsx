@@ -13,16 +13,18 @@ import { CapturePage } from './pages/CapturePage'
 import { DailyOutfitPage } from './pages/DailyOutfitPage'
 import { LoginPage } from './pages/LoginPage'
 import { RecommendPage } from './pages/RecommendPage'
+import { ShoppingAdvisorPage } from './pages/ShoppingAdvisorPage'
 import { WardrobePage } from './pages/WardrobePage'
 import type { Location, User } from './types'
 
-type Tab = 'wardrobe' | 'capture' | 'recommend' | 'daily'
+type Tab = 'wardrobe' | 'capture' | 'recommend' | 'daily' | 'advisor'
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'wardrobe', label: '衣橱' },
   { key: 'capture', label: '添加衣物' },
   { key: 'recommend', label: '今日推荐' },
   { key: 'daily', label: '每日穿搭' },
+  { key: 'advisor', label: '购衣推荐' },
 ]
 
 export default function App() {
@@ -163,6 +165,8 @@ export default function App() {
         {tab === 'daily' ? (
           <DailyOutfitPage locations={locations} />
         ) : null}
+
+        {tab === 'advisor' ? <ShoppingAdvisorPage /> : null}
 
         {tab === 'recommend' ? (
           locations.length === 0 ? (
