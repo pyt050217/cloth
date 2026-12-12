@@ -113,3 +113,26 @@ npm run build && npm run preview
 - **场景 E**：自动天气成功 → 显示 10.5°C/体感/毛毛雨/来源 open-meteo/获取时间。
 - **场景 F**：手动天气 -3°C/晴（及 33°C/晴）→ DeepSeek 使用手动天气生成，`source=manual`，未写任何表。
 - 全量 `pytest` 通过、`npm run build` 通过、`pip check` 无冲突、`git diff --check` 干净。
+
+## 8. 第三轮（2026-12-12）：衣物删除 + 自动天气
+
+### 衣物删除
+
+- 衣橱每张卡片右上角有「删除」；点击弹出二次确认，显示将删除的衣物名称；取消不改动，确认后调用 `DELETE /api/garments/{id}`。
+- 删除中按钮显示「删除中…」并禁用，防重复提交；成功后立即从列表移除；失败显示错误、保留原数据。
+- 后端：软删除 `garments.deleted_at`；同一事务内照片路径先入 `photo_file_deletions`（reason=`garment_deleted`）、删照片行、软删衣物；提交后删文件，成功即出队，失败留队由 `cleanup-photos` 退避重试。
+- Migration **005** 只把 `garment_deleted` 加入 reason 白名单；清理流程仅对该 reason 允许删正式照片，其它 reason 照旧拒绝。
+
+### 自动天气
+
+- 选地点后自动取该地点天气，展示温度/体感/情况/风/降水/来源/获取时间；切换地点立即清空并重取（旧响应不会覆盖）。
+- 地点无坐标时提示「补充坐标或改用手动输入」。
+- 「使用当前位置」经浏览器授权后按坐标临时查询（`POST /api/locations/by-coordinates/weather`），**不落库**；拒绝/失败不卡页面，仍可用地点天气或手动输入。
+- 自动天气进入 `AiInput` 传给 DeepSeek；手动天气仍优先。
+
+### 真实验收（第三轮）
+
+- Open-Meteo：`GET /api/locations/{id}/weather` 200，约 1.4 秒，返回 10.5°C/体感 8.7°C/毛毛雨/来源 open-meteo/fetched_at。
+- DeepSeek：`POST /api/outfits/generate` 200，约 5.1 秒，2 套，理由引用「10°C 左右雨天通勤」；生成不写 `outfit_plans`/`wear_events`。
+- 浏览器：删除（确认/取消/移除）、自动天气、切换地点重取、无坐标提示、定位拒绝不卡页面、定位成功按坐标取天气（不落库）均通过。
+- 全量 pytest / npm build / pip check / git diff --check 全部通过。

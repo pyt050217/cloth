@@ -265,6 +265,7 @@ T2.5（事务与并发）是本计划最重的一环，宁可多留 30 分钟也
 | POST | `/api/photos/batches/{id}/detect` | — | 200 `{batch_id, regions[], notes[]}` | 404 / 502 / 503 |
 | GET | `/api/photos/batches/{id}` | — | 200 `{batch_id, regions[], notes[]}` | 404 |
 | POST | `/api/photos/batches/{id}/crops` | `{region_ids[]}` | 200 `{crops[], skipped[]}` | 400 / 404 |
+| POST | `/api/locations/by-coordinates/weather` | `{latitude, longitude}` | 200 `{weather, coordinates}` | 400 / 401 / 503 |
 | GET | `/api/garments/{id}/photos` | — | 200 `{photos[]}` | 404 / 401 |
 | DELETE | `/api/garments/{id}/photos/{pid}` | — | 204 | 404 / **422 `photo_required`**（剩 0 张） |
 | GET | `/api/photos/{photo_id}` | — | 200 图片二进制 | 404 / 401 |
