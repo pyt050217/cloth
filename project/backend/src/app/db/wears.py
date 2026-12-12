@@ -250,12 +250,13 @@ def confirm_wear(
         )
         event_id = str(cur.fetchone()[0])
 
-        # 逐件：若该衣物当天已被另一有效事件占用（claim 存在），只插事件项、
-        # 不改状态；否则按 §6.3.1 建立/沿用链并置待洗。
+        # 洗涤状态**完全由用户手动管理**（D28，2026-12-12）：
+        # 确认穿着只记录事件与链字段（作为历史快照），绝不修改
+        # `garments.wash_status` 或 `wash_state_version`。
         for garment_id in unique_ids:
             garment = owned[garment_id]
             cur.execute(
-                "select event_id, wash_status_before, wash_status_source_event, "
+                "select wash_status_before, wash_status_source_event, "
                 "chain_version_baseline from wear_event_items i "
                 "join wear_events e on e.id = i.event_id "
                 "where i.user_id = %s and i.garment_id = %s and e.status = 'confirmed' "
@@ -264,23 +265,12 @@ def confirm_wear(
             )
             prior = cur.fetchone()
             if prior is not None:
-                # 已在同一条 needs_wash 链上：沿用链字段，不改状态。
-                wash_before = WashStatus(prior[1])
-                source_event = str(prior[2])
-                baseline = prior[3]
-            elif garment.wash_status is WashStatus.AVAILABLE:
-                wash_before = WashStatus.AVAILABLE
-                source_event = event_id
-                baseline = garment.wash_state_version + 1
-                cur.execute(
-                    "update garments set wash_status = 'needs_wash', "
-                    "wash_state_version = wash_state_version + 1 "
-                    "where id = %s and user_id = %s",
-                    (garment_id, user_id),
-                )
+                # 沿用同一件衣物在本链上的快照字段。
+                wash_before = WashStatus(prior[0])
+                source_event = str(prior[1])
+                baseline = prior[2]
             else:
-                # 衣物当前已是 needs_wash（用户手动置的、无有效事件链）：
-                # 以当前状态作为链起始，不重复 +1。
+                # 以「确认这一刻」的衣物状态作为历史快照，不改写它。
                 wash_before = garment.wash_status
                 source_event = event_id
                 baseline = garment.wash_state_version
@@ -322,21 +312,11 @@ def revoke_event(
     返回撤销后的事件；不存在/不属于该用户 → `None`。
     重复撤销：事件已是 revoked → 原样返回，不改次数、不改状态。
     """
-    from app.core.wear import revoke_event as decide_revocations
-
     event = get_event(conn, user_id=user_id, event_id=event_id)
     if event is None:
         return None
     if event.status != "confirmed":
         return event
-
-    garments = garments_by_id(conn, user_id=user_id)
-    others = [
-        other
-        for other in list_events(conn, user_id=user_id)
-        if other.id != event.id
-    ]
-    changes = decide_revocations(event, others, garments)
 
     with conn.cursor() as cur:
         cur.execute(
@@ -344,15 +324,8 @@ def revoke_event(
             "where id = %s and user_id = %s and status = 'confirmed'",
             (event_id, user_id),
         )
-        for change in changes:
-            if not change.changed:
-                continue
-            cur.execute(
-                "update garments set wash_status = %s, "
-                "wash_state_version = wash_state_version + %s "
-                "where id = %s and user_id = %s",
-                (str(change.new_status), change.version_bump, change.garment_id, user_id),
-            )
+        # 洗涤状态由用户手动管理（D28）：撤销只改事件状态与当日去重名额，
+        # 不恢复、不覆盖衣物的 wash_status / wash_state_version。
         # 释放当日去重名额，使该衣物当天可被另一有效事件重新计入。
         cur.execute(
             "delete from wear_daily_claims where event_id = %s and user_id = %s",

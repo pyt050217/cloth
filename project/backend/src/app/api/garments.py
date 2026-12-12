@@ -40,6 +40,7 @@ from app.db.photo_batches import BatchNotFound
 from app.core.garments import validate_garment
 from app.core.models import Garment
 from app.db.garments import (
+    StaleWashVersion,
     UnknownLocation,
     create_garment,
     get_garment,
@@ -410,7 +411,20 @@ async def patch(
     conn: psycopg.Connection = Depends(get_db),
     current: CurrentUser = Depends(current_user),
 ) -> dict[str, Any]:
-    payload = _validated(await _json_body(request), partial=True)
+    raw = await _json_body(request)
+    # 乐观并发令牌：不是衣物字段，先摘下再校验，避免被判为 unknown。
+    expected_wash_version = raw.pop("expected_wash_version", None)
+    if expected_wash_version is not None and (
+        isinstance(expected_wash_version, bool)
+        or not isinstance(expected_wash_version, int)
+        or expected_wash_version < 0
+    ):
+        raise ApiError(
+            ERROR_VALIDATION,
+            "expected_wash_version 必须是非负整数",
+            details={"invalid": {"expected_wash_version": "必须是非负整数"}},
+        )
+    payload = _validated(raw, partial=True)
     changes = dict(payload)
     if "name" in changes:
         changes["name"] = str(changes["name"]).strip()
@@ -420,12 +434,19 @@ async def patch(
             user_id=current.user.id,
             garment_id=garment_id,
             changes=changes,
+            expected_wash_version=expected_wash_version,
         )
     except UnknownLocation:
         raise ApiError(
             ERROR_VALIDATION,
             "地点不存在或不属于当前用户",
             details={"invalid": {"location_id": "地点不存在或不属于当前用户"}},
+        ) from None
+    except StaleWashVersion:
+        raise ApiError(
+            ERROR_VALIDATION,
+            "洗涤状态已被其他操作修改，请刷新后重试",
+            details={"invalid": {"wash_state_version": "版本已过期"}},
         ) from None
     if garment is None:
         raise _not_found()

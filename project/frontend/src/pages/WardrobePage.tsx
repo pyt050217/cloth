@@ -5,6 +5,7 @@ import {
   garmentSummary,
   listGarments,
   updateGarmentPrice,
+  updateWashStatus,
 } from '../api/client'
 import { Empty, ErrorBanner, Loading } from '../components/Feedback'
 import {
@@ -21,14 +22,32 @@ function GarmentCard({
   stat,
   onDelete,
   onPriceSaved,
+  onWashChanged,
   deleting,
 }: {
   garment: Garment
   stat?: GarmentStat
   onDelete: (garment: Garment) => void
   onPriceSaved: () => void
+  onWashChanged: () => void
   deleting: boolean
 }) {
+  const [washBusy, setWashBusy] = useState(false)
+  const [washError, setWashError] = useState<string | null>(null)
+
+  async function toggleWash() {
+    setWashBusy(true)
+    setWashError(null)
+    const next = garment.wash_status === 'available' ? 'needs_wash' : 'available'
+    try {
+      await updateWashStatus(garment.id, next, garment.wash_state_version)
+      onWashChanged()
+    } catch (err) {
+      setWashError(describeError(err))
+    } finally {
+      setWashBusy(false)
+    }
+  }
   const [editingPrice, setEditingPrice] = useState(false)
   const [priceInput, setPriceInput] = useState(
     garment.price_cents === null ? '' : (garment.price_cents / 100).toFixed(2),
@@ -113,15 +132,26 @@ function GarmentCard({
           {garment.color ? ` · ${garment.color}` : ''}
           {garment.warmth_level ? ` · 保暖 ${garment.warmth_level}` : ''}
         </span>
-        <span
-          className={
-            garment.wash_status === 'needs_wash'
-              ? 'badge badge-warn'
-              : 'badge badge-ok'
-          }
-        >
-          {WASH_LABELS[garment.wash_status as WashStatus] ?? garment.wash_status}
-        </span>
+        <div className="row-actions">
+          <span
+            className={
+              garment.wash_status === 'needs_wash'
+                ? 'badge badge-warn'
+                : 'badge badge-ok'
+            }
+          >
+            {WASH_LABELS[garment.wash_status as WashStatus] ?? garment.wash_status}
+          </span>
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => void toggleWash()}
+            disabled={washBusy}
+          >
+            {washBusy ? '切换中…' : garment.wash_status === 'available' ? '标记待洗' : '标记干净'}
+          </button>
+        </div>
+        {washError ? <span className="error-text">{washError}</span> : null}
 
         <div className="price-line">
           {editingPrice ? (
@@ -268,6 +298,7 @@ export function WardrobePage({
               garment={garment}
               stat={stats[garment.id]}
               onPriceSaved={() => void load()}
+              onWashChanged={() => void load()}
               onDelete={(target) => {
                 setDeleteError(null)
                 setPending(target)

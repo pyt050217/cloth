@@ -169,16 +169,25 @@ def get_garment(
     return None if row is None else _row_to_garment(row)
 
 
+class StaleWashVersion(Exception):
+    """调用方基于的洗涤状态版本已过期（并发修改，D28）。"""
+
+
 def update_garment(
     conn: psycopg.Connection,
     *,
     user_id: str,
     garment_id: str,
     changes: Mapping[str, Any],
+    expected_wash_version: int | None = None,
 ) -> Garment | None:
     """部分更新：只改传入的列；不存在/不属于该用户时返回 `None`。
 
     `wash_status` 与当前值不同时 `wash_state_version += 1`，由 SQL 原子完成。
+
+    `expected_wash_version`（可选）用于**乐观并发**：若提供且与当前
+    `wash_state_version` 不符，说明用户基于的是过期快照，抛
+    `StaleWashVersion`，调用方返回 409，绝不覆盖更新的选择。
     """
     if not _is_uuid(garment_id):
         return None
@@ -223,14 +232,27 @@ def update_garment(
         return get_garment(conn, user_id=user_id, garment_id=garment_id)
 
     params.extend([garment_id, user_id])
+    version_guard = ""
+    if expected_wash_version is not None:
+        version_guard = " and wash_state_version = %s"
+        params.append(expected_wash_version)
     with conn.cursor() as cur:
         cur.execute(
             f"update garments set {', '.join(assignments)} "
-            f"where id = %s and user_id = %s and deleted_at is null "
+            f"where id = %s and user_id = %s and deleted_at is null{version_guard} "
             f"returning {_COLUMNS}",
             params,
         )
         row = cur.fetchone()
+        if row is None and expected_wash_version is not None:
+            # 冲突与「不存在」区分开：确认行仍存在时才判定为版本过期。
+            cur.execute(
+                "select 1 from garments "
+                "where id = %s and user_id = %s and deleted_at is null",
+                (garment_id, user_id),
+            )
+            if cur.fetchone() is not None:
+                raise StaleWashVersion()
     return None if row is None else _row_to_garment(row)
 
 

@@ -22,6 +22,7 @@ export interface Garment {
   category: Category
   location_id: string
   wash_status: WashStatus
+  wash_state_version: number
   color: string | null
   style_tags: string[]
   warmth_level: number | null

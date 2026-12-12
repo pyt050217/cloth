@@ -238,3 +238,82 @@ def test_summary_supports_sorting(api, alice):
     by_wear = client.get("/api/wears/summary?sort=wear").json()["items"]
     assert by_wear[0]["wear_days"] >= by_wear[-1]["wear_days"]
     assert "total_price_cents" in client.get("/api/wears/summary").json()
+
+
+# ---- Phase 1（D28）：洗涤状态手动管理 ----
+
+
+def test_patch_can_toggle_wash_status_both_ways(api, alice):
+    client, _ = alice
+    _loc, g = _seed(client)
+    resp = client.patch(
+        f"/api/garments/{g[0]}", json={"wash_status": "needs_wash"}, headers=_csrf(client)
+    )
+    assert resp.status_code == 200
+    assert resp.json()["garment"]["wash_status"] == "needs_wash"
+    assert resp.json()["garment"]["wash_state_version"] == 1
+
+    back = client.patch(
+        f"/api/garments/{g[0]}", json={"wash_status": "available"}, headers=_csrf(client)
+    )
+    assert back.json()["garment"]["wash_status"] == "available"
+    assert back.json()["garment"]["wash_state_version"] == 2
+
+
+def test_patch_rejects_a_stale_wash_version(api, alice):
+    client, _ = alice
+    _loc, g = _seed(client)
+    client.patch(
+        f"/api/garments/{g[0]}", json={"wash_status": "needs_wash"}, headers=_csrf(client)
+    )
+
+    stale = client.patch(
+        f"/api/garments/{g[0]}",
+        json={"wash_status": "available", "expected_wash_version": 0},
+        headers=_csrf(client),
+    )
+
+    assert stale.status_code == 400
+    assert "wash_state_version" in stale.json()["details"]["invalid"]
+    # 最新选择未被覆盖。
+    current = client.get(f"/api/garments/{g[0]}").json()["garment"]
+    assert current["wash_status"] == "needs_wash"
+
+
+def test_confirming_a_wear_does_not_change_wash_status(api, alice):
+    client, _ = alice
+    _loc, g = _seed(client)
+    _confirm(client, [g[0]])
+
+    garment = client.get(f"/api/garments/{g[0]}").json()["garment"]
+    assert garment["wash_status"] == "available"
+    assert garment["wash_state_version"] == 0
+
+
+def test_revoking_a_wear_does_not_change_wash_status(api, alice):
+    client, _ = alice
+    _loc, g = _seed(client)
+    # 用户先手动设为待洗。
+    client.patch(
+        f"/api/garments/{g[0]}", json={"wash_status": "needs_wash"}, headers=_csrf(client)
+    )
+    event = _confirm(client, [g[0]]).json()["wear_event"]
+
+    client.delete(f"/api/wears/{event['id']}", headers=_csrf(client))
+
+    garment = client.get(f"/api/garments/{g[0]}").json()["garment"]
+    assert garment["wash_status"] == "needs_wash"
+    assert garment["wash_state_version"] == 1
+
+
+def test_patch_wash_of_someone_elses_garment_is_404(api, alice):
+    owner, _ = alice
+    _loc, g = _seed(owner)
+    intruder, _ = _sign_in(api.app, "bob")
+
+    resp = intruder.patch(
+        f"/api/garments/{g[0]}", json={"wash_status": "needs_wash"}, headers=_csrf(intruder)
+    )
+
+    assert resp.status_code == 404
+    assert owner.get(f"/api/garments/{g[0]}").json()["garment"]["wash_status"] == "available"

@@ -538,6 +538,20 @@ export async function garmentSummary(
   )
 }
 
+/** 修改洗涤状态；带版本号做乐观并发（409/400 时不覆盖他人最新选择）。 */
+export async function updateWashStatus(
+  garmentId: string,
+  washStatus: string,
+  expectedVersion: number,
+): Promise<Garment> {
+  const data = await sendJson<{ garment: Garment }>(
+    'PATCH',
+    `/api/garments/${garmentId}`,
+    { wash_status: washStatus, expected_wash_version: expectedVersion },
+  )
+  return data.garment
+}
+
 /** 更新衣物价格（元 → 分在调用方转换，这里接收分）。 */
 export async function updateGarmentPrice(
   garmentId: string,

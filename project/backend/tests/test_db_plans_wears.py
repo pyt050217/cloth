@@ -154,7 +154,8 @@ def test_delete_plan_keeps_wear_history(conn):
     assert count_wear_days(g, list_events(conn, user_id=user)) == 1
 
 
-def test_confirm_marks_needs_wash_and_counts_one_day(conn):
+def test_confirm_counts_one_day_without_touching_wash_status(conn):
+    """D28：确认穿着只计数，不改洗涤状态（状态完全由用户管理）。"""
     user = _user(conn)
     loc = _location(conn, user)
     g = _garment(conn, user, loc, price_cents=10000)
@@ -168,7 +169,7 @@ def test_confirm_marks_needs_wash_and_counts_one_day(conn):
     with conn.cursor() as cur:
         cur.execute("select wash_status, wash_state_version from garments where id=%s", (g,))
         status, version = cur.fetchone()
-    assert status == "needs_wash" and version == 1
+    assert status == "available" and version == 0
     events = list_events(conn, user_id=user)
     assert count_wear_days(g, events) == 1
     assert compute_cpw(10000, 1).as_display() == "100.00"
@@ -211,7 +212,8 @@ def test_daily_event_limit_is_three(conn):
         confirm_wear(conn, user_id=user, day=DAY, activity_tag="a", garment_ids=[gs[3]], idempotency_key="k3")
 
 
-def test_revoke_restores_state_and_recomputes_cpw(conn):
+def test_revoke_recomputes_cpw_without_touching_wash_status(conn):
+    """D28：撤销只重算次数，不恢复/覆盖用户手动状态。"""
     user = _user(conn)
     loc = _location(conn, user)
     g = _garment(conn, user, loc, price_cents=10000)
@@ -222,26 +224,30 @@ def test_revoke_restores_state_and_recomputes_cpw(conn):
     with conn.cursor() as cur:
         cur.execute("select wash_status, wash_state_version from garments where id=%s", (g,))
         status, version = cur.fetchone()
-    assert status == "available" and version == 2
+    assert status == "available" and version == 0
     assert count_wear_days(g, list_events(conn, user_id=user)) == 0
 
 
-def test_two_events_revoke_does_not_stop_at_needs_wash(conn):
+def test_two_events_revoke_leaves_manual_wash_status_alone(conn):
+    """D28：无论撤哪一个事件，用户手动设置的洗涤状态都不被改写。"""
     user = _user(conn)
     loc = _location(conn, user)
     g = _garment(conn, user, loc)
+    # 用户手动设为待洗。
+    with conn.cursor() as cur:
+        cur.execute("update garments set wash_status='needs_wash' where id=%s", (g,))
     a = confirm_wear(conn, user_id=user, day=DAY, activity_tag="a", garment_ids=[g], idempotency_key="k1")
     b = confirm_wear(conn, user_id=user, day=DAY, activity_tag="b", garment_ids=[g], idempotency_key="k2")
 
     revoke_event(conn, user_id=user, event_id=a.event.id)
     with conn.cursor() as cur:
         cur.execute("select wash_status from garments where id=%s", (g,))
-        assert cur.fetchone()[0] == "needs_wash"  # B 仍有效
+        assert cur.fetchone()[0] == "needs_wash"
 
     revoke_event(conn, user_id=user, event_id=b.event.id)
     with conn.cursor() as cur:
         cur.execute("select wash_status from garments where id=%s", (g,))
-        assert cur.fetchone()[0] == "available"  # 不得停在待洗
+        assert cur.fetchone()[0] == "needs_wash"  # 保持用户设置
 
 
 def test_repeated_revoke_is_idempotent(conn):
@@ -327,3 +333,129 @@ def test_another_user_cannot_see_another_users_plans_or_events(conn):
 
     with pytest.raises(UnknownGarment):
         confirm_wear(conn, user_id=b, day=DAY, activity_tag="x", garment_ids=[g_a], idempotency_key="kb")
+
+
+# ---- Phase 1（D28）：洗涤状态完全由用户手动管理 ----
+
+
+def test_user_can_mark_clean_as_needs_wash(conn):
+    from app.db.garments import update_garment
+
+    user = _user(conn, "wash1")
+    loc = _location(conn, user)
+    g = _garment(conn, user, loc)
+
+    updated = update_garment(
+        conn, user_id=user, garment_id=g, changes={"wash_status": "needs_wash"}
+    )
+
+    assert updated is not None
+    assert updated.wash_status == "needs_wash"
+    assert updated.wash_state_version == 1
+
+
+def test_user_can_mark_needs_wash_as_clean(conn):
+    from app.db.garments import update_garment
+
+    user = _user(conn, "wash2")
+    loc = _location(conn, user)
+    g = _garment(conn, user, loc)
+    update_garment(conn, user_id=user, garment_id=g, changes={"wash_status": "needs_wash"})
+
+    updated = update_garment(
+        conn, user_id=user, garment_id=g, changes={"wash_status": "available"}
+    )
+
+    assert updated is not None and updated.wash_status == "available"
+    assert updated.wash_state_version == 2
+
+
+def test_setting_the_same_status_does_not_bump_the_version(conn):
+    from app.db.garments import update_garment
+
+    user = _user(conn, "wash3")
+    loc = _location(conn, user)
+    g = _garment(conn, user, loc)
+
+    updated = update_garment(
+        conn, user_id=user, garment_id=g, changes={"wash_status": "available"}
+    )
+    assert updated is not None and updated.wash_state_version == 0
+
+
+def test_wash_update_is_scoped_to_the_owner(conn):
+    from app.db.garments import update_garment
+
+    owner = _user(conn, "owner-w")
+    other = _user(conn, "other-w")
+    loc = _location(conn, owner)
+    g = _garment(conn, owner, loc)
+
+    result = update_garment(
+        conn, user_id=other, garment_id=g, changes={"wash_status": "needs_wash"}
+    )
+
+    assert result is None  # 他人的衣物不可改
+    with conn.cursor() as cur:
+        cur.execute("select wash_status from garments where id=%s", (g,))
+        assert cur.fetchone()[0] == "available"
+
+
+def test_stale_wash_version_is_rejected_and_state_is_kept(conn):
+    """用户 A 读到版本 0，用户 B 已改成待洗（版本 1）；A 用旧版本提交必须失败且不覆盖。"""
+    from app.db.garments import StaleWashVersion, update_garment
+
+    user = _user(conn, "race")
+    loc = _location(conn, user)
+    g = _garment(conn, user, loc)
+    # B 的修改：干净 → 待洗（版本 1）。
+    update_garment(conn, user_id=user, garment_id=g, changes={"wash_status": "needs_wash"})
+
+    with pytest.raises(StaleWashVersion):
+        update_garment(
+            conn,
+            user_id=user,
+            garment_id=g,
+            changes={"wash_status": "available"},
+            expected_wash_version=0,
+        )
+
+    with conn.cursor() as cur:
+        cur.execute("select wash_status, wash_state_version from garments where id=%s", (g,))
+        status, version = cur.fetchone()
+    assert status == "needs_wash" and version == 1  # 用户最新选择未被覆盖
+
+
+def test_current_wash_version_is_accepted(conn):
+    from app.db.garments import update_garment
+
+    user = _user(conn, "race2")
+    loc = _location(conn, user)
+    g = _garment(conn, user, loc)
+
+    updated = update_garment(
+        conn,
+        user_id=user,
+        garment_id=g,
+        changes={"wash_status": "needs_wash"},
+        expected_wash_version=0,
+    )
+    assert updated is not None and updated.wash_status == "needs_wash"
+
+
+def test_confirm_and_revoke_leave_a_user_manually_marked_clean_garment_clean(conn):
+    """用户设为干净后，确认与撤销穿着都不得把它改成待洗。"""
+    user = _user(conn, "keepclean")
+    loc = _location(conn, user)
+    g = _garment(conn, user, loc)
+    created = confirm_wear(
+        conn, user_id=user, day=DAY, activity_tag="a", garment_ids=[g], idempotency_key="k"
+    )
+    with conn.cursor() as cur:
+        cur.execute("select wash_status from garments where id=%s", (g,))
+        assert cur.fetchone()[0] == "available"
+
+    revoke_event(conn, user_id=user, event_id=created.event.id)
+    with conn.cursor() as cur:
+        cur.execute("select wash_status from garments where id=%s", (g,))
+        assert cur.fetchone()[0] == "available"
