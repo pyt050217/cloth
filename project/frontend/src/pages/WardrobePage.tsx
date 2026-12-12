@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { listGarments } from '../api/client'
+import { listGarments, describeError } from '../api/client'
 import { Empty, ErrorBanner, Loading } from '../components/Feedback'
 import {
   CATEGORY_LABELS,
@@ -86,7 +86,7 @@ export function WardrobePage({
     try {
       setGarments(await listGarments())
     } catch (err) {
-      setError(err instanceof Error ? err.message : '读取衣橱失败')
+      setError(describeError(err))
     } finally {
       setLoading(false)
     }

@@ -3,6 +3,7 @@ import './App.css'
 import {
   createLocation,
   currentUser,
+  describeError,
   listLocations,
   logout as apiLogout,
   onUnauthorized,
@@ -63,9 +64,7 @@ export default function App() {
     setLocationTried(false)
     listLocations()
       .then(setLocations)
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : '读取地点失败'),
-      )
+      .catch((err) => setError(describeError(err)))
       .finally(() => setLocationTried(true))
   }, [user])
 
@@ -80,7 +79,7 @@ export default function App() {
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : '创建默认地点失败')
+          setError(describeError(err))
         }
       })
     return () => {

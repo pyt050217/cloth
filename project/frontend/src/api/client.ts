@@ -139,6 +139,11 @@ export function describeError(error: unknown): string {
     }
     return error.message
   }
+  // 网络层失败（后端未启动、断网、代理不可达）只有浏览器的英文原文，
+  // 直接展示「Failed to fetch」对用户没有意义；转成可读说明。
+  if (error instanceof TypeError) {
+    return '网络异常，无法连接服务器。请确认后端已启动后重试。'
+  }
   if (error instanceof Error) return error.message
   return '发生未知错误'
 }
