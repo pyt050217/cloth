@@ -376,6 +376,19 @@ img {
   font-size: 13px;
 }
 
+.look-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #f0f2f5;
+  flex: 0 0 auto;
+}
+
+.look-thumb-empty {
+  display: inline-block;
+}
+
 .reason {
   margin-top: 12px;
   padding-top: 12px;

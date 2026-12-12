@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react'
-import { describeError, generateOutfits, listGarments } from '../api/client'
+import {
+  describeError,
+  generateOutfits,
+  listGarmentPhotos,
+  listGarments,
+} from '../api/client'
 import { Empty, ErrorBanner, Loading } from '../components/Feedback'
 import {
   ACTIVITY_TAGS,
@@ -19,6 +24,7 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<GenerateResult | null>(null)
   const [garments, setGarments] = useState<Garment[]>([])
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({})
   const [elapsed, setElapsed] = useState<number | null>(null)
 
   useEffect(() => {
@@ -29,7 +35,22 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
 
   async function loadGarments() {
     try {
-      setGarments(await listGarments())
+      const own = await listGarments()
+      setGarments(own)
+      // 每件衣物取第一张照片；失败只是不显示图，不影响推荐本身。
+      const entries = await Promise.all(
+        own.map(async (garment) => {
+          try {
+            const photos = await listGarmentPhotos(garment.id)
+            return photos[0] ? [garment.id, photos[0].url] : null
+          } catch {
+            return null
+          }
+        }),
+      )
+      const next: Record<string, string> = {}
+      for (const entry of entries) if (entry) next[entry[0]] = entry[1]
+      setPhotoUrls(next)
     } catch {
       // 名称/图片只是展示增强；失败不影响推荐结果本身。
     }
@@ -126,10 +147,14 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
             <p className="muted">
               天气：{result.weather.temperature_c}°C，体感{' '}
               {result.weather.apparent_temperature_c}°C，降水{' '}
-              {result.weather.precipitation_mm} mm（
-              {result.weather.source}）
+              {result.weather.precipitation_mm} mm
+              {result.weather.source ? `（${result.weather.source}）` : ''}
             </p>
-          ) : null}
+          ) : (
+            <p className="notice">
+              天气暂不可用，本次推荐只依据活动与衣物，未使用任何天气数据。
+            </p>
+          )}
 
           {result.insufficient_note ? (
             <p className="notice">{result.insufficient_note}</p>
@@ -145,8 +170,19 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
                   <ul className="look-items">
                     {look.items.map((item) => {
                       const garment = byId.get(item.garment_id)
+                      const photo = photoUrls[item.garment_id]
                       return (
                         <li key={item.garment_id} className="look-item">
+                          {photo ? (
+                            <img
+                              className="look-thumb"
+                              src={photo}
+                              alt={garment?.name ?? '衣物照片'}
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className="look-thumb look-thumb-empty" />
+                          )}
                           <span className="look-category">
                             {CATEGORY_LABELS[item.category as Category] ??
                               item.category}
