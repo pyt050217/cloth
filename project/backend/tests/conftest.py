@@ -61,7 +61,9 @@ def api(db, monkeypatch, tmp_path):
     upload_root = Path(tmp_path) / "uploads"
     upload_root.mkdir()
     monkeypatch.setenv("UPLOAD_ROOT", str(upload_root))
-    application = create_app()
+    # 测试绝不访问真实天气服务：注入「无天气」provider。
+    # 需要天气的用例自行覆盖 `app.state.weather_provider`。
+    application = create_app(weather_provider=lambda _location: None)
     application.state.upload_root = upload_root
     from app.storage.photos import PhotoStorage
 

@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from fastapi import FastAPI
 
 from app import __version__
@@ -20,7 +22,12 @@ from app.api.weather import router as weather_router
 from app.core import ping
 
 
-def create_app() -> FastAPI:
+def create_app(*, weather_provider: Any = None) -> FastAPI:
+    """组装应用。
+
+    `weather_provider` 为 `None` 时使用真实 Open-Meteo（生产启动路径）；
+    测试显式传入 provider 或覆盖 `app.state.weather_provider`，不会访问网络。
+    """
     application = FastAPI(
         title="AI Wardrobe",
         description="根据天气与活动、从用户衣橱推荐穿搭的 AI 助手。",
@@ -34,6 +41,12 @@ def create_app() -> FastAPI:
     application.include_router(weather_router)
     application.include_router(outfits_router)
     application.include_router(photos_router)
+
+    if weather_provider is None:
+        from app.ai.weather_provider import open_meteo_provider
+
+        weather_provider = open_meteo_provider
+    application.state.weather_provider = weather_provider
 
     @application.get("/")
     def root() -> dict[str, str]:
