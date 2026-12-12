@@ -93,7 +93,13 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         images = _load_images(args.images)
-        request = VisionRequest(kind=VisionKind(args.kind), images=tuple(images))
+        # 与真实链路一致：把服务端已知的图片尺寸告诉模型。
+        sizes = tuple(
+            (int(i["width"]), int(i["height"])) for i in _probe_sizes(images)
+        )
+        request = VisionRequest(
+            kind=VisionKind(args.kind), images=tuple(images), sizes=sizes
+        )
     except (VisionRequestError, SystemExit) as exc:
         print(f"请求未发出：{exc}", file=sys.stderr)
         return 2

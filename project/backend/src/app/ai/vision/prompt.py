@@ -20,7 +20,7 @@ Prompt **不是**安全边界：模型给的任何属性都只是建议，Parser
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Sequence
 
 from app.ai.vision.schemas import VisionKind
 
@@ -42,6 +42,8 @@ _OUTPUT_SPEC = """输出格式（只输出一个 JSON 对象，不要 Markdown�
 }
 crop 是该衣物在原图中的像素边界框，左上角为原点；x/y 为非负整数，
 w/h 为宽高整数，且必须完整落在图片范围内，短边不小于 128 像素。
+**坐标必须以原图像素为准**（用户消息会给出每张图的实际宽高）；
+输入只有一张图且是单件衣物时，crop 用整张图的 0,0,宽,高 即可。
 识别不到任何衣物时输出 {"regions": []}。"""
 
 SYSTEM_PROMPTS: dict[VisionKind, str] = {
@@ -76,24 +78,49 @@ SYSTEM_PROMPTS: dict[VisionKind, str] = {
 USER_INSTRUCTIONS: dict[VisionKind, str] = {
     VisionKind.SINGLE_GARMENT: (
         "以上是同一件衣物的照片，共 {count} 张（image_index 从 0 开始）。"
+        "{sizes}"
         "请识别这件衣物并按要求输出 JSON。"
     ),
     VisionKind.DAILY_PHOTO: (
         "以上是日常照片，共 {count} 张（image_index 从 0 开始）。"
+        "{sizes}"
         "请定位每张照片中的衣物并按要求输出 JSON。某张图没有衣物时不必为它输出区域。"
     ),
 }
 
 
-def build_user_content(kind: VisionKind, *, image_count: int) -> list[dict[str, Any]]:
+def _size_hint(sizes: Sequence[tuple[int, int]] | None) -> str:
+    """把服务端已知的每张图宽高告诉模型（坐标必须以它为边界）。
+
+    模型看不到精确像素，不告诉它就常按自己假设的更大画布给坐标，
+    服务端校验会把这些区域全部丢弃。尺寸来自服务端解码结果。
+    """
+    if not sizes:
+        return ""
+    parts = [
+        f"图片 {index}：{width}×{height} 像素"
+        for index, (width, height) in enumerate(sizes)
+    ]
+    return "每张图的像素尺寸是：" + "；".join(parts) + "。crop 必须用这些像素坐标。"
+
+
+def build_user_content(
+    kind: VisionKind,
+    *,
+    image_count: int,
+    sizes: Sequence[tuple[int, int]] | None = None,
+) -> list[dict[str, Any]]:
     """用户消息里的文字部分；图片部分由 client 追加。
 
-    `image_count` 是**服务端实际发送的张数**，不是模型声称的。
+    `image_count` 是**服务端实际发送的张数**，不是模型声称的；
+    `sizes` 是服务端解码出的每张图宽高，顺序与图片一致。
     """
     return [
         {
             "type": "text",
-            "text": USER_INSTRUCTIONS[kind].format(count=image_count),
+            "text": USER_INSTRUCTIONS[kind].format(
+                count=image_count, sizes=_size_hint(sizes)
+            ),
         }
     ]
 

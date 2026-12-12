@@ -358,8 +358,11 @@ def _call_model(
 ) -> tuple[list[dict[str, Any]], list[str]]:
     kind = VisionKind(batch.kind)
     images = _model_images(batch, request)
+    # 告诉模型每张图的真实像素尺寸：否则它按自己假设的更大画布给坐标，
+    # 服务端校验会把这些区域全部丢弃。尺寸来自服务端保存的上传结果。
+    sizes = tuple((image.width, image.height) for image in batch.images)
     try:
-        vision_request = VisionRequest(kind=kind, images=images)
+        vision_request = VisionRequest(kind=kind, images=images, sizes=sizes)
     except VisionRequestError:
         # 上传时按原始字节校验过一次；服务端重编码后可能变大（例如 PNG），
         # 这里按**实际要发送的字节**再校验一次。这个不一致是服务端造成的，

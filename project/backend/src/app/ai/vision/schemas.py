@@ -98,6 +98,10 @@ class VisionRequest:
 
     kind: VisionKind
     images: tuple[VisionImage, ...]
+    #: 服务端解码出的每张图 (宽, 高)，顺序与 `images` 一致。
+    #: 只用于在提示词里告诉模型真实像素边界（模型看不到精确尺寸，
+    #: 不告诉它就常按更大画布给坐标，服务端会整份丢弃）。可选。
+    sizes: tuple[tuple[int, int], ...] | None = None
     json_object: bool = True
     max_tokens: int | None = None
     temperature: float = 0.0

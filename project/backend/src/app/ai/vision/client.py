@@ -153,7 +153,11 @@ class QwenVisionClient:
         """构造 OpenAI 兼容的视觉请求；图片全部内联为 Data URL。"""
         self._validate(request)
         user_content: list[dict[str, Any]] = list(
-            build_user_content(request.kind, image_count=len(request.images))
+            build_user_content(
+                request.kind,
+                image_count=len(request.images),
+                sizes=request.sizes,
+            )
         )
         user_content.extend(
             {

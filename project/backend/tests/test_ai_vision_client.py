@@ -593,3 +593,29 @@ def test_vision_modules_do_not_import_web_or_database_layers(module):
         assert not name.startswith(forbidden), (
             f"ai/vision/{module} 不应依赖 {name}：视觉链路必须与 Web/DB/业务/图像库解耦"
         )
+
+
+# ---- 提示词携带服务端图片尺寸 ----
+
+
+def test_user_message_states_the_server_known_pixel_sizes():
+    """模型看不到精确像素；不告诉它尺寸就会给出越界坐标（真实观察到的回归）。"""
+    transport = _Transport()
+    request = _request(kind=VisionKind.SINGLE_GARMENT, count=1)
+    sized = request.__class__(
+        kind=request.kind, images=request.images, sizes=((1024, 768),)
+    )
+
+    _client(transport).detect(sized)
+
+    user_text = transport.calls[0]["payload"]["messages"][1]["content"][0]["text"]
+    assert "1024×768" in user_text
+
+
+def test_user_message_omits_sizes_when_unknown():
+    transport = _Transport()
+
+    _client(transport).detect(_request(kind=VisionKind.SINGLE_GARMENT, count=1))
+
+    user_text = transport.calls[0]["payload"]["messages"][1]["content"][0]["text"]
+    assert "像素尺寸" not in user_text
