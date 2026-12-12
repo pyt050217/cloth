@@ -144,3 +144,42 @@ export const WASH_LABELS: Record<WashStatus, string> = {
 }
 
 export const ACTIVITY_TAGS = ['上课', '通勤', '聚会', '运动', '正式'] as const
+
+export interface PlanItem {
+  garment_id: string
+  category: string
+}
+
+export interface Plan {
+  id: string
+  date: string
+  slot: number
+  activity_tag: string
+  reason: string | null
+  location_id: string
+  items: PlanItem[]
+}
+
+export interface WearEventItem {
+  garment_id: string
+}
+
+export interface WearEvent {
+  id: string
+  date: string
+  status: string
+  idempotency_key: string
+  items: WearEventItem[]
+}
+
+export interface GarmentStat {
+  garment_id: string
+  name: string
+  category: string
+  price_cents: number | null
+  wear_days: number
+  last_worn: string | null
+  cpw_status: string
+  cpw: string | null
+  cpw_reason: string | null
+}

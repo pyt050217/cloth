@@ -14,9 +14,12 @@ import type {
   Garment,
   GarmentPhoto,
   GenerateResult,
+  GarmentStat,
   Location,
   ManualWeather,
+  Plan,
   User,
+  WearEvent,
 } from '../types'
 
 const CSRF_COOKIE = 'csrf_token'
@@ -348,6 +351,7 @@ export interface GarmentDraft {
   color?: string
   style_tags?: string[]
   warmth_level?: number
+  price_cents?: number
 }
 
 export interface BatchCreateItem {
@@ -376,6 +380,7 @@ export interface CreateGarmentInput {
   color?: string
   style_tags?: string[]
   warmth_level?: number
+  price_cents?: number
 }
 
 export async function createGarment(
@@ -394,6 +399,9 @@ export async function createGarment(
   }
   if (input.warmth_level !== undefined) {
     form.append('warmth_level', String(input.warmth_level))
+  }
+  if (input.price_cents !== undefined) {
+    form.append('price_cents', String(input.price_cents))
   }
   return sendForm<{ garment: Garment; photos: GarmentPhoto[] }>(
     '/api/garments',
@@ -448,4 +456,97 @@ export async function generateOutfits(
   // 手动天气只作用于本次生成；不传则用自动天气。
   if (manualWeather) body.manual_weather = manualWeather
   return sendJson<GenerateResult>('POST', '/api/outfits/generate', body)
+}
+
+// ---- 每日穿搭计划 ----
+
+export async function listPlans(day: string): Promise<Plan[]> {
+  const data = await request<{ plans: Plan[] }>(
+    'GET',
+    `/api/plans?date=${encodeURIComponent(day)}`,
+  )
+  return data.plans
+}
+
+export async function createPlan(input: {
+  date: string
+  location_id: string
+  activity_tag: string
+  garment_ids: string[]
+  reason?: string
+}): Promise<Plan> {
+  const data = await sendJson<{ plan: Plan }>('POST', '/api/plans', input)
+  return data.plan
+}
+
+export async function updatePlan(
+  planId: string,
+  input: { garment_ids: string[]; reason?: string; activity_tag?: string },
+): Promise<Plan> {
+  const data = await sendJson<{ plan: Plan }>(
+    'PUT',
+    `/api/plans/${planId}`,
+    input,
+  )
+  return data.plan
+}
+
+export async function deletePlan(planId: string): Promise<void> {
+  await sendJson<void>('DELETE', `/api/plans/${planId}`)
+}
+
+// ---- 实际穿着 ----
+
+export async function confirmWear(input: {
+  date: string
+  garment_ids: string[]
+  idempotency_key: string
+  activity_tag?: string
+}): Promise<WearEvent> {
+  const data = await sendJson<{ wear_event: WearEvent }>(
+    'POST',
+    '/api/wears',
+    input,
+  )
+  return data.wear_event
+}
+
+export async function revokeWear(eventId: string): Promise<WearEvent> {
+  const data = await sendJson<{ wear_event: WearEvent }>(
+    'DELETE',
+    `/api/wears/${eventId}`,
+  )
+  return data.wear_event
+}
+
+export async function listWearEvents(day?: string): Promise<WearEvent[]> {
+  const query = day ? `?date=${encodeURIComponent(day)}` : ''
+  const data = await request<{ wear_events: WearEvent[] }>(
+    'GET',
+    `/api/wears${query}`,
+  )
+  return data.wear_events
+}
+
+export async function garmentSummary(
+  sort?: 'cpw' | 'wear',
+): Promise<{ items: GarmentStat[]; total_price_cents: number }> {
+  const query = sort ? `?sort=${sort}` : ''
+  return request<{ items: GarmentStat[]; total_price_cents: number }>(
+    'GET',
+    `/api/wears/summary${query}`,
+  )
+}
+
+/** 更新衣物价格（元 → 分在调用方转换，这里接收分）。 */
+export async function updateGarmentPrice(
+  garmentId: string,
+  priceCents: number | null,
+): Promise<Garment> {
+  const data = await sendJson<{ garment: Garment }>(
+    'PATCH',
+    `/api/garments/${garmentId}`,
+    { price_cents: priceCents },
+  )
+  return data.garment
 }

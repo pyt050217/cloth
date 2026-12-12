@@ -43,12 +43,21 @@ interface RegionForm {
   warmth: string
   wash: string
   selected: boolean
+  price: string
 }
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+/** 元字符串 → 分；空返回 null，非法返回 'invalid'。最多两位小数、非负。 */
+function parsePriceCents(raw: string): number | null | 'invalid' {
+  const text = raw.trim().replace(',', '.')
+  if (text === '') return null
+  if (!/^\d+(\.\d{1,2})?$/.test(text)) return 'invalid'
+  return Math.round(Number(text) * 100)
 }
 
 function categoryOf(value: string | null | undefined): Category {
@@ -69,6 +78,7 @@ function draftFromRegion(region: Region | null): RegionForm {
     warmth: s?.warmth_level != null ? String(s.warmth_level) : '',
     wash: 'available',
     selected: true,
+    price: '',
   }
 }
 
@@ -97,6 +107,7 @@ export function CapturePage({
     warmth: '',
     wash: 'available',
     selected: true,
+    price: '',
   })
   const [createdNames, setCreatedNames] = useState<string[]>([])
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -133,6 +144,7 @@ export function CapturePage({
       warmth: '',
       wash: 'available',
       selected: true,
+      price: '',
     })
     setCreatedNames([])
     if (inputRef.current) inputRef.current.value = ''
@@ -271,6 +283,10 @@ export function CapturePage({
         return '保暖等级只能是 1–5 的整数，或留空'
       }
     }
+    const priceProblem = parsePriceCents(form.price)
+    if (priceProblem === 'invalid') {
+      return '购买价格必须是非负数字，最多两位小数，或留空'
+    }
     return null
   }
 
@@ -303,6 +319,11 @@ export function CapturePage({
         wash_status: singleForm.wash,
         color: singleForm.color.trim() || undefined,
         warmth_level: singleForm.warmth ? Number(singleForm.warmth) : undefined,
+        price_cents:
+          parsePriceCents(singleForm.price) === 'invalid' ||
+          parsePriceCents(singleForm.price) === null
+            ? undefined
+            : (parsePriceCents(singleForm.price) as number),
       })
       setCreatedNames([singleForm.name.trim()])
       setStep('done')
@@ -352,6 +373,11 @@ export function CapturePage({
               wash_status: form.wash,
               color: form.color.trim() || undefined,
               warmth_level: form.warmth ? Number(form.warmth) : undefined,
+              price_cents:
+                parsePriceCents(form.price) === 'invalid' ||
+                parsePriceCents(form.price) === null
+                  ? undefined
+                  : (parsePriceCents(form.price) as number),
             },
             photo_ids: [region.id],
           }
@@ -726,6 +752,15 @@ function GarmentFields({
           onChange={(event) => onChange({ warmth: event.target.value })}
           inputMode="numeric"
           placeholder="例如：2"
+        />
+      </label>
+      <label className="field">
+        <span>购买价格（元，可留空）</span>
+        <input
+          value={form.price}
+          onChange={(event) => onChange({ price: event.target.value })}
+          inputMode="decimal"
+          placeholder="例如：199.00"
         />
       </label>
       <label className="field">

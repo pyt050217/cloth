@@ -702,3 +702,94 @@ button.danger:disabled {
   opacity: 0.7;
   cursor: default;
 }
+
+/* ---- 每日穿搭与统计（第三轮）---- */
+
+.field.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.plan-card h3 {
+  margin: 0;
+}
+
+.badge-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.modal-card.wide {
+  max-width: 640px;
+}
+
+.garment-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.picker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.picker-item.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.stats-table th,
+.stats-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.stats-table th {
+  color: #52606d;
+  font-weight: 600;
+}
+
+.price-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.price-input {
+  width: 90px;
+  padding: 3px 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.wear-line {
+  font-size: 13px;
+  margin-top: 2px;
+}

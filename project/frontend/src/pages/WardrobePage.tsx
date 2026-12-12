@@ -1,23 +1,63 @@
 import { useEffect, useState } from 'react'
-import { deleteGarment, describeError, listGarments } from '../api/client'
+import {
+  deleteGarment,
+  describeError,
+  garmentSummary,
+  listGarments,
+  updateGarmentPrice,
+} from '../api/client'
 import { Empty, ErrorBanner, Loading } from '../components/Feedback'
 import {
   CATEGORY_LABELS,
   WASH_LABELS,
   type Category,
   type Garment,
+  type GarmentStat,
   type WashStatus,
 } from '../types'
 
 function GarmentCard({
   garment,
+  stat,
   onDelete,
+  onPriceSaved,
   deleting,
 }: {
   garment: Garment
+  stat?: GarmentStat
   onDelete: (garment: Garment) => void
+  onPriceSaved: () => void
   deleting: boolean
 }) {
+  const [editingPrice, setEditingPrice] = useState(false)
+  const [priceInput, setPriceInput] = useState(
+    garment.price_cents === null ? '' : (garment.price_cents / 100).toFixed(2),
+  )
+  const [priceError, setPriceError] = useState<string | null>(null)
+  const [savingPrice, setSavingPrice] = useState(false)
+
+  async function savePrice() {
+    const text = priceInput.trim().replace(',', '.')
+    if (text !== '' && !/^\d+(\.\d{1,2})?$/.test(text)) {
+      setPriceError('价格必须是非负数字，最多两位小数')
+      return
+    }
+    setSavingPrice(true)
+    setPriceError(null)
+    try {
+      await updateGarmentPrice(
+        garment.id,
+        text === '' ? null : Math.round(Number(text) * 100),
+      )
+      setEditingPrice(false)
+      onPriceSaved()
+    } catch (err) {
+      setPriceError(describeError(err))
+    } finally {
+      setSavingPrice(false)
+    }
+  }
+
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [photoFailed, setPhotoFailed] = useState(false)
 
@@ -82,6 +122,63 @@ function GarmentCard({
         >
           {WASH_LABELS[garment.wash_status as WashStatus] ?? garment.wash_status}
         </span>
+
+        <div className="price-line">
+          {editingPrice ? (
+            <div className="row-actions">
+              <input
+                className="price-input"
+                value={priceInput}
+                onChange={(event) => setPriceInput(event.target.value)}
+                placeholder="元"
+                inputMode="decimal"
+              />
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => void savePrice()}
+                disabled={savingPrice}
+              >
+                {savingPrice ? '保存中…' : '保存'}
+              </button>
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => {
+                  setEditingPrice(false)
+                  setPriceError(null)
+                }}
+                disabled={savingPrice}
+              >
+                取消
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => setEditingPrice(true)}
+            >
+              {garment.price_cents === null
+                ? '待填写价格'
+                : `¥${(garment.price_cents / 100).toFixed(2)}`}
+              <span className="muted"> · 修改</span>
+            </button>
+          )}
+          {priceError ? <span className="error-text">{priceError}</span> : null}
+        </div>
+
+        {stat ? (
+          <span className="muted wear-line">
+            穿着 {stat.wear_days} 天
+            {stat.cpw !== null
+              ? ` · CPW ¥${stat.cpw}`
+              : stat.cpw_reason === 'no_price'
+                ? ' · CPW 待填价格'
+                : ' · CPW 尚未穿着'}
+            {stat.last_worn ? ` · 最近 ${stat.last_worn}` : ''}
+          </span>
+        ) : null}
       </div>
     </li>
   )
@@ -97,6 +194,7 @@ export function WardrobePage({
   const [garments, setGarments] = useState<Garment[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [stats, setStats] = useState<Record<string, GarmentStat>>({})
   const [pending, setPending] = useState<Garment | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -105,7 +203,11 @@ export function WardrobePage({
     setLoading(true)
     setError(null)
     try {
-      setGarments(await listGarments())
+      const [own, summary] = await Promise.all([listGarments(), garmentSummary()])
+      setGarments(own)
+      setStats(
+        Object.fromEntries(summary.items.map((item) => [item.garment_id, item])),
+      )
     } catch (err) {
       setError(describeError(err))
     } finally {
@@ -164,6 +266,8 @@ export function WardrobePage({
             <GarmentCard
               key={garment.id}
               garment={garment}
+              stat={stats[garment.id]}
+              onPriceSaved={() => void load()}
               onDelete={(target) => {
                 setDeleteError(null)
                 setPending(target)

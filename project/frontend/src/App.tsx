@@ -10,17 +10,19 @@ import {
 } from './api/client'
 import { ErrorBanner } from './components/Feedback'
 import { CapturePage } from './pages/CapturePage'
+import { DailyOutfitPage } from './pages/DailyOutfitPage'
 import { LoginPage } from './pages/LoginPage'
 import { RecommendPage } from './pages/RecommendPage'
 import { WardrobePage } from './pages/WardrobePage'
 import type { Location, User } from './types'
 
-type Tab = 'wardrobe' | 'capture' | 'recommend'
+type Tab = 'wardrobe' | 'capture' | 'recommend' | 'daily'
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'wardrobe', label: '衣橱' },
   { key: 'capture', label: '添加衣物' },
   { key: 'recommend', label: '今日推荐' },
+  { key: 'daily', label: '每日穿搭' },
 ]
 
 export default function App() {
@@ -156,6 +158,10 @@ export default function App() {
             locations={locations}
             onCreated={() => setRefreshKey((value) => value + 1)}
           />
+        ) : null}
+
+        {tab === 'daily' ? (
+          <DailyOutfitPage locations={locations} />
         ) : null}
 
         {tab === 'recommend' ? (
