@@ -39,7 +39,13 @@ class WeatherResult:
     fetched_at: str | None = None
 
     @classmethod
-    def from_weather(cls, weather: Any) -> "WeatherResult":
+    def from_weather(
+        cls,
+        weather: Any,
+        *,
+        source: str = "open-meteo",
+        fetched_at: str | None = None,
+    ) -> "WeatherResult":
         return cls(
             temperature_c=float(weather.temperature_c),
             apparent_temperature_c=float(weather.apparent_temperature_c),
@@ -49,6 +55,8 @@ class WeatherResult:
             temp_max_c=float(weather.temp_max_c),
             temp_min_c=float(weather.temp_min_c),
             precipitation_probability=int(weather.precipitation_probability),
+            source=source,
+            fetched_at=fetched_at,
         )
 
     def as_dict(self) -> dict[str, Any]:

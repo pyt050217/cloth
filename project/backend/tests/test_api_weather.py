@@ -441,3 +441,94 @@ def test_weather_endpoint_is_sync_so_fastapi_runs_it_in_a_threadpool():
         "改成 async def 会阻塞事件循环。若确实要异步化，"
         "应改用非阻塞客户端或显式 run_in_threadpool。"
     )
+
+
+# ---- 第三轮：按坐标查询（「使用当前位置」）----
+
+
+def _csrf(client) -> dict[str, str]:
+    return {"X-CSRF-Token": client.cookies.get("csrf_token")}
+
+
+def test_coordinate_weather_returns_weather_without_creating_a_location(api):
+    fake = _Counter()
+    _weather_app(api, fake)
+    client, user = _sign_in(api.app, "alice")
+
+    before = client.get("/api/locations").json()["locations"]
+    resp = client.post(
+        "/api/locations/by-coordinates/weather",
+        json={"latitude": 31.2, "longitude": 121.4},
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code == 200
+    assert resp.json()["weather"]["temperature_c"] == 8.4
+    assert resp.json()["coordinates"] == {"latitude": 31.2, "longitude": 121.4}
+    # 不落库：地点数量不变。
+    assert client.get("/api/locations").json()["locations"] == before
+    # 真正调用了上游一次。
+    assert len(fake.calls) == 1
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"latitude": "x", "longitude": 1},
+        {"latitude": 100, "longitude": 1},
+        {"latitude": 1, "longitude": 200},
+        {"latitude": True, "longitude": 1},
+    ],
+)
+def test_coordinate_weather_rejects_bad_coordinates(api, body):
+    fake = _Counter()
+    _weather_app(api, fake)
+    client, _ = _sign_in(api.app, "alice")
+
+    resp = client.post(
+        "/api/locations/by-coordinates/weather", json=body, headers=_csrf(client)
+    )
+
+    assert resp.status_code == 400
+    assert fake.calls == []
+
+
+def test_coordinate_weather_upstream_failure_is_503(api):
+    def boom(lat, lng):
+        raise WeatherUnavailable("timeout")
+
+    _weather_app(api, boom)
+    client, _ = _sign_in(api.app, "alice")
+
+    resp = client.post(
+        "/api/locations/by-coordinates/weather",
+        json={"latitude": 31.2, "longitude": 121.4},
+        headers=_csrf(client),
+    )
+
+    assert resp.status_code == 503
+    assert "weather" not in resp.json()
+
+
+def test_coordinate_weather_requires_a_session(api):
+    resp = api.post(
+        "/api/locations/by-coordinates/weather",
+        json={"latitude": 31.2, "longitude": 121.4},
+    )
+    assert resp.status_code == 403  # CSRF 先于认证
+
+
+def test_coordinate_weather_is_cached_per_user(api):
+    fake = _Counter()
+    _weather_app(api, fake)
+    client, _ = _sign_in(api.app, "alice")
+
+    for _ in range(2):
+        client.post(
+            "/api/locations/by-coordinates/weather",
+            json={"latitude": 31.2, "longitude": 121.4},
+            headers=_csrf(client),
+        )
+
+    assert len(fake.calls) == 1

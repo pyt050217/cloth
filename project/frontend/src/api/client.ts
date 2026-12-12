@@ -403,6 +403,39 @@ export async function createGarment(
 
 // ---- 穿搭生成 ----
 
+export interface WeatherLookup {
+  weather: {
+    temperature_c: number
+    apparent_temperature_c: number
+    precipitation_mm: number
+    wind_speed_kmh: number
+    weather_code: number
+    precipitation_probability: number
+    source: string
+    fetched_at: string | null
+  }
+  coordinates?: { latitude: number; longitude: number }
+}
+
+/** 按已有地点的 id 取天气；未关联坐标时抛出带 missing 的 ApiError。 */
+export async function fetchLocationWeather(
+  locationId: string,
+): Promise<WeatherLookup> {
+  return request<WeatherLookup>('GET', `/api/locations/${locationId}/weather`)
+}
+
+/** 按浏览器坐标临时取一次天气；不落库。 */
+export async function fetchCoordinateWeather(
+  latitude: number,
+  longitude: number,
+): Promise<WeatherLookup> {
+  return sendJson<WeatherLookup>(
+    'POST',
+    '/api/locations/by-coordinates/weather',
+    { latitude, longitude },
+  )
+}
+
 export async function generateOutfits(
   locationId: string,
   activityTag: string,

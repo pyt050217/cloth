@@ -696,3 +696,31 @@ def test_generation_without_manual_weather_keeps_automatic_source(api):
     resp = _generate(client, location)
 
     assert resp.json()["weather"]["source"] == "open-meteo"
+
+
+def test_automatic_weather_reaches_the_model_and_response(api):
+    """自动天气进入 AiInput/Prompt，并原样回到响应（含 source/fetched_at）。"""
+    client, user = _sign_in(api.app, "alice")
+    location = _location(api.app.state.dsn, user["id"])
+    w = _full_wardrobe(api.app.state.dsn, user["id"], location)
+    _app(
+        api,
+        content=_looks((w["top"], w["bottom"])),
+        weather=WeatherResult(
+            temperature_c=7.5,
+            apparent_temperature_c=5.0,
+            precipitation_mm=1.2,
+            wind_speed_kmh=9.0,
+            source="open-meteo",
+            fetched_at="2026-12-12T10:00:00+00:00",
+        ),
+    )
+
+    resp = _generate(client, location, activity_tag="通勤")
+
+    assert resp.status_code == 200, resp.text
+    prompt = api.app.state.ai_client.last_request.messages[-1].content
+    assert "7.5" in prompt and "风速 9.0" in prompt
+    body = resp.json()
+    assert body["weather"]["source"] == "open-meteo"
+    assert body["weather"]["fetched_at"] == "2026-12-12T10:00:00+00:00"

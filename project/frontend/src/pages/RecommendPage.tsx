@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
+  ApiError,
   describeError,
+  fetchCoordinateWeather,
+  fetchLocationWeather,
   generateOutfits,
   listGarmentPhotos,
   listGarments,
@@ -86,41 +89,80 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
     }
   }
 
-  // 选中地点变化时刷新自动天气；失败只记录状态，不伪装成任何天气。
-  useEffect(() => {
-    if (!locationId) return
-    let cancelled = false
+  // 选中地点变化时**立即清空**上一地点的天气，再取新地点的天气；
+  // 用请求序号防止旧请求的迟到响应覆盖新结果（切换地点必须重新获取）。
+  const weatherRequest = useRef(0)
+
+  const loadWeatherForLocation = useCallback(async (id: string) => {
+    const ticket = ++weatherRequest.current
     setAutoStatus('loading')
     setAutoError(null)
     setAutoWeather(null)
-    fetch(`/api/locations/${locationId}/weather`, { credentials: 'include' })
-      .then(async (response) => {
-        if (cancelled) return
-        if (response.status === 404) {
-          setAutoStatus('failed')
-          setAutoError('地点不存在')
-          return
-        }
-        const body = (await response.json().catch(() => null)) as
-          | { weather?: AutoWeather; message?: string }
-          | null
-        if (!response.ok || !body?.weather) {
-          setAutoStatus('failed')
-          setAutoError(body?.message ?? '天气服务不可用')
-          return
-        }
-        setAutoWeather(body.weather)
-        setAutoStatus('ok')
-      })
-      .catch(() => {
-        if (cancelled) return
-        setAutoStatus('failed')
-        setAutoError('网络异常，无法获取天气')
-      })
-    return () => {
-      cancelled = true
+    try {
+      const data = await fetchLocationWeather(id)
+      if (ticket !== weatherRequest.current) return
+      setAutoWeather(data.weather)
+      setAutoStatus('ok')
+    } catch (err) {
+      if (ticket !== weatherRequest.current) return
+      setAutoStatus('failed')
+      if (err instanceof ApiError && err.status === 404) {
+        setAutoError('地点不存在')
+      } else if (
+        err instanceof ApiError &&
+        Array.isArray((err.details as { missing?: unknown })?.missing)
+      ) {
+        setAutoError('该地点未设置经纬度，无法自动获取天气。请补充地点坐标，或切换到「手动输入」。')
+      } else if (err instanceof ApiError && err.status === 503) {
+        setAutoError('天气服务暂时不可用，请稍后重试')
+      } else {
+        setAutoError(describeError(err))
+      }
     }
-  }, [locationId])
+  }, [])
+
+  useEffect(() => {
+    if (!locationId) return
+    void loadWeatherForLocation(locationId)
+  }, [locationId, loadWeatherForLocation])
+
+  // 当前位置：授权后按浏览器坐标**临时**取天气，不写入数据库。
+  const [geoStatus, setGeoStatus] = useState<'idle' | 'loading' | 'denied' | 'error'>(
+    'idle',
+  )
+
+  const useCurrentLocation = useCallback(() => {
+    if (!('geolocation' in navigator)) {
+      setGeoStatus('error')
+      return
+    }
+    setGeoStatus('loading')
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const ticket = ++weatherRequest.current
+          const data = await fetchCoordinateWeather(
+            position.coords.latitude,
+            position.coords.longitude,
+          )
+          if (ticket !== weatherRequest.current) return
+          setAutoWeather(data.weather)
+          setAutoStatus('ok')
+          setAutoError(null)
+          setGeoStatus('idle')
+        } catch (err) {
+          setGeoStatus('error')
+          setAutoStatus('failed')
+          setAutoError(describeError(err))
+        }
+      },
+      (geoError) => {
+        // 用户拒绝或定位失败都不卡页面；手动天气仍然可用。
+        setGeoStatus(geoError.code === geoError.PERMISSION_DENIED ? 'denied' : 'error')
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 },
+    )
+  }, [])
 
   useEffect(() => {
     void loadGarments()
@@ -242,7 +284,7 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
           </div>
 
           {weatherMode === 'auto' ? (
-            <div className="weather-box">
+            <div className="weather-box stack">
               {autoStatus === 'loading' ? <p className="muted">正在获取天气…</p> : null}
               {autoStatus === 'ok' && autoWeather ? (
                 <>
@@ -268,7 +310,35 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
               {autoStatus === 'failed' ? (
                 <p className="notice">
                   自动天气获取失败（{autoError ?? '未知原因'}）。可切换到「手动输入」，
-                  本次推荐将使用你填写的天气。
+                  或使用当前位置重试；本次推荐不会使用任何伪造的天气。
+                </p>
+              ) : null}
+              <div className="row-actions">
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    if (locationId) void loadWeatherForLocation(locationId)
+                  }}
+                  disabled={busy || autoStatus === 'loading' || !locationId}
+                >
+                  重新获取天气
+                </button>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={useCurrentLocation}
+                  disabled={busy || geoStatus === 'loading'}
+                >
+                  {geoStatus === 'loading' ? '正在定位…' : '使用当前位置'}
+                </button>
+              </div>
+              {geoStatus === 'denied' ? (
+                <p className="muted">已取消定位授权，可继续使用地点天气或手动输入。</p>
+              ) : null}
+              {geoStatus === 'error' ? (
+                <p className="muted">
+                  无法获取当前位置（可能未授权、非 HTTPS，或设备不支持）。可继续使用地点天气或手动输入。
                 </p>
               ) : null}
             </div>

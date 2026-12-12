@@ -6,19 +6,61 @@
 - 地点没有坐标 → 返回 `None`（生成照常进行，只是没有天气；AC-14）；
 - 上游不可用 / 数据不可信 → 返回 `None`，**不编造任何天气值**；
 - 有坐标时使用与 `GET /api/locations/{id}/weather` 同一套抓取与解析函数，
-  不复制一份口径。
+  不复制一份口径；
+- 结果带上 `fetched_at`，让推荐页能显示「最近更新时间」。
 
-注意：这里的 provider 不经过 `WeatherCache`。缓存绑定在 `app.state` 与
-HTTP 路由上，而生成接口在一次请求内只取一次天气；30 分钟缓存服务于
-天气页面的重复读取，不改变「失败即降级」的语义。需要共享缓存时由
-调用方注入自己的 provider（测试正是这么做的）。
+缓存说明：生成接口希望「推荐页刚取到的天气」能被复用，而不是再打一次
+上游。`open_meteo_provider` 本身按 `(latitude, longitude)` 使用一个进程内
+缓存（30 分钟），与 `api/weather.py` 的 `WeatherCache` 口径一致；两者
+键空间不同（页面缓存按 user+坐标，provider 只按坐标），但都是「短时间内
+不重复请求上游」。失败结果不进缓存。
 """
 
 from __future__ import annotations
 
+import threading
+import time
+from collections import OrderedDict
+from datetime import datetime, timezone
+
 from app.ai.weather_stub import WeatherResult
 from app.api.weather import WeatherUnavailable, fetch_weather
 from app.core.models import Location
+
+#: 与 `api/weather.py` 一致的 30 分钟 TTL。
+CACHE_TTL_SECONDS = 30 * 60
+#: 缓存最多保留多少个坐标，防止长时间运行无限增长。
+CACHE_MAX_ENTRIES = 256
+
+_lock = threading.Lock()
+_entries: "OrderedDict[tuple[float, float], tuple[float, WeatherResult]]" = (
+    OrderedDict()
+)
+
+
+def _cached(
+    latitude: float, longitude: float
+) -> WeatherResult:
+    key = (round(float(latitude), 4), round(float(longitude), 4))
+    now = time.monotonic()
+    with _lock:
+        hit = _entries.get(key)
+        if hit is not None and hit[0] > now:
+            _entries.move_to_end(key)
+            return hit[1]
+
+    weather = fetch_weather(latitude, longitude)
+    result = WeatherResult.from_weather(
+        weather,
+        source="open-meteo",
+        fetched_at=datetime.now(timezone.utc).isoformat(),
+    )
+    with _lock:
+        _entries[key] = (now + CACHE_TTL_SECONDS, result)
+        _entries.move_to_end(key)
+        while len(_entries) > CACHE_MAX_ENTRIES:
+            _entries.popitem(last=False)
+    return result
 
 
 def open_meteo_provider(location: Location) -> WeatherResult | None:
@@ -27,10 +69,15 @@ def open_meteo_provider(location: Location) -> WeatherResult | None:
         return None
     assert location.latitude is not None and location.longitude is not None
     try:
-        weather = fetch_weather(location.latitude, location.longitude)
+        return _cached(location.latitude, location.longitude)
     except WeatherUnavailable:
         return None
-    return WeatherResult.from_weather(weather)
 
 
-__all__ = ["open_meteo_provider"]
+def clear_cache() -> None:
+    """清空进程内缓存（测试用）。"""
+    with _lock:
+        _entries.clear()
+
+
+__all__ = ["CACHE_MAX_ENTRIES", "CACHE_TTL_SECONDS", "clear_cache", "open_meteo_provider"]

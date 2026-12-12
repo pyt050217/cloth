@@ -329,6 +329,59 @@ def location_weather(
     return {"weather": fetched.as_dict()}
 
 
+#: 「使用当前位置」只做一次性查询，不落库。用 POST 把坐标放进请求体，
+#: 避免经纬度出现在 URL 历史里（与 D4「不把坐标写日志」一致）。
+@router.post("/by-coordinates/weather")
+async def coordinate_weather(
+    request: Request,
+    current: CurrentUser = Depends(current_user),
+) -> dict[str, Any]:
+    """按浏览器提供的坐标临时取一次天气；**不写入任何地点行**。
+
+    用户拒绝定位 / 坐标非法 / 上游失败都有明确错误，不伪造天气。
+    """
+    try:
+        body = await request.json()
+    except Exception:  # noqa: BLE001
+        raise ApiError(ERROR_VALIDATION, "请求体必须是 JSON 对象") from None
+    if not isinstance(body, dict):
+        raise ApiError(ERROR_VALIDATION, "请求体必须是 JSON 对象")
+
+    latitude = body.get("latitude")
+    longitude = body.get("longitude")
+    problems: dict[str, str] = {}
+    if isinstance(latitude, bool) or not isinstance(latitude, (int, float)):
+        problems["latitude"] = "latitude 必须是数字"
+    if isinstance(longitude, bool) or not isinstance(longitude, (int, float)):
+        problems["longitude"] = "longitude 必须是数字"
+    if not problems:
+        if not -90 <= float(latitude) <= 90:
+            problems["latitude"] = "latitude 必须在 -90–90 之间"
+        if not -180 <= float(longitude) <= 180:
+            problems["longitude"] = "longitude 必须在 -180–180 之间"
+    if problems:
+        raise ApiError(
+            ERROR_VALIDATION, "坐标不符合要求", details={"invalid": problems}
+        )
+
+    try:
+        fetched = _cache(request).get(
+            current.user.id,
+            float(latitude),
+            float(longitude),
+            fetcher=lambda lat, lng: _fetcher(request)(lat, lng),
+        )
+    except WeatherUnavailable:
+        raise ApiError(
+            ERROR_WEATHER_UNAVAILABLE, "天气服务不可用，请稍后重试"
+        ) from None
+
+    return {
+        "weather": fetched.as_dict(),
+        "coordinates": {"latitude": float(latitude), "longitude": float(longitude)},
+    }
+
+
 __all__ = [
     "WeatherCache",
     "WeatherUnavailable",
