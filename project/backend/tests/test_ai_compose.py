@@ -233,8 +233,9 @@ def test_empty_candidate_set_rejects_any_id():
 
 
 def test_incomplete_look_is_rejected_by_core():
+    # D23：上衣+下装已合法；只有上衣才是不完整结构。
     with pytest.raises(LookViolation) as exc:
-        _compose(_parsed(("top-1", "bottom-1")))
+        _compose(_parsed(("top-1",)))
 
     assert exc.value.reason == "incomplete_look"
 
@@ -473,7 +474,7 @@ def test_format_errors_are_not_converted_to_empty_results():
 
 def test_look_violation_keeps_the_core_reason_for_api_mapping():
     with pytest.raises(LookViolation) as exc:
-        _compose(_parsed(("top-1", "bottom-1")))
+        _compose(_parsed(("top-1",)))
 
     assert exc.value.reason == "incomplete_look"
     assert exc.value.look_index == 0

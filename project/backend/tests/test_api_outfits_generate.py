@@ -430,7 +430,8 @@ def test_illegal_category_combination_maps_to_502(api):
     client, user = _sign_in(api.app, "alice")
     location = _location(api.app.state.dsn, user["id"])
     w = _full_wardrobe(api.app.state.dsn, user["id"], location)
-    _app(api, content=_looks((w["top"], w["bottom"])))
+    # D23：上衣+下装已合法；只有上衣才是不完整结构。
+    _app(api, content=_looks((w["top"],)))
 
     resp = _generate(client, location)
 

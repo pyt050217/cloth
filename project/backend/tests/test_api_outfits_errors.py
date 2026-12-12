@@ -112,7 +112,8 @@ def test_look_violation_maps_to_502(api):
             {
                 "looks": [
                     {
-                        "garment_ids": [garments["top"], garments["bottom"]],
+                        # D23：上衣+下装已合法；只有上衣才是不完整结构。
+                        "garment_ids": [garments["top"]],
                         "reason": "x",
                     }
                 ]

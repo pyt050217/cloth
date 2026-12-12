@@ -1,6 +1,6 @@
-"""T1.3 Look 结构与 ID 白名单（MVD R2 / R3 / D7）。
+"""T1.3 Look 结构与 ID 白名单（MVD R2 / R3 / D15 / D23）。
 
-- 结构：上衣+下装+鞋，或连衣裙+鞋。
+- 结构（D23，2026-12-12 起鞋子可选）：上衣+下装（+可选鞋），或连衣裙（+可选鞋）。
 - 任一 ID 不在候选集 → **整份拒绝**，返回违规 ID 与套序号。
 - 代码里不得存在「过滤非法 ID 后继续」的返回形态。
 - 缺项由规则引擎在调用前算出，写入 insufficient_note。
@@ -163,6 +163,7 @@ def test_malformed_item_shape_is_rejected():
 
 
 def test_missing_categories_are_named_in_insufficient_note():
+    """只有上衣：分体路线缺下装；鞋不是缺项（D23 鞋子可选）。"""
     candidates = {"top-1": Category.TOP}
 
     note = compute_insufficient_note(candidates)
@@ -170,7 +171,7 @@ def test_missing_categories_are_named_in_insufficient_note():
     assert note is not None
     assert note.startswith(INSUFFICIENT_NOTE_PREFIX)
     assert "下装" in note
-    assert "鞋" in note
+    assert "鞋" not in note
 
 
 def test_complete_separates_route_does_not_mention_dress():
@@ -192,32 +193,29 @@ def test_complete_dress_route_does_not_mention_top_or_bottom():
 
 
 def test_both_routes_incomplete_names_each_route_separately():
-    """两条路线都不完整：分别在各自路线下说缺什么，不合并成四个必需品类。"""
-    candidates = {"top-1": Category.TOP, "dress-1": Category.DRESS}
+    """两条路线都不完整：分别在各自路线下说缺什么，不合并成同一组必需品类。"""
+    # 只有上衣：分体路线缺下装，连衣裙路线缺连衣裙。
+    candidates = {"top-1": Category.TOP}
 
     note = compute_insufficient_note(candidates)
 
     assert note is not None
-    # 分体路线缺下装和鞋；连衣裙路线缺鞋。
     separates, dress = note.split("；连衣裙路线")
-    assert "下装" in separates and "鞋" in separates
+    assert "下装" in separates
     assert "上衣" not in separates
-    assert "鞋" in dress
-    # 不得把四个品类当成同一组必需项。
+    assert "鞋" not in note
+    assert "连衣裙" in dress
+    # 不得把品类当成同一组必需项。
     required_part = note.split("；")[0]
     assert "连衣裙" not in required_part
 
 
 def test_only_dress_present_reports_both_routes():
-    """只有连衣裙：分体路线缺上衣/下装/鞋，连衣裙路线缺鞋，分别列出。"""
+    """只有连衣裙：分体路线缺上衣/下装；连衣裙路线本已成立，不提示缺鞋。"""
     candidates = {"dress-1": Category.DRESS}
 
-    note = compute_insufficient_note(candidates)
-
-    assert note is not None
-    separates, dress = note.split("；连衣裙路线")
-    assert "上衣" in separates and "下装" in separates and "鞋" in separates
-    assert "鞋" in dress
+    # 连衣裙路线「连衣裙（+可选鞋）」成立 → 不应报缺项。
+    assert compute_insufficient_note(candidates) is None
 
 
 def test_empty_candidates_name_both_routes_separately():
@@ -225,6 +223,71 @@ def test_empty_candidates_name_both_routes_separately():
 
     assert note is not None
     separates, dress = note.split("；连衣裙路线")
-    assert "上衣" in separates and "下装" in separates and "鞋" in separates
+    assert "上衣" in separates and "下装" in separates
+    assert "鞋" not in note
     assert "连衣裙" not in separates
-    assert "连衣裙" in dress and "鞋" in dress
+    assert "连衣裙" in dress
+
+
+# ---- D23（2026-12-12）：鞋子可选 ----
+
+
+@pytest.mark.parametrize(
+    "entries",
+    [
+        ((Category.TOP, "top-1"), (Category.BOTTOM, "bottom-1")),
+        (
+            (Category.TOP, "top-1"),
+            (Category.BOTTOM, "bottom-1"),
+            (Category.SHOES, "shoes-1"),
+        ),
+        ((Category.DRESS, "dress-1"),),
+        ((Category.DRESS, "dress-1"), (Category.SHOES, "shoes-1")),
+    ],
+)
+def test_legal_looks_without_requiring_shoes(entries):
+    """上衣+下装、连衣裙均可成立；鞋可有可无。"""
+    looks = parse_looks(_raw(*entries), CANDIDATES)
+
+    assert len(looks) == 1
+    assert {item.category for item in looks[0].items} == {c for c, _ in entries}
+
+
+@pytest.mark.parametrize(
+    "entries, reason",
+    [
+        (((Category.TOP, "top-1"),), "incomplete_look"),  # 只有上衣
+        (((Category.BOTTOM, "bottom-1"),), "incomplete_look"),  # 只有下装
+        (((Category.SHOES, "shoes-1"),), "invalid_structure"),  # 只有鞋
+        # 连衣裙 + 上衣：混搭两条路线，拒绝。
+        (
+            ((Category.DRESS, "dress-1"), (Category.TOP, "top-1")),
+            "invalid_structure",
+        ),
+        # 上衣 + 下装 + 连衣裙：同样混搭。
+        (
+            (
+                (Category.TOP, "top-1"),
+                (Category.BOTTOM, "bottom-1"),
+                (Category.DRESS, "dress-1"),
+            ),
+            "invalid_structure",
+        ),
+    ],
+)
+def test_illegal_looks_are_rejected(entries, reason):
+    with pytest.raises(LookViolation) as exc:
+        parse_looks(_raw(*entries), CANDIDATES)
+
+    assert exc.value.reason == reason
+
+
+def test_shoes_are_not_reported_as_a_missing_category():
+    """没有鞋也能生成合法穿搭，缺项说明不得把鞋列为必需。"""
+    candidates = {"top-1": Category.TOP, "bottom-1": Category.BOTTOM}
+
+    assert compute_insufficient_note(candidates) is None
+
+
+def test_dress_alone_needs_no_shoes_or_top_or_bottom():
+    assert compute_insufficient_note({"dress-1": Category.DRESS}) is None

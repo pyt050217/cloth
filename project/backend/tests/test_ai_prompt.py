@@ -533,3 +533,9 @@ def test_parser_does_not_call_the_client():
     assert "DeepSeekClient" not in source
     assert "FakeClient" not in source
     assert "urllib" not in source
+
+
+def test_system_prompt_marks_shoes_as_optional():
+    """D23（2026-12-12）：鞋是可选单品，分体路线不强制要求鞋。"""
+    assert "可选" in SYSTEM_PROMPT
+    assert "没有也可以" in SYSTEM_PROMPT or "可选鞋" in SYSTEM_PROMPT

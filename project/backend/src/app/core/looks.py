@@ -1,8 +1,13 @@
-"""Look 结构与 ID 白名单（MVD R2 / R3 / D7，PRD v2 §3.3）。
+"""Look 结构与 ID 白名单（MVD R2 / R3 / D15 / D23，PRD v2 §3.3）。
+
+合法结构（MVD D23，2026-12-12 起鞋子可选）：
+
+- 上衣 + 下装（+ 可选鞋）
+- 连衣裙（+ 可选鞋）
 
 严格模式：任何一个非法 ID 都让**整份结果**被拒绝；本模块不提供
 「过滤后继续」的返回值，调用方无从拿到部分结果。
-缺项说明只依据候选集本身的品类构成，不依赖模型输出。
+缺项说明只依据候选集本身的品类构成，不依赖模型输出；鞋不作为缺项报告。
 """
 
 from __future__ import annotations
@@ -30,7 +35,6 @@ class LookViolation(ValueError):
     no_looks / too_many_looks / malformed_response / out_of_candidate_set /
     category_mismatch / incomplete_look / invalid_structure / duplicate_garment。
     """
-
     def __init__(
         self,
         reason: str,
@@ -99,24 +103,44 @@ def _check_ids_and_categories(
 
 
 def _check_structure(items: tuple[LookItem, ...], look_index: int) -> None:
+    """校验一套穿搭的结构（MVD D23，2026-12-12 起鞋子可选）。
+
+    合法结构（鞋**可选**，不是必需项）：
+
+    - 分体：上衣 + 下装（+ 可选鞋）
+    - 连衣裙（+ 可选鞋）
+
+    不允许：只有上衣 / 只有下装 / 只有鞋 / 只有配饰（配饰不在品类白名单里）。
+    同一套内不得重复同一件衣物，也不得把两条路线混在一起
+    （连衣裙 + 上衣 / 下装属于混搭，拒绝）。
+    """
     ids = tuple(i.garment_id for i in items)
     if len(set(ids)) != len(ids):
         raise LookViolation("duplicate_garment", look_index)
 
     categories = [i.category for i in items]
+    present = set(categories)
+    shoes = Category.SHOES in present
+    without_shoes = present - {Category.SHOES}
 
-    has_dress = Category.DRESS in categories
-    if has_dress:
-        if len(items) != 2 or sorted(categories) != sorted(
-            [Category.DRESS, Category.SHOES]
+    # 连衣裙路线：只能有连衣裙，外加可选的鞋；不得再叠上衣/下装。
+    if Category.DRESS in present:
+        if without_shoes == {Category.DRESS} and len(items) == len(without_shoes) + (
+            1 if shoes else 0
         ):
-            raise LookViolation("invalid_structure", look_index)
+            return
+        raise LookViolation("invalid_structure", look_index)
+
+    # 分体路线：必须同时有上衣与下装，鞋可选；不得出现第三个品类。
+    if without_shoes == {Category.TOP, Category.BOTTOM} and len(items) == len(
+        without_shoes
+    ) + (1 if shoes else 0):
         return
 
-    if len(items) != 3 or sorted(categories) != sorted(
-        [Category.TOP, Category.BOTTOM, Category.SHOES]
-    ):
-        raise LookViolation("incomplete_look", look_index)
+    # 只剩上衣 / 只剩下装 / 只有鞋（without_shoes 为空）/ 其它组合。
+    if not without_shoes:
+        raise LookViolation("invalid_structure", look_index)
+    raise LookViolation("incomplete_look", look_index)
 
 
 def parse_looks(
@@ -152,22 +176,20 @@ def parse_looks(
 def compute_insufficient_note(candidates: Mapping[str, Category]) -> str | None:
     """按候选集品类构成给出缺项说明；任一路线可行时返回 `None`。
 
-    合法结构是 OR 关系（PRD v2 §3.3，项目负责人 2026-12-10 确认）：
-    分体路线「上衣+下装+鞋」，连衣裙路线「连衣裙+鞋」。
-    两条路线都不完整时，分别说明各路线还缺什么，不把四个品类
-    合并成同一组「必需项」。
+    合法结构是 OR 关系（MVD D15 / D23，2026-12-12 起鞋子可选）：
+    分体路线「上衣 + 下装（+ 可选鞋）」，连衣裙路线「连衣裙（+ 可选鞋）」。
+    鞋不作为缺项报告——没有鞋仍可生成合法穿搭。
+    两条路线都不完整时，分别说明各路线还缺什么，不把品类合并成同一组必需项。
     """
     present = set(candidates.values())
 
     separates_missing = [
         category
-        for category in (Category.TOP, Category.BOTTOM, Category.SHOES)
+        for category in (Category.TOP, Category.BOTTOM)
         if category not in present
     ]
     dress_missing = [
-        category
-        for category in (Category.DRESS, Category.SHOES)
-        if category not in present
+        category for category in (Category.DRESS,) if category not in present
     ]
 
     if not separates_missing or not dress_missing:
