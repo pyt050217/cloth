@@ -5,6 +5,7 @@ import {
   listGarments,
 } from '../api/client'
 import { Empty, ErrorBanner, Loading } from '../components/Feedback'
+import { SuggestionThumb } from '../components/SuggestionThumb'
 import type { Garment, ShoppingSuggestion } from '../types'
 
 /** 建议类别 → 现有衣物类别（裤子/裙子都对应 bottom）。 */
@@ -74,23 +75,32 @@ export function ShoppingAdvisorPage() {
     const owned = garments.filter((g) => matchesGarment(suggestion, g))
     return (
       <li key={key} className="card suggestion-card">
-        <div className="row-between">
-          <h3>{suggestion.name}</h3>
-          <span
-            className={
-              suggestion.priority === '优先补充'
-                ? 'badge badge-warn'
-                : 'badge badge-ok'
-            }
-          >
-            {suggestion.priority}
-          </span>
-        </div>
-        <div className="suggestion-meta">
-          <span>{suggestion.category_label}</span>
-          <span>· {suggestion.color}</span>
-          <span>· 保暖 {suggestion.warmth_level}/5</span>
-          <span>· {suggestion.fit}版型</span>
+        <div className="suggestion-head">
+          <SuggestionThumb
+            category={suggestion.category}
+            color={suggestion.color}
+            name={suggestion.name}
+          />
+          <div className="suggestion-headline">
+            <div className="row-between">
+              <h3>{suggestion.name}</h3>
+              <span
+                className={
+                  suggestion.priority === '优先补充'
+                    ? 'badge badge-warn'
+                    : 'badge badge-ok'
+                }
+              >
+                {suggestion.priority}
+              </span>
+            </div>
+            <div className="chip-row">
+              <span className="badge badge-soft">{suggestion.category_label}</span>
+              <span className="badge badge-soft">{suggestion.color}</span>
+              <span className="badge badge-soft">保暖 {suggestion.warmth_level}/5</span>
+              <span className="badge badge-soft">{suggestion.fit}版型</span>
+            </div>
+          </div>
         </div>
         <p className="reason">{suggestion.reason}</p>
         <p className="muted">衣橱缺口：{suggestion.gap}</p>
@@ -152,8 +162,7 @@ export function ShoppingAdvisorPage() {
       </div>
 
       <p className="muted">
-        基于你本人衣橱的类别、颜色、保暖与版型分布，给出值得补充的衣物建议；
-        不涉及具体品牌或商品链接。
+        图形是按类别与颜色生成的示意，不是真实商品照片；不涉及品牌或商品链接。
       </p>
 
       <ErrorBanner message={error} onRetry={() => void load()} />

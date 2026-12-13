@@ -5,10 +5,10 @@ import {
   fetchCoordinateWeather,
   fetchLocationWeather,
   generateOutfits,
-  listGarmentPhotos,
   listGarments,
 } from '../api/client'
 import { Empty, ErrorBanner, Loading } from '../components/Feedback'
+import { useGarmentVisuals, categoryInitial } from '../hooks/useGarmentVisuals'
 import {
   ACTIVITY_TAGS,
   CATEGORY_LABELS,
@@ -50,7 +50,6 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<GenerateResult | null>(null)
   const [garments, setGarments] = useState<Garment[]>([])
-  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({})
   const [elapsed, setElapsed] = useState<number | null>(null)
 
   const [weatherMode, setWeatherMode] = useState<WeatherMode>('auto')
@@ -69,21 +68,7 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
 
   async function loadGarments() {
     try {
-      const own = await listGarments()
-      setGarments(own)
-      const entries = await Promise.all(
-        own.map(async (garment) => {
-          try {
-            const photos = await listGarmentPhotos(garment.id)
-            return photos[0] ? [garment.id, photos[0].url] : null
-          } catch {
-            return null
-          }
-        }),
-      )
-      const next: Record<string, string> = {}
-      for (const entry of entries) if (entry) next[entry[0]] = entry[1]
-      setPhotoUrls(next)
+      setGarments(await listGarments())
     } catch {
       // 名称/图片只是展示增强；失败不影响推荐结果本身。
     }
@@ -168,7 +153,11 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
     void loadGarments()
   }, [])
 
+  const { visuals } = useGarmentVisuals(garments)
   const byId = new Map(garments.map((garment) => [garment.id, garment]))
+  const photoById = new Map(
+    visuals.map((visual) => [visual.garment.id, visual.photoUrl]),
+  )
 
   function buildManualWeather(): ManualWeather | null | 'invalid' {
     const temp = Number(manual.temperature.replace(',', '.'))
@@ -455,36 +444,50 @@ export function RecommendPage({ locations }: { locations: Location[] }) {
             <ul className="look-list">
               {result.looks.map((look, index) => (
                 <li key={index} className="card look-card">
-                  <h3>方案 {index + 1}</h3>
-                  <ul className="look-items">
+                  <div className="look-card-head">
+                    <h3>方案 {index + 1}</h3>
+                    <p className="look-reason">{look.reason}</p>
+                  </div>
+                  <ul className="look-photo-grid">
                     {look.items.map((item) => {
                       const garment = byId.get(item.garment_id)
-                      const photo = photoUrls[item.garment_id]
+                      const photo = photoById.get(item.garment_id) ?? null
                       return (
-                        <li key={item.garment_id} className="look-item">
-                          {photo ? (
-                            <img
-                              className="look-thumb"
-                              src={photo}
-                              alt={garment?.name ?? '衣物照片'}
-                              loading="lazy"
-                            />
-                          ) : (
-                            <span className="look-thumb look-thumb-empty" />
-                          )}
-                          <span className="look-category">
-                            {CATEGORY_LABELS[item.category as Category] ??
-                              item.category}
+                        <li key={item.garment_id} className="look-photo-item">
+                          <div className="look-photo-frame">
+                            {photo ? (
+                              <img
+                                src={photo}
+                                alt={garment?.name ?? '衣物照片'}
+                                loading="lazy"
+                              />
+                            ) : (
+                              <span className="photo-placeholder">
+                                {categoryInitial(item.category)}
+                              </span>
+                            )}
+                          </div>
+                          <div className="look-photo-meta">
+                            <span className="badge badge-soft">
+                              {CATEGORY_LABELS[item.category as Category] ??
+                                item.category}
+                            </span>
+                            {garment?.color ? (
+                              <span className="badge badge-soft">{garment.color}</span>
+                            ) : null}
+                            {garment?.warmth_level ? (
+                              <span className="badge badge-soft">
+                                保暖 {garment.warmth_level}
+                              </span>
+                            ) : null}
+                          </div>
+                          <span className="look-photo-name">
+                            {garment?.name ?? '（衣橱中未找到）'}
                           </span>
-                          <span>{garment?.name ?? '（衣橱中未找到）'}</span>
-                          {garment?.color ? (
-                            <span className="muted">{garment.color}</span>
-                          ) : null}
                         </li>
                       )
                     })}
                   </ul>
-                  <p className="reason">{look.reason}</p>
                 </li>
               ))}
             </ul>

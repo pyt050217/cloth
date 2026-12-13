@@ -817,3 +817,338 @@ button.danger:disabled {
   font-size: 13px;
   color: #52606d;
 }
+
+/* ---- 图片优先 UI（2.0）---- */
+
+.badge-soft {
+  background: #eef2f7;
+  color: #3e4c59;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 12px;
+}
+
+.garment-subline {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.garment-photo {
+  border: none;
+  padding: 0;
+  border-radius: 0;
+  position: relative;
+  width: 100%;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.garment-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #fff3e0;
+  color: #9a5b00;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 12px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 40;
+}
+
+.modal-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 20px;
+  width: min(520px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-card {
+  width: min(720px, 100%);
+}
+
+.detail-photos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detail-photo-main {
+  width: 100%;
+  max-height: 46vh;
+  object-fit: contain;
+  background: #f0f2f5;
+  border-radius: 10px;
+}
+
+.detail-thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+
+.detail-thumb {
+  padding: 2px;
+  border-radius: 8px;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+.detail-thumb.active {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px #bfd3fb;
+}
+
+.detail-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.price-input {
+  width: 110px;
+}
+
+/* 推荐页：图片优先的穿搭卡 */
+
+.look-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.look-reason {
+  color: #3e4c59;
+}
+
+.look-photo-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.look-photo-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.look-photo-frame {
+  aspect-ratio: 3 / 4;
+  background: #f0f2f5;
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.look-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.look-photo-meta {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.look-photo-name {
+  font-size: 14px;
+}
+
+/* 购衣建议 */
+
+.suggestion-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.suggestion-headline {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.suggestion-thumb {
+  width: 108px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+}
+
+.suggestion-thumb svg {
+  width: 100%;
+  height: auto;
+}
+
+.suggestion-thumb-label {
+  font-size: 11px;
+  color: #7b8794;
+}
+
+/* 虚拟试穿 */
+
+.tryon-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tryon-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.tryon-side {
+  align-self: start;
+}
+
+.tryon-stage {
+  padding: 0;
+  overflow: hidden;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+
+.tryon-stage canvas {
+  flex: 1;
+  min-height: 400px;
+  touch-action: none;
+}
+
+.tryon-hint {
+  padding: 8px 12px;
+  border-top: 1px solid #edf0f3;
+}
+
+.tryon-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tryon-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 6px;
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+}
+
+.tryon-thumb {
+  width: 108px;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+
+.tryon-thumb.active {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px #bfd3fb;
+}
+
+.tryon-thumb img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.tryon-thumb-fallback {
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  background: #f0f2f5;
+  color: #9aa5b1;
+  font-size: 26px;
+  width: 100%;
+}
+
+.tryon-thumb-label {
+  font-size: 12px;
+  padding: 4px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .tryon-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .tryon-stage canvas {
+    min-height: 360px;
+  }
+
+  .suggestion-head {
+    flex-direction: column;
+  }
+
+  .suggestion-thumb {
+    width: 84px;
+  }
+}
+
+/* 窄屏：标签页横向滚动，不竖排断字 */
+.tabs {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.tryon-strip {
+  flex-wrap: nowrap;
+}
+
+.tryon-strip > li {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 860px) {
+  .tryon-thumb {
+    width: 92px;
+  }
+}
