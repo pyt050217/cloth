@@ -188,6 +188,7 @@ def _cmd_check() -> int:
     return EXIT_OK
 
 
+
 def build_parser() -> argparse.ArgumentParser:
     """构造命令行解析器。无子命令时启动开发服务器。"""
     parser = argparse.ArgumentParser(
@@ -247,7 +248,19 @@ def main(
 
     if args.command == "serve":
         return _cmd_serve(args.host, args.port)
-    return _cmd_serve(args.host, args.port)
+    # 部署平台：默认无子命令时监听 0.0.0.0:$PORT（容器里必须外部可达）。
+    host = args.host
+    port = args.port
+    if os.environ.get("PORT") and args.host == "127.0.0.1":
+        host = "0.0.0.0"
+    env_port = (os.environ.get("PORT") or "").strip()
+    if env_port and args.port == 8000:
+        try:
+            port = int(env_port)
+        except ValueError:
+            print(f"PORT 不是合法端口：{env_port!r}", file=sys.stderr)
+            return EXIT_ERROR
+    return _cmd_serve(host, port)
 
 
 if __name__ == "__main__":

@@ -66,10 +66,13 @@ from app.db.photo_batches import (
     set_region_crop_path,
 )
 from app.db.file_deletions import enqueue
+from app.logging_setup import get_logger
 from app.storage.images import InvalidImage, crop_image, normalize_image
 from app.storage.photos import PhotoStorage, UnsafePath
 
 router = APIRouter(prefix="/api/photos", tags=["photos"])
+
+_log = get_logger()
 
 #: 契约 §2：单次上传合计 ≤ 20 MB。
 MAX_TOTAL_UPLOAD_BYTES = 20 * 1024 * 1024
@@ -218,6 +221,7 @@ def _read_uploads(files: list[UploadFile]) -> list[tuple[bytes, str]]:
     for upload in files:
         data = upload.file.read(MAX_SINGLE_BYTES + 1)
         if len(data) > MAX_SINGLE_BYTES:
+            _log.warning("photo upload rejected: single file over 5 MB")
             raise ApiError(
                 ERROR_VALIDATION,
                 "单张图片超过 5 MB 上限",
@@ -225,6 +229,7 @@ def _read_uploads(files: list[UploadFile]) -> list[tuple[bytes, str]]:
             )
         total += len(data)
         if total > MAX_TOTAL_UPLOAD_BYTES:
+            _log.warning("photo upload rejected: batch over 20 MB")
             raise ApiError(
                 ERROR_PAYLOAD_TOO_LARGE,
                 "本次上传合计超过 20 MB 上限",
@@ -377,8 +382,10 @@ def _call_model(
         response = client.detect(vision_request)
     except VisionUnavailable:
         # 上游异常的文本可能含响应片段；不回显，统一给固定文案。
+        _log.warning("vision model unavailable during detect")
         raise ApiError(ERROR_MODEL_UNAVAILABLE, "识别服务暂不可用，请稍后重试") from None
     except InvalidVisionResponse:
+        _log.warning("vision model returned an invalid response")
         raise ApiError(ERROR_MODEL_OUTPUT_INVALID, "识别结果不可用，请重试") from None
 
     sizes = [ImageSize(width=image.width, height=image.height) for image in batch.images]

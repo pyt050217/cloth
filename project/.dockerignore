@@ -1,0 +1,51 @@
+# Docker 构建上下文排除清单（部署根目录是 project/）。
+# 与 .deployignore 有意不同：这里必须显式保留 frontend/dist 之外的构建输入，
+# 同时把真实用户照片、本地环境与运行时文件挡在镜像之外。
+
+# 版本控制与本地环境
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.mypy_cache
+.ruff_cache
+node_modules
+frontend/node_modules
+
+# 前端构建产物：镜像里由多阶段构建重新生成，不复制本地 dist
+frontend/dist
+
+# 密钥与本地配置（保留 .env.example 模板）
+.env
+.env.local
+.env.development
+.env.production
+.env.staging
+.env.test
+backend/.env
+backend/.env.local
+backend/.env.development
+backend/.env.production
+backend/.env.staging
+backend/.env.test
+
+# 真实用户照片与运行日志：绝不进入镜像
+backend/var/
+backend/logs/
+*.log
+
+# 本地数据库与临时文件
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
+tmp/
+.tmp/
+
+# 平台部署元数据（入口脚本与 Dockerfile 由 COPY 显式指名，不经此处）
+.deploy.json
+.deployignore

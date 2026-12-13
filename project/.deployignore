@@ -1,0 +1,51 @@
+# 部署源码包排除清单（appdeploy 上传前按 gitignore 风格过滤）。
+# 注意：工具不支持 ! 取反，也不支持行末注释——每行只写一个模式。
+
+# 版本控制与本地环境
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.mypy_cache
+.ruff_cache
+node_modules
+frontend/dist
+frontend/node_modules
+
+# 密钥与本地配置；.env.example 是模板、允许上传。
+# 工具不支持 ! 取反，所以逐条列出常见的真实 .env 文件，而不是用 .env.*
+.env
+.env.local
+.env.development
+.env.production
+.env.staging
+.env.test
+.env.secret
+backend/.env
+backend/.env.local
+backend/.env.development
+backend/.env.production
+backend/.env.staging
+backend/.env.test
+backend/.env.secret
+
+# 真实用户照片与运行期文件：绝不进入源码包
+backend/var/
+backend/logs/
+backend/*.log
+
+# 本地数据库导出与临时文件
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
+tmp/
+.tmp/
+
+# 平台部署元数据；Dockerfile 与入口脚本必须保留
+.deploy.json
+.deployignore

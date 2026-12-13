@@ -24,6 +24,8 @@ ERROR_CSRF = "csrf_failed"
 ERROR_PAYLOAD_TOO_LARGE = "payload_too_large"
 #: 新建衣物无照片，或删除后剩 0 张（MVD 1.6 P3 已批准）。
 ERROR_PHOTO_REQUIRED = "photo_required"
+#: 模型接口被按访客限流（部署准备：成本保护）。
+ERROR_RATE_LIMITED = "rate_limited"
 
 #: 契约内的固定集合。
 ERROR_CODES = frozenset(
@@ -39,6 +41,7 @@ ERROR_CODES = frozenset(
         ERROR_CSRF,
         ERROR_PAYLOAD_TOO_LARGE,
         ERROR_PHOTO_REQUIRED,
+        ERROR_RATE_LIMITED,
     }
 )
 
@@ -54,6 +57,7 @@ STATUS_BY_CODE = {
     ERROR_WEATHER_UNAVAILABLE: 503,
     ERROR_PAYLOAD_TOO_LARGE: 413,
     ERROR_PHOTO_REQUIRED: 422,
+    ERROR_RATE_LIMITED: 429,
 }
 
 
