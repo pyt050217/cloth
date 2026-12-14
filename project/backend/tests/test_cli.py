@@ -15,7 +15,7 @@ def test_help_lists_all_subcommands(capsys):
 
     assert exc.value.code == 0
     out = capsys.readouterr().out
-    for name in ("init-db", "db-check", "serve", "check", "backup-db"):
+    for name in ("init-db", "db-check", "serve", "check", "backup-db", "restore-db"):
         assert name in out
 
 
@@ -206,19 +206,29 @@ def test_backup_db_runs_when_pending_and_reports_path(monkeypatch, capsys, tmp_p
 
     target = tmp_path / "dump.sql"
     target.write_text("CREATE TABLE x();", encoding="utf-8")
+    sentinel_run = []
+
+    def fake_run(_url, _dir):
+        sentinel_run.append((_url, _dir))
+        return BackupResult(
+            path=target,
+            bytes_written=17,
+            pending=("007_x.sql",),
+            tables=("garments",),
+            row_counts={"garments": 0},
+            sha256="a" * 64,
+        )
 
     code = cli._cmd_backup_db(
-        str(tmp_path),
-        pending=lambda _url: True,
-        run=lambda _url, _dir: BackupResult(
-            path=target, bytes_written=17, pending=("007_x.sql",)
-        ),
+        str(tmp_path), pending=lambda _url: True, run=fake_run
     )
 
     out = capsys.readouterr().out
     assert code == cli.EXIT_OK
+    assert sentinel_run == [("postgresql://u:p@127.0.0.1:5432/ai_wardrobe", str(tmp_path))]
     assert "backup-db 完成" in out
     assert "007_x.sql" in out
+    assert "a" * 16 in out
 
 
 def test_backup_db_failure_hides_password(monkeypatch, capsys, tmp_path):
@@ -227,7 +237,7 @@ def test_backup_db_failure_hides_password(monkeypatch, capsys, tmp_path):
     from app.db.backup import BackupError
 
     def failing(_url, _dir):
-        raise BackupError("pg_dump failed with " + dsn)
+        raise BackupError("backup failed with " + dsn)
 
     code = cli._cmd_backup_db(
         str(tmp_path), pending=lambda _url: True, run=failing
@@ -243,3 +253,42 @@ def test_help_lists_backup_db(capsys):
         cli.main(["--help"])
 
     assert "backup-db" in capsys.readouterr().out
+
+
+# ---- restore-db（破坏性恢复）----
+
+
+def test_restore_db_requires_yes(monkeypatch, capsys, tmp_path):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@127.0.0.1:5432/ai_wardrobe")
+    code = cli._cmd_restore_db(str(tmp_path / "b.sql"), confirmed=False)
+    assert code == cli.EXIT_ERROR
+    assert "--yes" in capsys.readouterr().err
+
+
+def test_restore_db_runs_when_confirmed(monkeypatch, capsys, tmp_path):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@127.0.0.1:5432/ai_wardrobe")
+    calls = []
+    code = cli._cmd_restore_db(
+        str(tmp_path / "b.sql"),
+        confirmed=True,
+        run=lambda url, path: calls.append((url, path)) or ["users", "garments"],
+    )
+    out = capsys.readouterr().out
+    assert code == cli.EXIT_OK
+    assert calls and calls[0][1].endswith("b.sql")
+    assert "已恢复 2 张表" in out
+
+
+def test_restore_db_failure_hides_password(monkeypatch, capsys, tmp_path):
+    dsn = "postgresql://u:PaSSw0rd-secret@127.0.0.1:5432/ai_wardrobe"
+    monkeypatch.setenv("DATABASE_URL", dsn)
+    from app.db.backup import BackupError
+
+    code = cli._cmd_restore_db(
+        str(tmp_path / "b.sql"),
+        confirmed=True,
+        run=lambda *_a: (_ for _ in ()).throw(BackupError("boom " + dsn)),
+    )
+    err = capsys.readouterr().err
+    assert code == cli.EXIT_ERROR
+    assert "PaSSw0rd-secret" not in err

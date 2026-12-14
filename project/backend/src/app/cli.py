@@ -157,7 +157,44 @@ def _cmd_backup_db(
 
     print(
         f"backup-db 完成（{_describe_dsn(dsn)}）：{result.path} "
-        f"（{result.bytes_written} 字节，待应用 {', '.join(result.pending) or '无'}）"
+        f"（{result.bytes_written} 字节，sha256={result.sha256[:16]}，"
+        f"待应用 {', '.join(result.pending) or '无'}）"
+    )
+    return EXIT_OK
+
+
+def _cmd_restore_db(path: str | None, *, confirmed: bool, run: Callable | None = None) -> int:
+    """把备份恢复到运行库。**破坏性操作**：清空目标表后导入，必须显式 --yes。"""
+    from app.db.backup import BackupError, restore_database
+
+    if not path:
+        print("restore-db 需要备份文件路径", file=sys.stderr)
+        return EXIT_ERROR
+    if not confirmed:
+        print(
+            "restore-db 会清空运行库现有数据，必须显式加 --yes 才执行", file=sys.stderr
+        )
+        return EXIT_ERROR
+
+    dsn = load_database_url()
+    secrets = _secrets_in(dsn)
+    try:
+        tables = (run or restore_database)(dsn, path)
+    except BackupError as exc:
+        print(
+            f"restore-db 失败（{_describe_dsn(dsn)}）：{_redact(str(exc), secrets)}",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
+    except Exception as exc:  # noqa: BLE001
+        print(
+            f"restore-db 失败（{_describe_dsn(dsn)}）：{_redact(str(exc), secrets)}",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
+
+    print(
+        f"restore-db 完成（{_describe_dsn(dsn)}）：已恢复 {len(tables)} 张表"
     )
     return EXIT_OK
 
@@ -260,6 +297,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="备份输出目录（默认 $BACKUP_DIR，否则 /data/backups）",
     )
+    restore = sub.add_parser(
+        "restore-db", help="从备份恢复运行库（破坏性：清空目标表后导入）"
+    )
+    restore.add_argument("--file", default=None, help="备份文件路径（backup-db 的输出）")
+    restore.add_argument(
+        "--yes", action="store_true", help="确认清空目标表并导入（不带此参数拒绝执行）"
+    )
     sub.add_parser("check", help="运行 core 冒烟检查后退出")
     cleanup = sub.add_parser(
         "cleanup-photos", help="清理过期识别草稿与待删文件（可 cron 调度）"
@@ -288,6 +332,8 @@ def main(
             return _cmd_migrate(apply_migrations or _default_apply_migrations)
         if args.command == "backup-db":
             return _cmd_backup_db(args.dir)
+        if args.command == "restore-db":
+            return _cmd_restore_db(args.file, confirmed=args.yes)
         if args.command == "check":
             return _cmd_check()
         if args.command == "cleanup-photos":

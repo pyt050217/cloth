@@ -23,10 +23,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# 迁移前备份需要 pg_dump（postgresql-client）；只装客户端，不装服务端。
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends postgresql-client \
-    && rm -rf /var/lib/apt/lists/*
+# 迁移前备份走 psycopg 的 COPY 逻辑备份（见 app.db.backup），不依赖 pg_dump：
+# 运行镜像的 postgresql-client 版本可能低于线上服务端，pg_dump 会拒绝导出。
 
 # 按 lock 文件安装固定版本，再用 editable 方式装入本项目：
 # editable 让 `app.settings.BACKEND_ROOT` 仍解析到 /app（静态目录与日志路径依赖它）。
