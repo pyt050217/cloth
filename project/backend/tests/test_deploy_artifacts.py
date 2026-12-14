@@ -255,7 +255,9 @@ def test_entrypoint_exits_nonzero_without_database_url(tmp_path):
     assert "uvicorn" not in result.stdout
 
 
-def _fake_bin(tmp_path: Path, *, init_ok=True, migrate_ok=True) -> Path:
+def _fake_bin(
+    tmp_path: Path, *, init_ok=True, backup_ok=True, migrate_ok=True
+) -> Path:
     """造一个只含 python / uvicorn 桩的可执行目录，并记录调用顺序。"""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -266,6 +268,7 @@ def _fake_bin(tmp_path: Path, *, init_ok=True, migrate_ok=True) -> Path:
         'printf "python %s\\n" "$*" >> "' + str(marker) + '"\n'
         'case "$*" in\n'
         '  *init-db*) exit ' + ("0" if init_ok else "1") + " ;;\n"
+        '  *backup-db*) exit ' + ("0" if backup_ok else "1") + " ;;\n"
         '  *migrate*) exit ' + ("0" if migrate_ok else "1") + " ;;\n"
         "esac\n"
         "exit 0\n",
@@ -283,7 +286,7 @@ def _fake_bin(tmp_path: Path, *, init_ok=True, migrate_ok=True) -> Path:
     return bin_dir
 
 
-def test_entrypoint_runs_init_then_migrate_then_uvicorn(tmp_path):
+def test_entrypoint_runs_init_then_backup_then_migrate_then_uvicorn(tmp_path):
     bin_dir = _fake_bin(tmp_path)
     marker = tmp_path / "calls.log"
 
@@ -302,19 +305,27 @@ def test_entrypoint_runs_init_then_migrate_then_uvicorn(tmp_path):
     assert result.returncode == 0, result.stderr
     calls = marker.read_text(encoding="utf-8").splitlines()
     assert calls[0].startswith("python -m app init-db")
-    assert calls[1].startswith("python -m app migrate")
-    assert calls[2].startswith("uvicorn app.main:app --host 0.0.0.0 --port 9123")
+    # 备份必须早于迁移：没有备份就不能改库。
+    assert calls[1].startswith("python -m app backup-db")
+    assert calls[2].startswith("python -m app migrate")
+    assert calls[3].startswith("uvicorn app.main:app --host 0.0.0.0 --port 9123")
     assert (tmp_path / "data" / "uploads").is_dir()
 
 
 @pytest.mark.parametrize(
-    "init_ok,migrate_ok",
-    [(False, True), (True, False)],
+    "init_ok,backup_ok,migrate_ok",
+    [
+        (False, True, True),
+        (True, False, True),
+        (True, True, False),
+    ],
 )
 def test_entrypoint_never_starts_the_server_when_db_setup_fails(
-    tmp_path, init_ok, migrate_ok
+    tmp_path, init_ok, backup_ok, migrate_ok
 ):
-    bin_dir = _fake_bin(tmp_path, init_ok=init_ok, migrate_ok=migrate_ok)
+    bin_dir = _fake_bin(
+        tmp_path, init_ok=init_ok, backup_ok=backup_ok, migrate_ok=migrate_ok
+    )
     marker = tmp_path / "calls.log"
 
     result = subprocess.run(
