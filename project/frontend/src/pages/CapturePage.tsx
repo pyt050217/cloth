@@ -61,6 +61,8 @@ function parsePriceCents(raw: string): number | null | 'invalid' {
 }
 
 function categoryOf(value: string | null | undefined): Category {
+  // 视觉模型目前只返回四类；其余值一律回退到上衣。
+  // 用户可以在下方下拉里改成外套/包/配饰等新增品类。
   return value === 'top' ||
     value === 'bottom' ||
     value === 'dress' ||
@@ -730,7 +732,17 @@ function GarmentFields({
           value={form.category}
           onChange={(event) => onChange({ category: event.target.value as Category })}
         >
-          {(['top', 'bottom', 'dress', 'shoes'] as Category[]).map((category) => (
+          {(
+            [
+              'top',
+              'bottom',
+              'dress',
+              'shoes',
+              'outerwear',
+              'bag',
+              'accessories',
+            ] as Category[]
+          ).map((category) => (
             <option key={category} value={category}>
               {CATEGORY_LABELS[category]}
             </option>

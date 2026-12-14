@@ -21,15 +21,20 @@ import {
   type Garment,
 } from '../types'
 
-/** 衣橱类别 → 3D 服装类别（下装再按名称/风格细分裤子或裙子）。 */
-function clothingCategoryOf(garment: Garment): ClothingCategory {
+/** 衣橱类别 → 3D 服装类别（下装再按名称/风格细分裤子或裙子）。
+ *
+ * 外套/包/配饰目前没有对应的 3D 网格：与其把它们错误地渲染成上衣，
+ * 不如返回 null，由调用方跳过——页面底部会说明这些单品暂不参与 3D 展示。
+ */
+function clothingCategoryOf(garment: Garment): ClothingCategory | null {
   if (garment.category === 'bottom') {
     const text = `${garment.name} ${garment.style_tags.join(' ')}`
     return /裙/.test(text) ? 'skirt' : 'bottom'
   }
   if (garment.category === 'dress') return 'dress'
   if (garment.category === 'shoes') return 'shoes'
-  return 'top'
+  if (garment.category === 'top') return 'top'
+  return null
 }
 
 /** 本地时区的今天（YYYY-MM-DD）。 */
@@ -91,7 +96,11 @@ export function VirtualTryOnPage() {
     const map: Record<ClothingCategory, Garment[]> = {
       top: [], bottom: [], skirt: [], dress: [], shoes: [],
     }
-    for (const garment of garments) map[clothingCategoryOf(garment)].push(garment)
+    for (const garment of garments) {
+      const category = clothingCategoryOf(garment)
+      // 无 3D 网格的品类（外套/包/配饰）不进入任何分组，不误渲染成上衣。
+      if (category) map[category].push(garment)
+    }
     return map
   }, [garments])
 
@@ -309,6 +318,7 @@ export function VirtualTryOnPage() {
       <p className="muted">
         说明：人体与服装均为项目自建的 3D 示意模型，用于展示搭配效果，不代表真实尺码或版型。
         衣橱照片仍是真实拍摄；3D 模型会按衣物的颜色与类别近似渲染。
+        外套、包、配饰暂未提供 3D 网格，因此不参与本页的 3D 展示。
       </p>
     </section>
   )

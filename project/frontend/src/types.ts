@@ -1,4 +1,11 @@
-export type Category = 'top' | 'bottom' | 'dress' | 'shoes'
+export type Category =
+  | 'top'
+  | 'bottom'
+  | 'dress'
+  | 'shoes'
+  | 'outerwear'
+  | 'bag'
+  | 'accessories'
 export type WashStatus = 'available' | 'needs_wash'
 
 export interface User {
@@ -137,6 +144,9 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   bottom: '下装',
   dress: '连衣裙',
   shoes: '鞋',
+  outerwear: '外套',
+  bag: '包',
+  accessories: '配饰',
 }
 
 export const WASH_LABELS: Record<WashStatus, string> = {

@@ -83,6 +83,12 @@ export function categoryInitial(category: string): string {
       return '裙'
     case 'shoes':
       return '鞋'
+    case 'outerwear':
+      return '外'
+    case 'bag':
+      return '包'
+    case 'accessories':
+      return '饰'
     default:
       return '?'
   }
