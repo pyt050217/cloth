@@ -13,7 +13,7 @@ import psycopg
 import pytest
 
 from app.db.connect import connect
-from app.db.migrate import apply_migrations, applied_versions
+from app.db.migrate import apply_migrations, applied_versions, discover_migrations
 from app.db.schema import apply_schema
 
 VERSION_004 = "004_garment_photos_and_batches.sql"
@@ -25,6 +25,17 @@ NEW_TABLES = {
     "photo_regions",
     "photo_file_deletions",
 }
+
+
+def _versions_after_003() -> list[str]:
+    """所有排在 003 之后的迁移版本。
+
+    不写死版本清单：新增迁移时本测试自动跟随，避免「库停在 003」的
+    前提被新增版本悄悄破坏（版本列表必须是连续前缀）。
+    """
+    versions = [migration.version for migration in discover_migrations()]
+    index = next(i for i, v in enumerate(versions) if v.startswith("003"))
+    return versions[index + 1 :]
 
 
 def _fresh(dsn: str) -> None:
@@ -303,13 +314,11 @@ def test_004_applies_alone_on_a_database_parked_at_003(db):
         conn.commit()
 
     # 退回「停在 003」的状态：删除 004 及之后所有迁移的记录与对象。
-    # 新增迁移时这里要一起回退，否则版本列表不再是连续前缀。
+    # 新增迁移时这里自动跟随，无需再改本文件；否则版本列表不再是连续前缀。
     with connect(db) as conn, conn.cursor() as cur:
         cur.execute(
-            "delete from schema_migrations where version in ("
-            "  '004_garment_photos_and_batches.sql',"
-            "  '005_garment_photo_deletion_reason.sql',"
-            "  '006_daily_outfits_and_wear_unique.sql')"
+            "delete from schema_migrations where version = any(%s)",
+            (_versions_after_003(),),
         )
         cur.execute("drop table if exists wear_daily_claims cascade")
         cur.execute("drop trigger if exists outfit_plans_assign_slot on outfit_plans")

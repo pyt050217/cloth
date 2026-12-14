@@ -19,12 +19,31 @@ class StrEnum(str, Enum):
 
 
 class Category(StrEnum):
-    """衣物品类（PRD v2 §3.1、§3.3）。"""
+    """衣物品类（PRD v2 §3.1、§3.3）。
+
+    2026-12-13 追加 `outerwear / bag / accessories`（迁移 007）：
+    原有四类语义不变，新品类在穿搭规则中作为「附加单品」参与，不改变
+    「上衣 + 下装」或「连衣裙」两条既有路线。
+    """
 
     TOP = "top"
     BOTTOM = "bottom"
     DRESS = "dress"
     SHOES = "shoes"
+    OUTERWEAR = "outerwear"
+    BAG = "bag"
+    ACCESSORIES = "accessories"
+
+
+#: 穿搭生成时**必需**的核心品类；附加品类永远可选。
+LOOK_CORE_CATEGORIES: frozenset[Category] = frozenset(
+    {Category.TOP, Category.BOTTOM, Category.DRESS}
+)
+
+#: 附加单品：不参与结构必需项判断，可以出现在任何合法搭配里。
+LOOK_ACCESSORY_CATEGORIES: frozenset[Category] = frozenset(
+    {Category.SHOES, Category.OUTERWEAR, Category.BAG, Category.ACCESSORIES}
+)
 
 
 class WashStatus(StrEnum):

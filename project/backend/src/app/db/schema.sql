@@ -70,7 +70,8 @@ create table if not exists garments (
     location_id          uuid not null,
     name                 text not null,
     category             text not null
-                         check (category in ('top', 'bottom', 'dress', 'shoes')),
+                         check (category in ('top', 'bottom', 'dress', 'shoes',
+                                             'outerwear', 'bag', 'accessories')),
     wash_status          text not null
                          check (wash_status in ('available', 'needs_wash')),
     wash_state_version   integer not null default 0 check (wash_state_version >= 0),
@@ -369,10 +370,12 @@ create table if not exists photo_regions (
     constraint photo_regions_crop_valid check (
         crop_x >= 0 and crop_y >= 0 and crop_w >= 128 and crop_h >= 128
     ),
-    -- 建议品类若存在，必须属于现有四个品类；非法值由 Parser 置 NULL，不落库。
+    -- 建议品类若存在，必须属于合法品类；非法值由 Parser 置 NULL，不落库。
+    -- 视觉模型目前只输出原四类，这里放宽是为与正式衣物表保持一致。
     constraint photo_regions_category_known check (
         suggested_category is null
-        or suggested_category in ('top', 'bottom', 'dress', 'shoes')
+        or suggested_category in ('top', 'bottom', 'dress', 'shoes',
+                                  'outerwear', 'bag', 'accessories')
     ),
     constraint photo_regions_warmth check (
         suggested_warmth_level is null

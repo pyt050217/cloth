@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from app.core.models import Category, Look, LookItem
+from app.core.models import LOOK_ACCESSORY_CATEGORIES as ACCESSORY_CATEGORIES
 
 MAX_LOOKS = 3
 
@@ -25,6 +26,9 @@ CATEGORY_LABELS: dict[Category, str] = {
     Category.BOTTOM: "下装",
     Category.DRESS: "连衣裙",
     Category.SHOES: "鞋",
+    Category.OUTERWEAR: "外套",
+    Category.BAG: "包",
+    Category.ACCESSORIES: "配饰",
 }
 
 
@@ -110,7 +114,11 @@ def _check_structure(items: tuple[LookItem, ...], look_index: int) -> None:
     - 分体：上衣 + 下装（+ 可选鞋）
     - 连衣裙（+ 可选鞋）
 
-    不允许：只有上衣 / 只有下装 / 只有鞋 / 只有配饰（配饰不在品类白名单里）。
+    2026-12-13 起（迁移 007）：`outerwear / bag / accessories` 是**附加单品**，
+    可以出现在任何合法结构里，但**不能**让只有配饰的一套变成合法；
+    同类的附加单品各最多一件（一双鞋、一件外套、一个包、一件配饰）。
+
+    不允许：只有上衣 / 只有下装 / 只有鞋 / 只有配饰。
     同一套内不得重复同一件衣物，也不得把两条路线混在一起
     （连衣裙 + 上衣 / 下装属于混搭，拒绝）。
     """
@@ -120,25 +128,32 @@ def _check_structure(items: tuple[LookItem, ...], look_index: int) -> None:
 
     categories = [i.category for i in items]
     present = set(categories)
-    shoes = Category.SHOES in present
-    without_shoes = present - {Category.SHOES}
 
-    # 连衣裙路线：只能有连衣裙，外加可选的鞋；不得再叠上衣/下装。
-    if Category.DRESS in present:
-        if without_shoes == {Category.DRESS} and len(items) == len(without_shoes) + (
-            1 if shoes else 0
-        ):
+    # 附加单品：每类最多一件；数量交给这里，结构判断交给下面的核心路线。
+    # 鞋也算附加单品：一套穿搭里出现两双鞋没有意义，且旧规则本就拒绝。
+    for accessory in (
+        Category.SHOES,
+        Category.OUTERWEAR,
+        Category.BAG,
+        Category.ACCESSORIES,
+    ):
+        if categories.count(accessory) > 1:
+            raise LookViolation("invalid_structure", look_index)
+
+    core = present - ACCESSORY_CATEGORIES
+
+    # 鞋可选，其它附加单品也不影响核心路线。
+    if Category.DRESS in core:
+        if core == {Category.DRESS}:
             return
         raise LookViolation("invalid_structure", look_index)
 
-    # 分体路线：必须同时有上衣与下装，鞋可选；不得出现第三个品类。
-    if without_shoes == {Category.TOP, Category.BOTTOM} and len(items) == len(
-        without_shoes
-    ) + (1 if shoes else 0):
+    # 分体路线：必须同时有上衣与下装；不得出现第三个核心品类。
+    if core == {Category.TOP, Category.BOTTOM}:
         return
 
-    # 只剩上衣 / 只剩下装 / 只有鞋（without_shoes 为空）/ 其它组合。
-    if not without_shoes:
+    if not core:
+        # 只有鞋 / 外套 / 包 / 配饰：没有主体，不合法。
         raise LookViolation("invalid_structure", look_index)
     raise LookViolation("incomplete_look", look_index)
 

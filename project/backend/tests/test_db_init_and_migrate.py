@@ -187,13 +187,11 @@ def _roll_back_to_002(db: str) -> None:
     否则版本列表不再是前缀，`_check_consistent` 会（正确地）拒绝。
     """
     with connect(db) as conn, conn.cursor() as cur:
+        # 002 之后的所有版本都要撤销（新增迁移时自动跟随，无需再改本文件）。
+        later = _all_versions()[len(_up_to("002")):]
         cur.execute(
-            "delete from schema_migrations "
-            "where version in ("
-            "  '003_locations_coordinate_pair.sql',"
-            "  '004_garment_photos_and_batches.sql',"
-            "  '005_garment_photo_deletion_reason.sql',"
-            "  '006_daily_outfits_and_wear_unique.sql')"
+            "delete from schema_migrations where version = any(%s)",
+            (later,),
         )
         cur.execute(
             "drop table if exists photo_file_deletions, photo_regions, "

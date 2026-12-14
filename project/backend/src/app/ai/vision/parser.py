@@ -34,6 +34,8 @@ from app.ai.vision.schemas import (
 
 #: 品类白名单。目录与 `core.models.Category` 一致，但这里**不 import core**：
 #: Parser 只是格式/值域校验，视觉链路保持与业务层解耦。
+# 视觉模型仍只输出这四类（提示词也只让模型输出四类）；
+# outerwear / bag / accessories 由用户手动选择或后续版本扩展。
 ALLOWED_CATEGORIES = ("top", "bottom", "dress", "shoes")
 
 #: 模型可以给的可信度标签；其它值一律 None。
