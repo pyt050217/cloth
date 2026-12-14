@@ -76,12 +76,19 @@ $DATA_DIR/uploads（持久化照片；容器重建后保留）
 1. 检查 `DATABASE_URL`，缺失则打印错误并以非零状态退出，不启动服务。
 2. 创建 `$DATA_DIR/uploads`。
 3. `python -m app init-db`：幂等建表，**不删除数据**，已存在结构保持不变。
-4. `python -m app migrate`：按版本执行未应用的迁移，每个迁移单事务，失败即回滚。
-5. `exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}" --workers 1`。
+4. `python -m app backup-db`：**有未应用迁移时**先用 `pg_dump` 把当前库只读导出到
+   `$DATA_DIR/backups/`（文件名含版本号与 UTC 时间戳）；没有待应用迁移则跳过。
+   导出失败（缺 `pg_dump`、非零退出、空文件）会拒绝启动，绝不在未备份时迁移。
+5. `python -m app migrate`：按版本执行未应用的迁移，每个迁移单事务，失败即回滚。
+6. `exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}" --workers 1`。
 
-任何初始化或迁移失败都以非零状态退出，健康检查不会假通过。重复启动是安全的：
+任何初始化、备份或迁移失败都以非零状态退出，健康检查不会假通过。重复启动是安全的：
 `init-db` 与 `migrate` 都是幂等的。安全边界：无 `DROP DATABASE`、无
 `reset_public_schema`、不改历史迁移、不自动导入本地数据。
+
+> **迁移前备份的位置**：备份写到 `$DATA_DIR/backups/`（持久卷），与照片同在
+> 持久化目录，容器重建后仍在。需要人工取回时可在容器内查看该目录；生产库
+> 不对公网开放，因此备份不在仓库或本地保存。
 
 > **首次部署顺序**：部署入口会执行数据库初始化。因此正确顺序是
 > **先开通数据库（`appdeploy db create`），再首次 `deploy`**。平台在部署/重启时
@@ -135,7 +142,7 @@ appdeploy --json logs --build        # 构建日志
 | 现象 | 排查 |
 |---|---|
 | 启动即退出，日志提示缺少 `DATABASE_URL` | 先 `appdeploy db create`，再 `deploy` / `restart` |
-| 启动日志 `init-db` / `migrate` 失败 | 看日志中的库名与错误；迁移不一致会安全拒绝，按提示核实版本来源 |
+| 启动日志 `init-db` / `backup-db` / `migrate` 失败 | 看日志中的库名与错误；迁移不一致会安全拒绝，按提示核实版本来源；备份失败则修复后重发（旧版本仍在线） |
 | `HEALTHCHECK_FAILED` | 确认监听 `0.0.0.0:$PORT`，启动未阻塞在耗时操作 |
 | 模型接口 503 | 检查 `LLM_*` / `DEEPSEEK_*` / `VISION_*` 与模型名；确认额度 |
 | 模型接口 429 | 访客触发限流；按需调整 `RATE_LIMIT_PER_MINUTE`，或等窗口结束 |
