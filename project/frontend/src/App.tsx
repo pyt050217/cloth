@@ -13,6 +13,10 @@ import { CapturePage } from './pages/CapturePage'
 import { DailyOutfitPage } from './pages/DailyOutfitPage'
 import { LoginPage } from './pages/LoginPage'
 import { RecommendPage } from './pages/RecommendPage'
+const AvatarPage = lazy(() =>
+  import('./pages/AvatarPage').then((module) => ({ default: module.AvatarPage })),
+)
+
 // 3D 相关的 three / react-three 体积较大，只在打开试穿页时加载。
 const VirtualTryOnPage = lazy(() =>
   import('./pages/VirtualTryOnPage').then((module) => ({
@@ -23,13 +27,21 @@ import { ShoppingAdvisorPage } from './pages/ShoppingAdvisorPage'
 import { WardrobePage } from './pages/WardrobePage'
 import type { Location, User } from './types'
 
-type Tab = 'wardrobe' | 'capture' | 'recommend' | 'tryon' | 'daily' | 'advisor'
+type Tab =
+  | 'wardrobe'
+  | 'capture'
+  | 'recommend'
+  | 'tryon'
+  | 'avatar'
+  | 'daily'
+  | 'advisor'
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'wardrobe', label: '衣橱' },
   { key: 'capture', label: '添加衣物' },
   { key: 'recommend', label: '今日推荐' },
   { key: 'tryon', label: '虚拟试穿' },
+  { key: 'avatar', label: '我的形象' },
   { key: 'daily', label: '每日穿搭' },
   { key: 'advisor', label: '购衣推荐' },
 ]
@@ -172,6 +184,12 @@ export default function App() {
         {tab === 'tryon' ? (
           <Suspense fallback={<p className="muted">正在加载 3D 试穿…</p>}>
             <VirtualTryOnPage />
+          </Suspense>
+        ) : null}
+
+        {tab === 'avatar' && user ? (
+          <Suspense fallback={<p className="muted">正在加载个人形象…</p>}>
+            <AvatarPage userId={user.id} locations={locations} />
           </Suspense>
         ) : null}
 
