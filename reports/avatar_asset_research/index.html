@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Wardrobe · 虚拟形象资产调研</title>
+<style>
+  :root {
+    --bg: #faf7f1;
+    --ink: #2c2823;
+    --muted: #8b7f6d;
+    --line: #e7ddcd;
+    --olive: #6f7a52;
+    --card: #fffdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1, h2, h3 { font-family: 'Iowan Old Style', Palatino, Georgia, 'Songti SC', serif; font-weight: 500; }
+  h1 { font-size: 34px; margin: 0 0 8px; }
+  h2 { font-size: 24px; margin: 56px 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 18px; margin: 0 0 6px; }
+  .lede { color: var(--muted); max-width: 760px; }
+  .eyebrow { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; margin-top: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+  .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #f0ece3; display: block; }
+  .card.tall img { aspect-ratio: 3 / 4; object-fit: contain; }
+  .card .body { padding: 12px 14px 16px; }
+  .card p { margin: 4px 0 0; font-size: 13px; color: #4a433a; }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: #eef1e6; color: var(--olive); margin-right: 4px; }
+  .tag.warn { background: #fff3e0; color: #9a5b00; }
+  .tag.bad { background: #fdecec; color: #a61b1b; }
+  a { color: var(--olive); }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: #4a433a; }
+  .note { background: #fffdf3; border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; margin-top: 16px; font-size: 14px; }
+  .score { font-variant-numeric: tabular-nums; }
+  footer { margin-top: 64px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">AI Wardrobe · Avatar Research</p>
+  <h1>虚拟形象：视觉参考与候选资产</h1>
+  <p class="lede">
+    本页记录 2026-12-14 的资产调研结果。第一部分是有明确来源的视觉参考；
+    第二部分是**实际下载、在 three.js 中渲染验证过**的候选 GLB。
+    所有卡片里的模型截图都来自本机渲染，不是网站宣传图。
+  </p>
+
+  <h2>一、目标视觉参考</h2>
+  <p class="lede">用于确定「什么样的虚拟形象算达标」，不作为资产来源。</p>
+
+  <div class="grid">
+    <article class="card">
+      <img src="assets/ref_clo3d.png" alt="CLO3D 首页" />
+      <div class="body">
+        <h3>CLO 3D</h3>
+        <p><span class="tag">商业产品</span></p>
+        <p>来源：<a href="https://www.clo3d.com/en/">clo3d.com</a></p>
+        <p>参考价值：业界标准的 3D 服装设计工具。</p>
+        <p>借鉴：人体与服装分层、可编辑的版片与缝合线。</p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/ref_style3d.png" alt="Style3D 首页" />
+      <div class="body">
+        <h3>Style3D</h3>
+        <p><span class="tag">商业产品</span></p>
+        <p>来源：<a href="https://www.style3d.com/">style3d.com</a></p>
+        <p>参考价值：国产布料仿真平台。</p>
+        <p>借鉴：面料质感与褶皱表现，属于我们当前不做的范围。</p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/ref_vroid_hub.png" alt="VRoid Hub" />
+      <div class="body">
+        <h3>VRoid Hub</h3>
+        <p><span class="tag">角色平台</span></p>
+        <p>来源：<a href="https://hub.vroid.com/en/">hub.vroid.com</a></p>
+        <p>参考价值：大量可直接使用的 VRM 角色。</p>
+        <p>借鉴：角色卡片式的浏览与切换方式。</p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/woman_dress_front.png" alt="完整女性角色" />
+      <div class="body">
+        <h3>完整女性全身形象</h3>
+        <p><span class="tag">本机渲染</span></p>
+        <p>参考价值：头、手、腿、鞋齐全，着装完整。</p>
+        <p>借鉴：全身展示、居中式构图。</p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/animated_woman_a_front.png" alt="上衣搭配" />
+      <div class="body">
+        <h3>上衣 + 裤装</h3>
+        <p><span class="tag">本机渲染</span></p>
+        <p>参考价值：现代日常装，T 恤与长裤全闭合。</p>
+        <p>借鉴：这是我们上一批资产失败、本批解决的关键组合。</p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/animated_woman_b_front.png" alt="短装搭配" />
+      <div class="body">
+        <h3>短装 + 长靴</h3>
+        <p><span class="tag">本机渲染</span></p>
+        <p>参考价值：短裤 + 靴子的组合。</p>
+        <p>借鉴：鞋类也能独立成完整组合。</p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/woman_casual_front.png" alt="裙装搭配" />
+      <div class="body">
+        <h3>裙装</h3>
+        <p><span class="tag">本机渲染</span></p>
+        <p>参考价值：连衣裙 + 鞋的完整裙装。</p>
+        <p>借鉴：裙摆完整、无破面，可直接展示。</p>
+      </div>
+    </article>
+    <article class="card">
+      <img src="assets/woman_dress_side.png" alt="外套搭配" />
+      <div class="body">
+        <h3>外套 / 兜帽</h3>
+        <p><span class="tag">本机渲染</span></p>
+        <p>参考价值：外套叠穿效果。</p>
+        <p>借鉴：分层着装（外套 + 内搭 + 裤）。</p>
+      </div>
+    </article>
+  </div>
+
+  <h2>二、实际候选 GLB</h2>
+  <p class="lede">
+    以下每个候选都**已下载并在 three.js 中实际渲染**。许可以 Poly Pizza 详情页标注为准。
+  </p>
+
+  <div class="grid">
+    <article class="card tall">
+      <img src="assets/animated_woman_a_front.png" alt="Animated Woman A" />
+      <div class="body">
+        <h3>C1 · Animated Woman A</h3>
+        <p><span class="tag">CC0</span><span class="tag">推荐</span></p>
+        <p>作者：Quaternius · <a href="https://poly.pizza/m/qJ2gsTUBHL">poly.pizza/m/qJ2gsTUBHL</a></p>
+        <p>格式 GLB · 1.53 MB · 62 骨骼 · 带动画</p>
+        <p>服装：T 恤 + 长裤 + 鞋，完整闭合。</p>
+        <p>可商用 / 可改 / 可闭源 · 无需署名</p>
+      </div>
+    </article>
+    <article class="card tall">
+      <img src="assets/animated_woman_b_front.png" alt="Animated Woman B" />
+      <div class="body">
+        <h3>C2 · Animated Woman B</h3>
+        <p><span class="tag">CC0</span></p>
+        <p>作者：Quaternius · <a href="https://poly.pizza/m/ZwF0K7WBmu">poly.pizza/m/ZwF0K7WBmu</a></p>
+        <p>格式 GLB · 1.59 MB · 62 骨骼 · 带动画</p>
+        <p>服装：短袖 + 短裤 + 长靴，完整闭合。</p>
+        <p>可商用 / 可改 / 可闭源 · 无需署名</p>
+      </div>
+    </article>
+    <article class="card tall">
+      <img src="assets/woman_dress_front.png" alt="Woman in Dress" />
+      <div class="body">
+        <h3>C3 · Woman in Dress</h3>
+        <p><span class="tag warn">CC-BY</span></p>
+        <p>作者：J-Toastie · <a href="https://poly.pizza/m/qot6C6GS9U">poly.pizza/m/qot6C6GS9U</a></p>
+        <p>格式 GLB · 1.60 MB · 62 骨骼 · 带动画</p>
+        <p>服装：连衣裙 + 长裤 + 鞋 + 兜帽，完整闭合。</p>
+        <p>可商用 / 可改 · **必须署名**</p>
+      </div>
+    </article>
+    <article class="card tall">
+      <img src="assets/woman_casual_front.png" alt="Woman Casual" />
+      <div class="body">
+        <h3>C4 · Woman Casual</h3>
+        <p><span class="tag">CC0</span></p>
+        <p>作者：Quaternius · <a href="https://poly.pizza/m/zMyPlQXBzq">poly.pizza/m/zMyPlQXBzq</a></p>
+        <p>格式 GLB · 0.48 MB · 31 骨骼 · 无动画</p>
+        <p>服装：连衣裙 + 鞋，完整闭合。</p>
+        <p>可商用 / 可改 / 可闭源 · 无需署名</p>
+      </div>
+    </article>
+    <article class="card tall">
+      <img src="assets/woman_dress2_front.png" alt="Woman Dress 2" />
+      <div class="body">
+        <h3>C5 · Woman Dress 2</h3>
+        <p><span class="tag bad">不采用</span></p>
+        <p>许可页面未标注 CC0/CC-BY，视为不明确。</p>
+        <p>风格为卡通大头，与时尚展示不符。</p>
+      </div>
+    </article>
+    <article class="card tall">
+      <img src="assets/suit_front.png" alt="Suit" />
+      <div class="body">
+        <h3>C6 · Suit</h3>
+        <p><span class="tag bad">不采用</span></p>
+        <p>无骨骼，包围盒仅 0.012 m，是静态小网格。</p>
+      </div>
+    </article>
+  </div>
+
+  <h2>三、评分与结论</h2>
+  <table>
+    <thead>
+      <tr><th>指标（权重）</th><th>C1</th><th>C2</th><th>C3</th><th>C4</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>人体自然度（20）</td><td class="score">12</td><td class="score">12</td><td class="score">13</td><td class="score">10</td></tr>
+      <tr><td>服装完整性（25）</td><td class="score">22</td><td class="score">21</td><td class="score">21</td><td class="score">18</td></tr>
+      <tr><td>人体与服装兼容性（20）</td><td class="score">8</td><td class="score">8</td><td class="score">8</td><td class="score">7</td></tr>
+      <tr><td>Web 集成难度（15）</td><td class="score">14</td><td class="score">14</td><td class="score">14</td><td class="score">15</td></tr>
+      <tr><td>许可清晰度（15）</td><td class="score">15</td><td class="score">15</td><td class="score">10</td><td class="score">15</td></tr>
+      <tr><td>文件体积（5）</td><td class="score">4</td><td class="score">4</td><td class="score">4</td><td class="score">5</td></tr>
+      <tr><th>合计</th><th class="score">75</th><th class="score">74</th><th class="score">70</th><th class="score">70</th></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>关键限制：</strong>这批资产解决了破洞问题，但它们是「整套成衣的单人角色」，
+    不能拆分换装；不同包之间骨骼也不一致（62 / 31 关节）。
+    因此「从用户衣橱任选一件换上」在当前免费 CC0 资产下无法实现，
+    需要在下文推荐的「成套切换」方案与「采购成品级资产」之间做取舍。
+  </div>
+
+  <footer>
+    详细结论见同目录下的 <code>asset_comparison.md</code>、<code>license_audit.md</code>、
+    <code>technical_validation.md</code>、<code>recommendation.md</code>。
+  </footer>
+</div>
+</body>
+</html>
