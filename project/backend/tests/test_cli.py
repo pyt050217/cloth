@@ -15,7 +15,7 @@ def test_help_lists_all_subcommands(capsys):
 
     assert exc.value.code == 0
     out = capsys.readouterr().out
-    for name in ("init-db", "db-check", "serve", "check"):
+    for name in ("init-db", "db-check", "serve", "check", "backup-db"):
         assert name in out
 
 
@@ -178,3 +178,68 @@ def test_help_lists_migrate(capsys):
         cli.main(["--help"])
 
     assert "migrate" in capsys.readouterr().out
+
+
+# ---- backup-db（迁移前备份）----
+
+
+def test_backup_db_skips_when_nothing_pending(monkeypatch, capsys):
+    """没有待应用迁移时不写文件、不调用 pg_dump。"""
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@127.0.0.1:5432/ai_wardrobe")
+    calls = []
+
+    code = cli._cmd_backup_db(
+        None,
+        pending=lambda _url: False,
+        run=lambda *args: calls.append(args),
+    )
+
+    out = capsys.readouterr().out
+    assert code == cli.EXIT_OK
+    assert calls == []
+    assert "跳过" in out
+
+
+def test_backup_db_runs_when_pending_and_reports_path(monkeypatch, capsys, tmp_path):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@127.0.0.1:5432/ai_wardrobe")
+    from app.db.backup import BackupResult
+
+    target = tmp_path / "dump.sql"
+    target.write_text("CREATE TABLE x();", encoding="utf-8")
+
+    code = cli._cmd_backup_db(
+        str(tmp_path),
+        pending=lambda _url: True,
+        run=lambda _url, _dir: BackupResult(
+            path=target, bytes_written=17, pending=("007_x.sql",)
+        ),
+    )
+
+    out = capsys.readouterr().out
+    assert code == cli.EXIT_OK
+    assert "backup-db 完成" in out
+    assert "007_x.sql" in out
+
+
+def test_backup_db_failure_hides_password(monkeypatch, capsys, tmp_path):
+    dsn = "postgresql://u:PaSSw0rd-secret@127.0.0.1:5432/ai_wardrobe"
+    monkeypatch.setenv("DATABASE_URL", dsn)
+    from app.db.backup import BackupError
+
+    def failing(_url, _dir):
+        raise BackupError("pg_dump failed with " + dsn)
+
+    code = cli._cmd_backup_db(
+        str(tmp_path), pending=lambda _url: True, run=failing
+    )
+
+    captured = capsys.readouterr()
+    assert code == cli.EXIT_ERROR
+    assert "PaSSw0rd-secret" not in captured.err
+
+
+def test_help_lists_backup_db(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+
+    assert "backup-db" in capsys.readouterr().out

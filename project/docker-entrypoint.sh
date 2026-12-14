@@ -31,11 +31,17 @@ log "UPLOAD_ROOT=${UPLOAD_ROOT}"
 log "running init-db"
 python -m app init-db || fail "init-db failed; refusing to start the server"
 
-# 4. 版本化迁移（每个迁移单事务；不一致状态会拒绝而不是猜测）。
+# 4. 迁移前备份（有未应用迁移时用 pg_dump 导出到 $DATA_DIR/backups；失败即拒绝启动）。
+log "running backup-db"
+BACKUP_DIR="${BACKUP_DIR:-${DATA_DIR}/backups}"
+export BACKUP_DIR
+python -m app backup-db || fail "backup-db failed; refusing to migrate without a backup"
+
+# 5. 版本化迁移（每个迁移单事务；不一致状态会拒绝而不是猜测）。
 log "running migrate"
 python -m app migrate || fail "migrate failed; refusing to start the server"
 
-# 5. 启动服务：单 worker，监听平台注入的 PORT。
+# 6. 启动服务：单 worker，监听平台注入的 PORT。
 PORT="${PORT:-8000}"
 log "starting uvicorn on 0.0.0.0:${PORT}"
 exec uvicorn app.main:app --host 0.0.0.0 --port "${PORT}" --workers 1

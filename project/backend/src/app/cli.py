@@ -120,6 +120,48 @@ def _default_apply_migrations(url: str) -> list[str]:
     return apply_migrations(url)
 
 
+def _cmd_backup_db(
+    backup_dir: str | None,
+    *,
+    pending: Callable[[str], bool] | None = None,
+    run: Callable[[str, str], object] | None = None,
+) -> int:
+    """迁移前把当前库导出到备份目录（只读）；没有待应用迁移时跳过。
+
+    平台库只能在容器内访问，因此备份必须在容器里、`migrate` 之前执行。
+    任何失败都以非零退出，入口脚本据此拒绝继续迁移。
+    """
+    from app.db.backup import BackupError, backup_database, has_pending
+
+    dsn = load_database_url()
+    secrets = _secrets_in(dsn)
+    if not (pending or has_pending)(dsn):
+        print(f"backup-db 跳过（{_describe_dsn(dsn)}）：没有待应用的迁移")
+        return EXIT_OK
+
+    directory = backup_dir or os.environ.get("BACKUP_DIR") or "/data/backups"
+    try:
+        result = (run or backup_database)(dsn, directory)
+    except BackupError as exc:
+        print(
+            f"backup-db 失败（{_describe_dsn(dsn)}）：{_redact(str(exc), secrets)}",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
+    except Exception as exc:  # noqa: BLE001 - 统一转成人可读错误
+        print(
+            f"backup-db 失败（{_describe_dsn(dsn)}）：{_redact(str(exc), secrets)}",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
+
+    print(
+        f"backup-db 完成（{_describe_dsn(dsn)}）：{result.path} "
+        f"（{result.bytes_written} 字节，待应用 {', '.join(result.pending) or '无'}）"
+    )
+    return EXIT_OK
+
+
 def _parse_now(value: str | None) -> "datetime | None":
     if not value:
         return None
@@ -210,6 +252,14 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("db-check", help="检查数据库连接（不打印密码）")
     sub.add_parser("init-db", help="初始 Schema 幂等初始化（不是迁移工具）")
     sub.add_parser("migrate", help="执行版本化迁移（src/app/db/migrations）")
+    backup = sub.add_parser(
+        "backup-db", help="迁移前用 pg_dump 备份当前库（无待应用迁移时跳过）"
+    )
+    backup.add_argument(
+        "--dir",
+        default=None,
+        help="备份输出目录（默认 $BACKUP_DIR，否则 /data/backups）",
+    )
     sub.add_parser("check", help="运行 core 冒烟检查后退出")
     cleanup = sub.add_parser(
         "cleanup-photos", help="清理过期识别草稿与待删文件（可 cron 调度）"
@@ -236,6 +286,8 @@ def main(
             return _cmd_init_db(apply_schema or _default_apply_schema)
         if args.command == "migrate":
             return _cmd_migrate(apply_migrations or _default_apply_migrations)
+        if args.command == "backup-db":
+            return _cmd_backup_db(args.dir)
         if args.command == "check":
             return _cmd_check()
         if args.command == "cleanup-photos":

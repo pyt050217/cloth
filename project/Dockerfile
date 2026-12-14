@@ -23,6 +23,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+# 迁移前备份需要 pg_dump（postgresql-client）；只装客户端，不装服务端。
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
 # 按 lock 文件安装固定版本，再用 editable 方式装入本项目：
 # editable 让 `app.settings.BACKEND_ROOT` 仍解析到 /app（静态目录与日志路径依赖它）。
 COPY backend/pyproject.toml backend/requirements.lock backend/README.md ./
