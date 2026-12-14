@@ -9,13 +9,15 @@
    必须在允许集合内；重复建议必须被拒绝；非法建议整份拒绝（不展示
    “过滤后剩下的一半”）。
 
-类别口径（向后兼容）：
-- 数据库既有 `Category` 是 top/bottom/dress/shoes；**不新增枚举值**，
-  以免破坏穿搭组合与历史数据。
+类别口径：
+- 数据库 `Category` 自迁移 007 起有七类：top/bottom/dress/shoes/outerwear/
+  bag/accessories。本模块的**画像统计**覆盖全部七类（见 `PROFILE_CATEGORIES`），
+  否则外套、包、配饰会被误算成裤子，统计失真。
 - 前端要区分「裤子」与「裙子」，二者都落库为 `bottom`。细分只在本分析层
   派生：`category=bottom` 且名称/标签含「裙」→ `skirt`，否则 `trousers`。
-- 建议里允许出现 `skirt`（裙子）与 `trousers`（裤子）；展示层据此标注，
-  **不会**因此写入新的 Category 值。
+- **购衣建议**仍只允许五类（`ADVISOR_CATEGORIES`）：建议要求填写版型，
+  而包与配饰没有版型语义；外套可走 top 的版型但暂不单列，避免凭空扩大
+  需求范围。展示层据此标注，**不会**因此写入新的 Category 值。
 """
 
 from __future__ import annotations
@@ -26,7 +28,19 @@ from typing import Any, Iterable, Mapping
 
 from app.core.models import Category, Garment
 
-#: 分析/建议用的类别标签（含裤子与裙子的细分）。
+#: 画像统计覆盖的类别（含 007 新增的三类，避免误算成裤子）。
+PROFILE_CATEGORIES: tuple[str, ...] = (
+    "top",
+    "trousers",
+    "skirt",
+    "shoes",
+    "dress",
+    "outerwear",
+    "bag",
+    "accessories",
+)
+
+#: 购衣建议允许的类别（含裤子与裙子的细分）。
 ADVISOR_CATEGORIES: tuple[str, ...] = (
     "top",
     "trousers",
@@ -41,6 +55,9 @@ CATEGORY_LABELS: dict[str, str] = {
     "skirt": "裙子",
     "shoes": "鞋子",
     "dress": "连衣裙",
+    "outerwear": "外套",
+    "bag": "包",
+    "accessories": "配饰",
 }
 
 #: 版型白名单（沿用 style_tags 的常见取值）。
@@ -93,7 +110,7 @@ def _is_skirt(garment: Garment) -> bool:
 
 
 def advisor_category(garment: Garment) -> str:
-    """把既有 `Category` 映射到分析用的五类之一。"""
+    """把 `Category` 映射到画像统计用的类别之一（含裤子/裙子细分）。"""
     category = Category(garment.category)
     if category is Category.TOP:
         return "top"
@@ -101,6 +118,12 @@ def advisor_category(garment: Garment) -> str:
         return "shoes"
     if category is Category.DRESS:
         return "dress"
+    if category is Category.OUTERWEAR:
+        return "outerwear"
+    if category is Category.BAG:
+        return "bag"
+    if category is Category.ACCESSORIES:
+        return "accessories"
     # BOTTOM：按名称/标签细分为裙子或裤子。
     return "skirt" if _is_skirt(garment) else "trousers"
 
@@ -184,12 +207,16 @@ def analyze(garments: Iterable[Garment]) -> WardrobeProfile:
 
 
 def profile_as_dict(profile: WardrobeProfile) -> dict[str, Any]:
-    """给模型看的画像（不含身份信息）。"""
+    """给模型看的画像（不含身份信息）。
+
+    类别计数覆盖全部七类：让模型知道用户已有多少外套/包/配饰，
+    避免建议「再买一个包」这类重复补充。建议本身仍只允许五类。
+    """
     return {
         "total": profile.total,
         "category_counts": {
             CATEGORY_LABELS[c]: profile.by_category.get(c, 0)
-            for c in ADVISOR_CATEGORIES
+            for c in PROFILE_CATEGORIES
         },
         "color_counts": profile.by_color,
         "warmth_counts": {str(k): v for k, v in sorted(profile.by_warmth.items())},
@@ -308,6 +335,7 @@ def parse_suggestions(raw: Any, *, profile: WardrobeProfile) -> tuple[Suggestion
 
 __all__ = [
     "ADVISOR_CATEGORIES",
+    "PROFILE_CATEGORIES",
     "ALLOWED_FITS",
     "FITS_BY_CATEGORY",
     "AdvisorViolation",

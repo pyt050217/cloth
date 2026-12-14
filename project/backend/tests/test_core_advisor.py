@@ -9,8 +9,8 @@ from __future__ import annotations
 import pytest
 
 from app.core.advisor import (
+    ADVISOR_CATEGORIES,
     AdvisorViolation,
-    CATEGORY_LABELS,
     analyze,
     advisor_category,
     parse_suggestions,
@@ -61,6 +61,15 @@ def test_top_shoes_dress_map_directly():
     assert advisor_category(_g("top")) == "top"
     assert advisor_category(_g("shoes")) == "shoes"
     assert advisor_category(_g("dress")) == "dress"
+
+
+def test_new_categories_are_not_misreported_as_trousers():
+    """迁移 007 后外套/包/配饰是独立类别，不能落进 bottom 的裤子细分。"""
+    assert advisor_category(_g("outerwear")) == "outerwear"
+    assert advisor_category(_g("bag")) == "bag"
+    assert advisor_category(_g("accessories")) == "accessories"
+    # 名称里带「裙」也不应把配饰错误归到裙子。
+    assert advisor_category(_g("bag", name="裙子造型手提包")) == "bag"
 
 
 # ---- 画像 ----
@@ -128,7 +137,8 @@ def test_all_advisor_categories_are_accepted():
         for i, c in enumerate(["top", "trousers", "skirt", "shoes", "dress"])
     ]
     result = parse_suggestions(raw, profile=_profile())
-    assert {s.category for s in result} == set(CATEGORY_LABELS)
+    # 画像标签比建议类别多（外套/包/配饰只统计、不建议），所以按建议白名单比。
+    assert {s.category for s in result} == set(ADVISOR_CATEGORIES)
 
 
 def test_illegal_category_rejects_the_whole_list():
