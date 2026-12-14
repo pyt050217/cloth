@@ -46,9 +46,17 @@
 - 3D 舞台与取景：`project/frontend/src/avatar/AvatarStage.tsx`
 - 页面：`project/frontend/src/pages/AvatarPage.tsx`
 
-## 未被页面引用的文件（保留待清理）
+## 未采用的 CharacterCreator 资产（已移出仓库）
 
-`models/` 下仍有早期调研下载的 CharacterCreator 文件（`base_body*.glb`、
-`clothing_*.glb`、`hair_*.glb`，共 20 个）与 `data/*.json`。它们**不被页面加载**，
-许可为 CC0-1.0，但已使仓库体积增加约 25 MB，且会被打进部署包。
-是否删除留待负责人决定；删除后需同步更新本清单与 `.gitignore` 说明。
+早期调研下载的 CharacterCreator 文件（`base_body*.glb`、`clothing_*.glb`、
+`hair_*.glb`，共 20 个）、`data/*.json` 与处理脚本已**移出项目目录**，
+归档到仓库之外的本地备份：
+
+```
+/home/pyt/backups/cloth-charactercreator-20261215/
+```
+
+- 不是永久删除：未来研究可从这里取回，无需重新下载。
+- 这些文件从未被页面加载，许可为 CC0-1.0；移出后仓库与部署包只保留
+  实际使用的 C1/C2/C4 三个模型。
+- 若将来恢复使用，需把它们放回 `public/avatar/models/` 并更新本清单。

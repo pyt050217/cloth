@@ -46,6 +46,10 @@ backend/logs/
 tmp/
 .tmp/
 
+# 测试与文档：生产镜像不依赖
+backend/tests
+docs
+
 # 平台部署元数据（入口脚本与 Dockerfile 由 COPY 显式指名，不经此处）
 .deploy.json
 .deployignore

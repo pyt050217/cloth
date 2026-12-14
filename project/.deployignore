@@ -46,6 +46,10 @@ backend/*.log
 tmp/
 .tmp/
 
+# 测试与文档：生产镜像不依赖，避免进入上传包
+backend/tests
+docs
+
 # 平台部署元数据；Dockerfile 与入口脚本必须保留
 .deploy.json
 .deployignore
