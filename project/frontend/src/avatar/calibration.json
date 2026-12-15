@@ -1,0 +1,36 @@
+{
+ "base": {
+  "height": 1.6594,
+  "shoulder": 0.4775,
+  "bust": 1.118,
+  "waist": 0.7102,
+  "hip": 0.8719
+ },
+ "morphs": {
+  "shoulder": {
+   "measure": "shoulder",
+   "inc_delta": 0.0498,
+   "dec_delta": -0.027
+  },
+  "bust": {
+   "measure": "bust",
+   "inc_delta": 0.0584,
+   "dec_delta": -0.0335
+  },
+  "waist": {
+   "measure": "waist",
+   "inc_delta": 0.107,
+   "dec_delta": -0.1018
+  },
+  "hip": {
+   "measure": "hip",
+   "inc_delta": 0.1485,
+   "dec_delta": -0.0716
+  },
+  "height": {
+   "measure": "height",
+   "inc_delta": 0.7228,
+   "dec_delta": -0.3669
+  }
+ }
+}

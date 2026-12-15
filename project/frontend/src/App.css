@@ -1572,3 +1572,36 @@ button.danger:disabled {
 .closet-item.matched .closet-photo {
   box-shadow: 0 0 0 1px #6f7a52;
 }
+
+/* ================= 参数化形象（滑块与色块） ================= */
+
+.param-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.param-slider-row input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #6f7a52;
+}
+
+.param-value {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: #4a4436;
+  white-space: nowrap;
+  min-width: 62px;
+  text-align: right;
+}
+
+.chip .swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}

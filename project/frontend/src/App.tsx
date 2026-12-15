@@ -13,8 +13,8 @@ import { CapturePage } from './pages/CapturePage'
 import { DailyOutfitPage } from './pages/DailyOutfitPage'
 import { LoginPage } from './pages/LoginPage'
 import { RecommendPage } from './pages/RecommendPage'
-const AvatarPage = lazy(() =>
-  import('./pages/AvatarPage').then((module) => ({ default: module.AvatarPage })),
+const ParamAvatarPage = lazy(() =>
+  import('./pages/ParamAvatarPage').then((module) => ({ default: module.ParamAvatarPage })),
 )
 
 // 3D 相关的 three / react-three 体积较大，只在打开试穿页时加载。
@@ -189,7 +189,7 @@ export default function App() {
 
         {tab === 'avatar' && user ? (
           <Suspense fallback={<p className="muted">正在加载个人形象…</p>}>
-            <AvatarPage userId={user.id} locations={locations} />
+            <ParamAvatarPage userId={user.id} onStartTryOn={() => setTab('tryon')} />
           </Suspense>
         ) : null}
 
