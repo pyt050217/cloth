@@ -1677,3 +1677,25 @@ button.danger:disabled {
 .tryon-history {
   margin-top: 16px;
 }
+
+/* 试穿：组合下装与手动裁剪 */
+.tryon-combo {
+  margin: 10px 0 4px;
+}
+.tryon-crop {
+  margin: 12px 0;
+  font-size: 13px;
+}
+.tryon-crop summary {
+  cursor: pointer;
+  color: #4d5f38;
+}
+.tryon-crop-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.tryon-crop-fields input {
+  width: 100%;
+}

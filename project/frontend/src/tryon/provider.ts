@@ -10,14 +10,28 @@
  * - 不可用时调用方必须显示原因，不得回退到编造的结果。
  */
 
+/** 用户手动圈出的衣物区域（归一化 0–1），用于自动抠图失败时的回退。 */
+export interface ManualCrop {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export interface TryOnGarment {
+  id: string
+  name: string
+  category: string
+  photoUrl: string
+  /** 可选：用户手动裁剪区域；提供时跳过自动包围盒。 */
+  manualCrop?: ManualCrop | null
+}
+
 export interface TryOnRequest {
   /** 用户选中的真实衣物（来自衣橱），带照片 URL 与类别。 */
-  garment: {
-    id: string
-    name: string
-    category: string
-    photoUrl: string
-  }
+  garment: TryOnGarment
+  /** 可选：同时试穿的下装（上衣 + 裤装组合）。 */
+  plusBottom?: TryOnGarment | null
   /** 当前个人形象参数（与参数化人体一致）。 */
   avatar: {
     heightCm: number

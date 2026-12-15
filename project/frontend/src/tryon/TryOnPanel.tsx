@@ -16,7 +16,7 @@ import { useGarmentVisuals } from '../hooks/useGarmentVisuals'
 import { ACTIVITY_TAGS, CATEGORY_LABELS, type Category, type Garment } from '../types'
 import type { AvatarParams } from '../avatar/parametrics'
 import { browserProvider } from './browserProvider'
-import { isCategorySupported } from './provider'
+import { isCategorySupported, type ManualCrop } from './provider'
 
 const SUPPORTED: Category[] = ['top', 'bottom', 'dress']
 
@@ -63,6 +63,11 @@ export function TryOnPanel({ userId, params }: { userId: string; params: AvatarP
   const [previews, setPreviews] = useState<SavedPreview[]>(() => readPreviews(userId))
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
+  /** 组合试穿：选中的下装（仅在选择上衣时可用）。 */
+  const [bottom, setBottom] = useState<Garment | null>(null)
+  /** 手动裁剪（归一化 0–1）；null 表示自动抠图。 */
+  const [manualCrop, setManualCrop] = useState<ManualCrop | null>(null)
+  const [cropDraft, setCropDraft] = useState<ManualCrop>({ x: 0.08, y: 0.08, width: 0.84, height: 0.84 })
 
   const { visuals } = useGarmentVisuals(garments)
 
@@ -114,7 +119,17 @@ export function TryOnPanel({ userId, params }: { userId: string; params: AvatarP
           name: selected.name,
           category: selected.category,
           photoUrl,
+          manualCrop,
         },
+        plusBottom:
+          bottom && selected.category === 'top'
+            ? {
+                id: bottom.id,
+                name: bottom.name,
+                category: bottom.category,
+                photoUrl: photoFor(bottom) ?? '',
+              }
+            : null,
         avatar: {
           heightCm: params.heightCm,
           weightKg: params.weightKg,
@@ -143,7 +158,7 @@ export function TryOnPanel({ userId, params }: { userId: string; params: AvatarP
     } finally {
       setBusy(false)
     }
-  }, [selected, params, visuals, userId])
+  }, [selected, params, visuals, userId, manualCrop, bottom])
 
   async function saveAsPlan() {
     if (!selected) return
@@ -222,6 +237,7 @@ export function TryOnPanel({ userId, params }: { userId: string; params: AvatarP
                     setPreview(null)
                     setError(null)
                     setSaveState('idle')
+                    setManualCrop(null)
                   }}
                   title={garment.name}
                 >
@@ -237,6 +253,80 @@ export function TryOnPanel({ userId, params }: { userId: string; params: AvatarP
           })}
         </ul>
       )}
+
+      {/* 组合试穿：选上衣时可再选一件下装 */}
+      {selected?.category === 'top' ? (
+        <div className="tryon-combo">
+          <span className="avatar-label">搭配下装（可选）</span>
+          <div className="chip-row">
+            <button
+              type="button"
+              className={bottom ? 'chip' : 'chip active'}
+              onClick={() => setBottom(null)}
+            >
+              不搭配
+            </button>
+            {garments
+              .filter((g) => g.category === 'bottom')
+              .map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  className={bottom?.id === g.id ? 'chip active' : 'chip'}
+                  onClick={() => setBottom(bottom?.id === g.id ? null : g)}
+                >
+                  {g.name}
+                </button>
+              ))}
+          </div>
+        </div>
+      ) : null}
+
+      {/* 手动裁剪：自动抠图失败时的回退 */}
+      {selected ? (
+        <details className="tryon-crop">
+          <summary>手动裁剪（自动抠图不干净时使用）</summary>
+          <p className="muted">
+            按比例圈出衣物区域（0–1）。白色衣物配白背景时，自动抠图通常无法区分，
+            用手动裁剪能显著改善。
+          </p>
+          <div className="tryon-crop-fields">
+            {(
+              [
+                ['x', '左'],
+                ['y', '上'],
+                ['width', '宽'],
+                ['height', '高'],
+              ] as const
+            ).map(([key, label]) => (
+              <label className="field" key={key}>
+                <span>{label}</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={cropDraft[key]}
+                  onChange={(event) =>
+                    setCropDraft((current) => ({ ...current, [key]: Number(event.target.value) }))
+                  }
+                />
+              </label>
+            ))}
+          </div>
+          <div className="row-actions">
+            <button type="button" className="secondary" onClick={() => setManualCrop(cropDraft)}>
+              应用裁剪
+            </button>
+            <button type="button" className="link-button" onClick={() => setManualCrop(null)}>
+              恢复自动抠图
+            </button>
+            <span className="muted">
+              {manualCrop ? '已使用手动裁剪' : '当前为自动抠图'}
+            </span>
+          </div>
+        </details>
+      ) : null}
 
       <div className="row-actions">
         <button type="button" className="primary" onClick={() => void run()} disabled={!selected || busy}>

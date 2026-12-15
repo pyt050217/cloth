@@ -17,7 +17,13 @@ import {
   readImage,
   type GarmentKind,
 } from './imagePipeline'
-import type { TryOnProviderResultBase, TryOnRequest, VirtualTryOnProvider } from './provider'
+import { cropToRect } from './imagePipeline'
+import type {
+  TryOnGarment,
+  TryOnProviderResultBase,
+  TryOnRequest,
+  VirtualTryOnProvider,
+} from './provider'
 import type { AvatarParams, BodyShape } from '../avatar/parametrics'
 import type { BodyAnchors } from './bodyRender'
 
@@ -93,6 +99,44 @@ function dressAnchors(base: BodyAnchors): BodyAnchors {
   }
 }
 
+/** 把一件衣物照片处理成可合成的裁剪图 + 关键点。 */
+async function prepareGarment(garment: TryOnGarment, kind: GarmentKind) {
+  const img = await loadImage(garment.photoUrl)
+  const raw = readImage(img)
+  if (garment.manualCrop) {
+    // 用户手动圈定区域：直接按矩形裁剪，再在矩形内做一次颜色抠图。
+    const matted = matteByBackground(raw)
+    const denoised = medianFilter(matted)
+    const rect = cropToRect(denoised, garment.manualCrop)
+    const bounds = alphaBounds(rect)
+    const cropped = bounds ? cropToBounds(rect, bounds) : rect
+    return { cropped, keypoints: estimateGarmentKeypoints(cropped, kind) }
+  }
+  const matted = matteByBackground(raw)
+  const denoised = medianFilter(matted)
+  const { image } = keepLargestComponent(denoised)
+  const bounds = alphaBounds(image)
+  if (!bounds) {
+    throw new Error(
+      '去背景后没有可用区域。请换一张背景更干净的衣物照片，或用「手动裁剪」圈出衣物。',
+    )
+  }
+  const cropped = cropToBounds(image, bounds)
+  return { cropped, keypoints: estimateGarmentKeypoints(cropped, kind) }
+}
+
+/** 在给定画布上把一件衣物合成到人体。 */
+function drawGarment(
+  ctx: CanvasRenderingContext2D,
+  garment: { cropped: ReturnType<typeof cropToBounds>; keypoints: ReturnType<typeof estimateGarmentKeypoints> },
+  base: BodyAnchors,
+  kind: GarmentKind,
+) {
+  const anchors =
+    kind === 'bottom' ? lowerAnchors(base) : kind === 'dress' ? dressAnchors(base) : base
+  compositeGarment(ctx, garment.cropped, garment.keypoints, base, 22, anchors, kind !== 'top')
+}
+
 export const browserProvider: VirtualTryOnProvider = {
   id: 'browser-preview',
   label: '浏览器近似预览',
@@ -106,18 +150,14 @@ export const browserProvider: VirtualTryOnProvider = {
       throw new Error('该类别暂不支持预览')
     }
 
-    // 1. 衣物：去背景 → 保留主体 → 裁剪 → 关键点
-    const img = await loadImage(request.garment.photoUrl)
-    const raw = readImage(img)
-    const cropped = (() => {
-      const matted = matteByBackground(raw)
-      const denoised = medianFilter(matted)
-      const { image } = keepLargestComponent(denoised)
-      const bounds = alphaBounds(image)
-      if (!bounds) throw new Error('去背景后没有可用区域：请换一张背景更干净的衣物照片')
-      return cropToBounds(image, bounds)
-    })()
-    const keypoints = estimateGarmentKeypoints(cropped, kind)
+    // 1. 主衣物
+    const main = await prepareGarment(request.garment, kind)
+    // 1b. 可选的下装（组合试穿）：先画上衣再画下装，下装压在腰线上更自然
+    const bottomKind: GarmentKind = 'bottom'
+    const extra =
+      request.plusBottom && kind === 'top'
+        ? await prepareGarment(request.plusBottom, bottomKind)
+        : null
 
     // 2. 人体：参数化渲染 + 锚点
     const avatarParams: AvatarParams = {
@@ -137,16 +177,17 @@ export const browserProvider: VirtualTryOnProvider = {
     canvas.height = body.canvas.height
     const ctx = canvas.getContext('2d')!
     ctx.drawImage(body.canvas, 0, 0)
-    const anchors =
-      kind === 'bottom' ? lowerAnchors(body.anchors) : kind === 'dress' ? dressAnchors(body.anchors) : body.anchors
-    compositeGarment(ctx, cropped, keypoints, body.anchors, 22, anchors, kind !== 'top')
+    drawGarment(ctx, main, body.anchors, kind)
+    if (extra) drawGarment(ctx, extra, body.anchors, bottomKind)
 
     return {
       imageUrl: canvas.toDataURL('image/png'),
       provider: 'browser-preview',
       exactClothSimulation: false,
       elapsedMs: Math.round(performance.now() - started),
-      note: '浏览器端二维近似预览：只做正面图像变形，不是三维布料仿真。',
+      note: extra
+        ? '浏览器端二维近似预览（上衣 + 下装）：只做正面图像变形，不是三维布料仿真。'
+        : '浏览器端二维近似预览：只做正面图像变形，不是三维布料仿真。',
     } satisfies TryOnProviderResultBase
   },
 }
