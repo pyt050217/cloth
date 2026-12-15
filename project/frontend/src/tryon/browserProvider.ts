@@ -34,7 +34,10 @@ import type { BodyAnchors } from './bodyRender'
  * 用 fetch（credentials: same-origin）能明确拿到 401/404 并给出可读提示。
  */
 async function loadImage(url: string): Promise<HTMLImageElement> {
-  const response = await fetch(url, { credentials: 'same-origin' })
+  // 照片接口带 Cache-Control: private, max-age=300。用户替换照片后，试穿会
+  // 继续用旧图长达 5 分钟——试穿必须反映当前照片，所以每次重新校验
+  // （'no-cache' 允许 304，不会重复下载未变化的字节）。
+  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-cache' })
   if (!response.ok) {
     throw new Error(
       response.status === 401
