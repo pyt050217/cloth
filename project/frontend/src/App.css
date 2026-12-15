@@ -1361,9 +1361,9 @@ button.danger:disabled {
 
 .composition-body strong {
   font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* 数值必须完整显示：截断会让「98 / 65 / 90」变成「98 / 6…」，
+     在手机上看起来像另一个尺寸。允许换行。 */
+  overflow-wrap: anywhere;
 }
 
 .composition-actions {
