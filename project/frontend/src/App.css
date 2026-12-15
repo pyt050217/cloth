@@ -1641,3 +1641,39 @@ button.danger:disabled {
 .fit-error { font-size: 12px; }
 .fit-row.ok .fit-error { color: #3d6b45; }
 .fit-row.warn .fit-error { color: #8a5a1c; font-weight: 500; }
+
+/* ================= 试穿面板（二维预览） ================= */
+
+.tryon-panel {
+  margin-top: 28px;
+  background: #fffdf8;
+  border: 1px solid #e7ddcd;
+  border-radius: 12px;
+  padding: 18px 20px 22px;
+}
+
+.tryon-panel-note {
+  font-size: 13px;
+  margin: 4px 0 12px;
+}
+
+.tryon-panel-hint {
+  font-size: 12px;
+  align-self: center;
+}
+
+.tryon-preview {
+  margin-top: 14px;
+  max-width: 340px;
+}
+
+.tryon-preview img {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid #e7ddcd;
+  background: #f4f0e8;
+}
+
+.tryon-history {
+  margin-top: 16px;
+}

@@ -23,6 +23,7 @@ import {
   type AvatarParams,
 } from '../avatar/parametrics'
 import { PARAM_FRAME_HINT, ParamAvatarStage } from '../avatar/ParamAvatarStage'
+import { TryOnPanel } from '../tryon/TryOnPanel'
 import type { ViewAngle } from '../avatar/assets'
 
 /** 每个账户在本机的形象配置。 */
@@ -346,6 +347,9 @@ export function ParamAvatarPage({ userId, onStartTryOn }: { userId: string; onSt
           </p>
         </aside>
       </div>
+
+      {/* ---------- 底部：真实衣物试穿（二维预览） ---------- */}
+      <TryOnPanel userId={userId} params={params} />
     </section>
   )
 }

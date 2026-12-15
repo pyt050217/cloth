@@ -1,0 +1,129 @@
+/**
+ * 浏览器端预览提供者：把真实衣物照片合成到参数化人体渲染图上。
+ *
+ * 全部计算在浏览器本地完成（Canvas 2D + TPS），不请求任何服务，
+ * 不上传衣物照片与身体参数。
+ */
+
+import { compositeGarment } from './composite'
+import { renderBodyFront } from './bodyRender'
+import {
+  alphaBounds,
+  cropToBounds,
+  estimateGarmentKeypoints,
+  keepLargestComponent,
+  matteByBackground,
+  medianFilter,
+  readImage,
+  type GarmentKind,
+} from './imagePipeline'
+import type { TryOnProviderResultBase, TryOnRequest, VirtualTryOnProvider } from './provider'
+import type { AvatarParams, BodyShape } from '../avatar/parametrics'
+import type { BodyAnchors } from './bodyRender'
+
+function loadImage(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error('衣物照片加载失败'))
+    img.src = url
+  })
+}
+
+function kindOf(category: string): GarmentKind | null {
+  if (category === 'top') return 'top'
+  if (category === 'bottom') return 'bottom'
+  if (category === 'dress') return 'dress'
+  return null
+}
+
+/** 下装锚点：腰头在上，裤脚/裙摆在脚踝附近。 */
+function lowerAnchors(base: BodyAnchors): BodyAnchors {
+  const toPx = (xFrac: number, yFrac: number): [number, number] => [
+    base.width / 2 + xFrac * base.width,
+    base.height * yFrac,
+  ]
+  return {
+    ...base,
+    neck: toPx(0, 0.4),
+    shoulderL: toPx(-0.115, 0.4),
+    shoulderR: toPx(0.115, 0.4),
+    cuffL: toPx(-0.13, 0.47),
+    cuffR: toPx(0.13, 0.47),
+    waistL: toPx(-0.1, 0.4),
+    waistR: toPx(0.1, 0.4),
+    hemL: toPx(-0.09, 0.94),
+    hemR: toPx(0.09, 0.94),
+  }
+}
+
+/** 连衣裙锚点：上身沿用真实躯干，只把下摆下移到膝盖附近。 */
+function dressAnchors(base: BodyAnchors): BodyAnchors {
+  const waistHalf = (base.waistR[0] - base.waistL[0]) / 2
+  const hipHalf = waistHalf * 1.28
+  const hemY = base.height * 0.78
+  return {
+    ...base,
+    hemL: [base.width / 2 - hipHalf, hemY],
+    hemR: [base.width / 2 + hipHalf, hemY],
+  }
+}
+
+export const browserProvider: VirtualTryOnProvider = {
+  id: 'browser-preview',
+  label: '浏览器近似预览',
+  async available() {
+    return { ok: true }
+  },
+  async generate(request: TryOnRequest) {
+    const started = performance.now()
+    const kind = kindOf(request.garment.category)
+    if (!kind) {
+      throw new Error('该类别暂不支持预览')
+    }
+
+    // 1. 衣物：去背景 → 保留主体 → 裁剪 → 关键点
+    const img = await loadImage(request.garment.photoUrl)
+    const raw = readImage(img)
+    const cropped = (() => {
+      const matted = matteByBackground(raw)
+      const denoised = medianFilter(matted)
+      const { image } = keepLargestComponent(denoised)
+      const bounds = alphaBounds(image)
+      if (!bounds) throw new Error('去背景后没有可用区域：请换一张背景更干净的衣物照片')
+      return cropToBounds(image, bounds)
+    })()
+    const keypoints = estimateGarmentKeypoints(cropped, kind)
+
+    // 2. 人体：参数化渲染 + 锚点
+    const avatarParams: AvatarParams = {
+      heightCm: request.avatar.heightCm,
+      weightKg: request.avatar.weightKg,
+      skin: request.avatar.skin,
+      bodyType: request.avatar.bodyType as BodyShape,
+      bustCm: request.avatar.bustCm,
+      waistCm: request.avatar.waistCm,
+      hipCm: request.avatar.hipCm,
+    }
+    const body = await renderBodyFront(avatarParams)
+
+    // 3. 合成
+    const canvas = document.createElement('canvas')
+    canvas.width = body.canvas.width
+    canvas.height = body.canvas.height
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(body.canvas, 0, 0)
+    const anchors =
+      kind === 'bottom' ? lowerAnchors(body.anchors) : kind === 'dress' ? dressAnchors(body.anchors) : body.anchors
+    compositeGarment(ctx, cropped, keypoints, body.anchors, 22, anchors, kind !== 'top')
+
+    return {
+      imageUrl: canvas.toDataURL('image/png'),
+      provider: 'browser-preview',
+      exactClothSimulation: false,
+      elapsedMs: Math.round(performance.now() - started),
+      note: '浏览器端二维近似预览：只做正面图像变形，不是三维布料仿真。',
+    } satisfies TryOnProviderResultBase
+  },
+}

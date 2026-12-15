@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>试穿算法独立验证</title>
+<style>
+  body { font: 14px/1.6 system-ui, sans-serif; margin: 0; padding: 20px; background: #faf7f1; color: #2c2823; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-top: 18px; }
+  .card { background: #fffdf8; border: 1px solid #e7ddcd; border-radius: 10px; padding: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  canvas, img { max-width: 100%; height: auto; display: block; border-radius: 6px; background: #fff; }
+  .cap { font-size: 12px; color: #8b7f6d; margin: 4px 0 8px; }
+  .stat { font-family: ui-monospace, monospace; font-size: 12px; color: #4a4436; }
+  button { padding: 6px 12px; border-radius: 6px; border: 1px solid #d8cfc0; background: #fff; cursor: pointer; }
+  button.primary { background: #6f7a52; color: #fff; border-color: #6f7a52; }
+  select, input { padding: 5px 8px; border-radius: 6px; border: 1px solid #d8cfc0; }
+  .err { color: #a33; }
+</style>
+</head>
+<body>
+<h1>试穿算法独立验证</h1>
+<p class="cap">仅用于技术验证：真实衣物照片 → 去背景 → 关键点 → TPS 变形 → 合成。所有计算在浏览器本地完成。</p>
+
+<div class="row" style="margin-top:14px">
+  <select id="garment"></select>
+  <input id="bust" type="number" value="90" style="width:80px" placeholder="胸围" />
+  <input id="waist" type="number" value="65" style="width:80px" placeholder="腰围" />
+  <input id="hip" type="number" value="90" style="width:80px" placeholder="臀围" />
+  <input id="heightCm" type="number" value="165" style="width:90px" placeholder="身高cm" />
+  <select id="shape">
+    <option value="hourglass">沙漏型</option>
+    <option value="pear">梨型</option>
+    <option value="apple">苹果型</option>
+    <option value="rectangle">矩形</option>
+    <option value="inverted">倒三角型</option>
+  </select>
+  <button class="primary" id="run">运行试穿</button>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="cap">原始衣物</div>
+    <img id="orig" alt="原始衣物" />
+  </div>
+  <div class="card">
+    <div class="cap">去背景 + 关键点</div>
+    <canvas id="cutout" width="360" height="360"></canvas>
+    <div class="stat" id="kp"></div>
+  </div>
+  <div class="card">
+    <div class="cap">参数化人体（3D 渲染）</div>
+    <canvas id="body" width="480" height="720"></canvas>
+    <div class="stat" id="bodyStat"></div>
+  </div>
+  <div class="card">
+    <div class="cap">试穿效果</div>
+    <canvas id="result" width="480" height="720"></canvas>
+    <div class="stat" id="resultStat"></div>
+  </div>
+</div>
+
+<script type="module" src="/tryon-lab/main.ts"></script>
+</body>
+</html>
