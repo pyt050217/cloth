@@ -21,14 +21,37 @@ import type { TryOnProviderResultBase, TryOnRequest, VirtualTryOnProvider } from
 import type { AvatarParams, BodyShape } from '../avatar/parametrics'
 import type { BodyAnchors } from './bodyRender'
 
-function loadImage(url: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.crossOrigin = 'anonymous'
-    img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error('衣物照片加载失败'))
-    img.src = url
-  })
+/**
+ * 通过 fetch + Blob 取照片，而不是直接给 <img src>。
+ *
+ * 照片接口需要登录 Cookie；直接 <img> 在某些上下文会丢失凭据或返回错误页，
+ * 用 fetch（credentials: same-origin）能明确拿到 401/404 并给出可读提示。
+ */
+async function loadImage(url: string): Promise<HTMLImageElement> {
+  const response = await fetch(url, { credentials: 'same-origin' })
+  if (!response.ok) {
+    throw new Error(
+      response.status === 401
+        ? '照片需要登录后才能读取，请重新登录后再试'
+        : `衣物照片读取失败（HTTP ${response.status}）`,
+    )
+  }
+  const blob = await response.blob()
+  if (!blob.type.startsWith('image/')) {
+    throw new Error('衣物照片接口返回的不是图片')
+  }
+  const objectUrl = URL.createObjectURL(blob)
+  try {
+    return await new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image()
+      img.onload = () => resolve(img)
+      img.onerror = () => reject(new Error('衣物照片解码失败'))
+      img.src = objectUrl
+    })
+  } finally {
+    // 图片解码后即可释放，绘制时用的是已解码位图。
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 5000)
+  }
 }
 
 function kindOf(category: string): GarmentKind | null {
