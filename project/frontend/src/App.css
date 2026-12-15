@@ -1605,3 +1605,17 @@ button.danger:disabled {
   vertical-align: -1px;
   border: 1px solid rgba(0, 0, 0, 0.15);
 }
+
+/* 我的形象：参数化 / 预设造型两种模式 */
+.avatar-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.avatar-mode-bar p {
+  margin: 0;
+  font-size: 13px;
+}

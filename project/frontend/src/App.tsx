@@ -16,6 +16,9 @@ import { RecommendPage } from './pages/RecommendPage'
 const ParamAvatarPage = lazy(() =>
   import('./pages/ParamAvatarPage').then((module) => ({ default: module.ParamAvatarPage })),
 )
+const PresetAvatarPage = lazy(() =>
+  import('./pages/AvatarPage').then((module) => ({ default: module.AvatarPage })),
+)
 
 // 3D 相关的 three / react-three 体积较大，只在打开试穿页时加载。
 const VirtualTryOnPage = lazy(() =>
@@ -54,6 +57,8 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [locationTried, setLocationTried] = useState(false)
+  // 我的形象：参数化人体（默认）或原有的预设造型展示。
+  const [avatarMode, setAvatarMode] = useState<'param' | 'preset'>('param')
 
   // 会话失效时统一回到登录页。
   useEffect(() => {
@@ -188,8 +193,44 @@ export default function App() {
         ) : null}
 
         {tab === 'avatar' && user ? (
+          <div className="avatar-mode-bar">
+            <div className="chip-row" role="tablist" aria-label="形象模式">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={avatarMode === 'param'}
+                className={avatarMode === 'param' ? 'chip active' : 'chip'}
+                onClick={() => setAvatarMode('param')}
+              >
+                我的参数形象
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={avatarMode === 'preset'}
+                className={avatarMode === 'preset' ? 'chip active' : 'chip'}
+                onClick={() => setAvatarMode('preset')}
+              >
+                预设造型展示
+              </button>
+            </div>
+            <p className="muted">
+              {avatarMode === 'param'
+                ? '按身高、体重与三围生成近似人体，可旋转查看。'
+                : '原有三套完整角色，仅作造型参考，不可拆件换装。'}
+            </p>
+          </div>
+        ) : null}
+
+        {tab === 'avatar' && user && avatarMode === 'param' ? (
           <Suspense fallback={<p className="muted">正在加载个人形象…</p>}>
             <ParamAvatarPage userId={user.id} onStartTryOn={() => setTab('tryon')} />
+          </Suspense>
+        ) : null}
+
+        {tab === 'avatar' && user && avatarMode === 'preset' ? (
+          <Suspense fallback={<p className="muted">正在加载预设造型…</p>}>
+            <PresetAvatarPage userId={user.id} locations={locations} />
           </Suspense>
         ) : null}
 
