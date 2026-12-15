@@ -1619,3 +1619,25 @@ button.danger:disabled {
   margin: 0;
   font-size: 13px;
 }
+
+/* 拟合结果 */
+.fit-list {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: grid;
+  gap: 4px;
+}
+.fit-row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.fit-label { color: #6b6250; }
+.fit-values { color: #3f3a2f; }
+.fit-error { font-size: 12px; }
+.fit-row.ok .fit-error { color: #3d6b45; }
+.fit-row.warn .fit-error { color: #8a5a1c; font-weight: 500; }

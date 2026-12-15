@@ -101,9 +101,11 @@ export function estimateMeasurements(p: AvatarParams): {
   // 估算值必须有物理上限：人体 morph 的定义域有限，超出会明显失真。
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
   return {
+    // 基准与资产实际基底对齐（Base 胸 90.4 / 腰 62.4 / 臀 79.5 cm），
+    // 这样默认参数落在可达范围内，不会一开始就报误差。
     bust: clamp(88 * upperScale * shape.bust * heightScale, 62, 135),
-    waist: clamp(68 * waistScale * shape.waist * heightScale, 48, 125),
-    hip: clamp(94 * hipScale * shape.hip * heightScale, 68, 145),
+    waist: clamp(62 * waistScale * shape.waist * heightScale, 48, 125),
+    hip: clamp(80 * hipScale * shape.hip * heightScale, 68, 145),
   }
 }
 
@@ -188,5 +190,82 @@ export function resolvedMeasurements(p: AvatarParams): {
     waist: p.waistCm ?? est.waist,
     hip: p.hipCm ?? est.hip,
     estimated,
+  }
+}
+
+
+/** 每个 morph 在给定权重下的实际尺寸（米）。 */
+export function actualMeasurements(w: MorphWeights): {
+  height: number
+  shoulder: number
+  bust: number
+  waist: number
+  hip: number
+} {
+  const c = calibration as unknown as {
+    base: Record<string, number>
+    morphs: Record<string, { inc_delta: number; dec_delta: number }>
+  }
+  const apply = (name: string) =>
+    c.base[name] + (w[`${name}_inc` as keyof MorphWeights] ?? 0) * c.morphs[name].inc_delta +
+    (w[`${name}_dec` as keyof MorphWeights] ?? 0) * c.morphs[name].dec_delta
+  return {
+    height: apply('height'),
+    shoulder: apply('shoulder'),
+    bust: apply('bust'),
+    waist: apply('waist'),
+    hip: apply('hip'),
+  }
+}
+
+/** 可达范围（米），由每个 morph 的两端决定。 */
+export function reachableRange(name: 'bust' | 'waist' | 'hip' | 'height'): [number, number] {
+  const c = calibration as unknown as {
+    base: Record<string, number>
+    morphs: Record<string, { inc_delta: number; dec_delta: number }>
+  }
+  const m = c.morphs[name]
+  return [c.base[name] + m.dec_delta, c.base[name] + m.inc_delta]
+}
+
+export interface FitReport {
+  /** 用户目标（cm） */
+  target: { bust: number; waist: number; hip: number }
+  /** 模型实际达到的（cm） */
+  actual: { bust: number; waist: number; hip: number }
+  /** 每个指标的误差（cm，actual - target）。 */
+  error: { bust: number; waist: number; hip: number }
+  /** 是否有任一指标超出可达范围 */
+  clamped: boolean
+}
+
+/** 计算目标与实际之间的拟合误差；超出范围时如实报告。 */
+export function fitReport(p: AvatarParams): FitReport {
+  const w = morphWeights(p)
+  const actualM = actualMeasurements(w)
+  const est = resolvedMeasurements(p)
+  const target = { bust: est.bust, waist: est.waist, hip: est.hip }
+  const actual = {
+    bust: actualM.bust * 100,
+    waist: actualM.waist * 100,
+    hip: actualM.hip * 100,
+  }
+  const error = {
+    bust: actual.bust - target.bust,
+    waist: actual.waist - target.waist,
+    hip: actual.hip - target.hip,
+  }
+  const inRange = (v: number, name: 'bust' | 'waist' | 'hip') => {
+    const [lo, hi] = reachableRange(name)
+    return v >= lo * 100 - 0.01 && v <= hi * 100 + 0.01
+  }
+  return {
+    target,
+    actual,
+    error,
+    clamped:
+      !inRange(target.bust, 'bust') ||
+      !inRange(target.waist, 'waist') ||
+      !inRange(target.hip, 'hip'),
   }
 }

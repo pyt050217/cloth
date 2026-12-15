@@ -13,7 +13,15 @@
  */
 
 import { useEffect, useMemo, useState } from 'react'
-import { BODY_SHAPES, DEFAULT_PARAMS, SKIN_TONES, resolvedMeasurements, type AvatarParams } from '../avatar/parametrics'
+import {
+  BODY_SHAPES,
+  DEFAULT_PARAMS,
+  SKIN_TONES,
+  fitReport,
+  reachableRange,
+  resolvedMeasurements,
+  type AvatarParams,
+} from '../avatar/parametrics'
 import { PARAM_FRAME_HINT, ParamAvatarStage } from '../avatar/ParamAvatarStage'
 import type { ViewAngle } from '../avatar/assets'
 
@@ -58,6 +66,7 @@ export function ParamAvatarPage({ userId, onStartTryOn }: { userId: string; onSt
   const [measuredHeight, setMeasuredHeight] = useState<number | null>(null)
 
   const measurements = useMemo(() => resolvedMeasurements(params), [params])
+  const fit = useMemo(() => fitReport(params), [params])
 
   // 任何参数变化都自动落盘，避免用户切页后丢失。
   useEffect(() => {
@@ -218,12 +227,40 @@ export function ParamAvatarPage({ userId, onStartTryOn }: { userId: string; onSt
             </div>
 
             <div>
-              <span className="avatar-label">尺寸回显</span>
+              <span className="avatar-label">拟合结果</span>
+              <ul className="fit-list">
+                {(
+                  [
+                    ['bust', '胸围'],
+                    ['waist', '腰围'],
+                    ['hip', '臀围'],
+                  ] as const
+                ).map(([key, label]) => {
+                  const err = fit.error[key]
+                  const ok = Math.abs(err) <= 1.0
+                  return (
+                    <li key={key} className={ok ? 'fit-row ok' : 'fit-row warn'}>
+                      <span className="fit-label">{label}</span>
+                      <span className="fit-values">
+                        目标 {Math.round(fit.target[key])} → 实际 {Math.round(fit.actual[key])} cm
+                      </span>
+                      <span className="fit-error">
+                        {ok ? '拟合' : `误差 ${err > 0 ? '+' : ''}${err.toFixed(1)} cm`}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
               <p className="muted">
-                胸 {Math.round(measurements.bust)} / 腰 {Math.round(measurements.waist)} / 臀{' '}
-                {Math.round(measurements.hip)} cm
-                {measurements.estimated ? '（估算值）' : '（按填写值）'}
-                {measuredHeight ? `；模型实测身高 ${measuredHeight.toFixed(2)} m` : ''}
+                {measurements.estimated ? '三围为估算值；' : '三围按填写值；'}
+                可达范围 胸 {Math.round(reachableRange('bust')[0] * 100)}–
+                {Math.round(reachableRange('bust')[1] * 100)} / 腰{' '}
+                {Math.round(reachableRange('waist')[0] * 100)}–
+                {Math.round(reachableRange('waist')[1] * 100)} / 臀{' '}
+                {Math.round(reachableRange('hip')[0] * 100)}–
+                {Math.round(reachableRange('hip')[1] * 100)} cm。
+                {fit.clamped ? '目标超出可达范围，模型只能近似到最近的边界。' : ''}
+                {measuredHeight ? ` 模型实际身高 ${measuredHeight.toFixed(2)} m。` : ''}
               </p>
             </div>
           </div>
@@ -293,12 +330,14 @@ export function ParamAvatarPage({ userId, onStartTryOn }: { userId: string; onSt
             </li>
             <li className="composition-row">
               <div className="composition-body">
-                <span className="avatar-label">三围</span>
+                <span className="avatar-label">三围（实际）</span>
                 <strong>
-                  {Math.round(measurements.bust)} / {Math.round(measurements.waist)} /{' '}
-                  {Math.round(measurements.hip)}
+                  {Math.round(fit.actual.bust)} / {Math.round(fit.actual.waist)} /{' '}
+                  {Math.round(fit.actual.hip)}
                 </strong>
-                <span className="muted">{measurements.estimated ? '估算' : '按填写'}</span>
+                <span className="muted">
+                  {fit.clamped ? '有拟合误差' : '与目标一致'}
+                </span>
               </div>
             </li>
           </ul>
