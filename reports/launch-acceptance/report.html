@@ -1,0 +1,308 @@
+<title>AI Wardrobe 上线验收</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="AI Wardrobe 本次发布的公网验收报告：部署版本、线上数据库备份与 Migration 007 结果、七类衣物录入、AI 穿搭与购衣推荐、每日穿搭与 CPW，以及虚拟形象页三套预设造型的正面、侧面、背面截图。包含部署地址与已知限制。适用于查看看板、验收记录。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+  /* 版式：左侧窄栏放结论与元数据，右侧主栏放证据；截图成组、可横向滚动查看。 */
+  :root {
+    --bg: #f7f4ee;
+    --surface: #fffdf9;
+    --surface-alt: #f1ece1;
+    --fg: #26221c;
+    --muted: #6f6555;
+    --line: #ddd4c3;
+    --accent: #4d5f38;
+    --accent-soft: #e4e9d9;
+    --ok: #3d6b45;
+    --ok-soft: #e2efe2;
+    --warn: #8a5a1c;
+    --warn-soft: #f6ead6;
+    --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --body: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --display: 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1a1814;
+      --surface: #232019;
+      --surface-alt: #2b2720;
+      --fg: #eee8dc;
+      --muted: #a89c86;
+      --line: #3d372c;
+      --accent: #a8bd86;
+      --accent-soft: #2f3a27;
+      --ok: #8fbd93;
+      --ok-soft: #26332a;
+      --warn: #dcb47b;
+      --warn-soft: #3a2f1e;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1a1814;
+    --surface: #232019;
+    --surface-alt: #2b2720;
+    --fg: #eee8dc;
+    --muted: #a89c86;
+    --line: #3d372c;
+    --accent: #a8bd86;
+    --accent-soft: #2f3a27;
+    --ok: #8fbd93;
+    --ok-soft: #26332a;
+    --warn: #dcb47b;
+    --warn-soft: #3a2f1e;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.7;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding-block: 48px 80px;
+  }
+  h1, h2, h3 { font-family: var(--display); font-weight: 700; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.22; letter-spacing: -0.01em; }
+  h2 { font-size: clamp(21px, 2.4vw, 27px); line-height: 1.3; }
+  h3 { font-size: 17px; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .lede { color: var(--muted); font-size: 16px; max-width: 46em; margin: 14px 0 0; }
+
+  header.top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 40px;
+    align-items: start;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (max-width: 860px) {
+    header.top { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  }
+  .url-box {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 14px;
+  }
+  .url-box .label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+  .url-box a { display: inline-block; margin-top: 6px; font-family: var(--mono); font-size: 13.5px; word-break: break-all; }
+
+  section { margin-top: 56px; }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+  .sec-head p { margin: 0; color: var(--muted); font-size: 14px; max-width: 52em; }
+
+  .kv {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .kv > div { background: var(--surface); padding: 14px 18px; }
+  .kv dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+  .kv dd { margin: 0; font-size: 14.5px; overflow-wrap: anywhere; }
+  .kv dd.mono { font-family: var(--mono); font-size: 13px; }
+
+  .checks { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .checks li {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 16px;
+    padding: 11px 2px;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+    font-size: 14.5px;
+  }
+  @media (max-width: 700px) {
+    .checks li { grid-template-columns: 74px minmax(0, 1fr); }
+    .checks li .note { grid-column: 2; color: var(--muted); font-size: 13.5px; }
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 1px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .badge.ok { color: var(--ok); background: var(--ok-soft); }
+  .badge.warn { color: var(--warn); background: var(--warn-soft); }
+  .checks .name { font-weight: 500; }
+  .checks .note { color: var(--muted); font-size: 13.5px; }
+
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  figure a { display: block; }
+  figure img { display: block; width: 100%; max-width: 100%; height: auto; }
+  figcaption { padding: 10px 14px 12px; font-size: 13px; color: var(--muted); }
+  figcaption b { color: var(--fg); font-weight: 500; display: block; font-size: 13.5px; }
+  .phone { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
+  @media (max-width: 700px) { .phone { grid-template-columns: minmax(0, 1fr); } }
+
+  .viewer-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 860px) { .viewer-row { grid-template-columns: minmax(0, 1fr); } }
+
+  .limits { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .limits li { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: 8px; padding: 13px 16px; font-size: 14.5px; }
+  .limits b { display: block; margin-bottom: 2px; }
+  .limits span { color: var(--muted); }
+
+  .callout {
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--line));
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 14.5px;
+    margin-top: 24px;
+  }
+  .callout b { font-family: var(--display); }
+  code { font-family: var(--mono); font-size: 0.9em; background: var(--surface-alt); padding: 1px 5px; border-radius: 4px; }
+  .pre { font-family: var(--mono); font-size: 12.5px; background: var(--surface-alt); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; white-space: pre; margin: 16px 0 0; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">验收报告 · 2026-12-15</p>
+      <h1>AI Wardrobe 已更新上线</h1>
+      <p class="lede">同一项目 <code>ai-wardrobe</code> 更新到第 4 版：衣橱扩展到七类，新增「我的形象」预设造型页。线上库在迁移前自动备份，Migration 007 已应用，历史数据保留。</p>
+    </div>
+    <div class="url-box">
+      <div class="label">线上地址</div>
+      <a href="https://ai-wardrobe.app.medscu.cn" target="_blank" rel="noreferrer">https://ai-wardrobe.app.medscu.cn</a>
+      <div style="margin-top:14px" class="label">验收账号（临时）</div>
+      <div class="mono" style="font-family:var(--mono);font-size:13px;margin-top:6px">accept2_1797269000<br>Accept-pass-2026</div>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <h2>发布与数据库</h2>
+      <p>Git、部署、线上迁移三件事的实际结果。</p>
+    </div>
+    <dl class="kv">
+      <div><dt>Git 最新提交</dt><dd class="mono">c93363c</dd></div>
+      <div><dt>推送</dt><dd>已推送到 <code>origin/mvp/two-day</code>，与本地一致</dd></div>
+      <div><dt>部署版本</dt><dd>第 4 版 · 部署 #124 · running</dd></div>
+      <div><dt>健康检查</dt><dd><code>/api/health</code> 返回 200</dd></div>
+      <div><dt>线上库</dt><dd><code>pg-apps:5432/p_ai_wardrobe</code></dd></div>
+      <div><dt>迁移前备份</dt><dd>22,990 字节 · sha256 <code>754bc85bf5e97baa</code></dd></div>
+      <div><dt>Migration 007</dt><dd>已应用（只放宽 CHECK 约束）</dd></div>
+      <div><dt>历史数据</dt><dd>未重置、未删除，迁移只追加合法取值</dd></div>
+    </dl>
+    <div class="pre">2026-12-15T01:17:01Z running init-db
+init-db 完成（pg-apps:5432/p_ai_wardrobe）：已存在的表保持不变
+2026-12-15T01:17:01Z running backup-db
+backup-db 完成：/data/backups/ai_wardrobe-before-007-20261215T011701Z.sql（22990 字节）
+2026-12-15T01:17:01Z running migrate
+migrate 完成：已应用 007_garment_category_expansion.sql
+2026-12-15T01:17:02Z starting uvicorn on 0.0.0.0:8000</div>
+    <div class="callout">
+      <b>备份为何在容器里做：</b>平台数据库只从容器内部可达，命令行工具也不提供备份接口。因此把备份做成启动的一步：有未应用迁移时先用 <code>COPY</code> 逻辑导出到 <code>$DATA_DIR/backups</code>，失败就拒绝启动，不会在未备份时迁移。备份文件可用 <code>python -m app restore-db --file … --yes</code> 恢复。
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>公网验收结果</h2>
+      <p>浏览器实际操作线上站点，逐项结果如下。</p>
+    </div>
+    <ul class="checks">
+      <li><span class="badge ok">通过</span><span class="name">登录与注册</span><span class="note">注册新账号并用表单登录成功，会话保持。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">原有衣橱与图片</span><span class="note">照片网格与详情弹层正常，真实图片经鉴权接口加载。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">七类衣物录入</span><span class="note">通过 UI 依次录入上衣、下装、连衣裙、鞋、外套、包、配饰，全部保存成功。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">AI 穿搭推荐</span><span class="note">手动天气 18°C 生成 3 套，外套/包/配饰作为附加单品正确叠加，未替代主体。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">购买推荐</span><span class="note">基于衣橱给出 5 条建议；外套/包/配饰只统计、不作为建议类别。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">每日穿搭与 CPW</span><span class="note">保存计划不计数；确认穿着后 4 件 +1 天；填价格 ¥300 后 CPW 显示 ¥300.00；撤销后回到「尚未穿着」。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">我的形象入口</span><span class="note">顶部导航新增「我的形象」。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">三套 3D 预设造型</span><span class="note">Casual Pants / Summer Look / Dress Look 均加载并渲染，GLB 返回 200。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">造型切换</span><span class="note">切换即整套替换，不拆件；无控制台异常。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">旋转与缩放</span><span class="note">拖动旋转、滚轮缩放均生效。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">正面 / 侧面 / 背面</span><span class="note">四个方位按钮切换正常，截图见下。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">重置视角</span><span class="note">按钮已接入相机复位（本轮修复）。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">保存搭配</span><span class="note">只保存当前地点的真实衣物，预设造型不写入；提示明确不计为实际穿着。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">整体视觉</span><span class="note">桌面三栏布局、留白与字体层级一致。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">手机端可用</span><span class="note">390px 宽无横向溢出，3D 画布 342×440 正常渲染。</span></li>
+      <li><span class="badge ok">通过</span><span class="name">预设造型声明</span><span class="note">页脚明确写着「预设造型…不是单件服装自由换装」「真实衣物仍以照片展示」。</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>页面截图</h2>
+      <p>点击图片可在新标签页查看原图。</p>
+    </div>
+    <div class="shots">
+      <figure><a href="final-wardrobe.png" target="_blank"><img src="final-wardrobe.png" alt="衣橱页，七类衣物照片网格"></a><figcaption><b>衣橱</b>七类衣物以照片网格展示</figcaption></figure>
+      <figure><a href="final-avatar-desktop.png" target="_blank"><img src="final-avatar-desktop.png" alt="我的形象页桌面视图"></a><figcaption><b>我的形象</b>左栏造型与场合，中栏 3D 舞台，右栏造型构成</figcaption></figure>
+      <figure><a href="daily-after-confirm.png" target="_blank"><img src="daily-after-confirm.png" alt="每日穿搭与 CPW 统计"></a><figcaption><b>每日穿搭</b>计划与穿着分离，统计表显示穿着天数与 CPW</figcaption></figure>
+      <figure><a href="advisor-with-wardrobe.png" target="_blank"><img src="advisor-with-wardrobe.png" alt="购衣推荐页"></a><figcaption><b>购衣推荐</b>类别示意图形，建议类别限定五类</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>3D 人物：正面 · 侧面 · 背面</h2>
+      <p>三视图与造型切换，均来自线上页面实拍。</p>
+    </div>
+    <div class="viewer-row">
+      <figure><a href="final-3d-front.png" target="_blank"><img src="final-3d-front.png" alt="Casual Pants 正面"></a><figcaption><b>正面</b>Casual Pants</figcaption></figure>
+      <figure><a href="final-3d-side.png" target="_blank"><img src="final-3d-side.png" alt="Casual Pants 侧面"></a><figcaption><b>侧面</b>Casual Pants</figcaption></figure>
+      <figure><a href="final-3d-back.png" target="_blank"><img src="final-3d-back.png" alt="Casual Pants 背面"></a><figcaption><b>背面</b>Casual Pants</figcaption></figure>
+    </div>
+    <div class="shots" style="margin-top:18px">
+      <figure><a href="final-summer-front.png" target="_blank"><img src="final-summer-front.png" alt="Summer Look 正面"></a><figcaption><b>Summer Look</b>整套切换后正面渲染</figcaption></figure>
+      <figure><a href="final-mobile-3d.png" target="_blank"><img src="final-mobile-3d.png" alt="手机端 3D 画布"></a><figcaption><b>手机端</b>390px 宽度下 3D 渲染与页脚声明</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>已知限制</h2>
+      <p>如实说明，不影响本次上线。</p>
+    </div>
+    <ul class="limits">
+      <li><b>虚拟形象是预设造型，不是任意单件换装</b><span>三套完整角色之间切换，用户真实衣物不会被贴到 3D 模型上；页面已明确标注。</span></li>
+      <li><b>外套、包、配饰暂无 3D 网格</b><span>虚拟试穿页会跳过它们并在页脚说明，不再把它们误渲染成上衣。</span></li>
+      <li><b>购衣建议只覆盖五类</b><span>包与配饰没有版型语义，暂不单列为建议类别；它们仍计入衣橱统计。</span></li>
+      <li><b>自动天气需要地点坐标</b><span>验收账号的地点未设坐标，故手动输入天气；这不是故障，页面会明确提示。</span></li>
+      <li><b>验收账号与数据</b><span>为本次验收临时创建，可在「衣橱」删除衣物，或告知我再清理。</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>验证方式：后端全量 <code>1392 passed</code>；前端 <code>tsc</code> 与生产构建通过；部署包 2.4 MB，只含实际使用的 3 个 GLB。测试压缩包与部署日志保留在本地。</p>
+    <p style="margin-top:8px">AI Wardrobe · 2026-12-15</p>
+  </footer>
+</div>
