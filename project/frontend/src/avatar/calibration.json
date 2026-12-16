@@ -1,36 +1,41 @@
 {
  "base": {
-  "height": 1.5916,
-  "shoulder": 0.4245,
-  "bust": 0.9044,
-  "waist": 0.624,
-  "hip": 0.7951
+  "height": 1.5517,
+  "shoulder": 0.4136,
+  "bust": 0.7962,
+  "waist": 0.6051,
+  "hip": 0.8215
  },
  "morphs": {
   "shoulder": {
-   "measure": "shoulder",
    "inc_delta": 0.0498,
+   "measure": "shoulder",
    "dec_delta": -0.027
   },
   "bust": {
+   "inc_delta": 0.1768,
    "measure": "bust",
-   "inc_delta": 0.0783,
-   "dec_delta": -0.0452
+   "dec_delta": -0.1435
   },
   "waist": {
+   "inc_delta": 0.0991,
    "measure": "waist",
-   "inc_delta": 0.0819,
-   "dec_delta": -0.0778
+   "dec_delta": -0.0952
   },
   "hip": {
+   "inc_delta": 0.1505,
    "measure": "hip",
-   "inc_delta": 0.1319,
-   "dec_delta": -0.0643
+   "dec_delta": -0.0748
   },
   "height": {
-   "measure": "height",
    "inc_delta": 0.7226,
+   "measure": "height",
    "dec_delta": -0.3669
   }
+ },
+ "levels": {
+  "bust": 1.1321,
+  "waist": 0.985,
+  "hip": 0.8328
  }
 }
