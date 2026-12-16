@@ -7,9 +7,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        // 主应用 + 独立的试穿算法验证页（仅开发/验证用，会上线但不出现在导航）
         main: 'index.html',
-        'tryon-lab': 'tryon-lab.html',
       },
     },
   },

@@ -3,7 +3,7 @@
  *
  * 左侧：身高 / 体重 / 肤色 / 身材类型 / 可选三围 / 高级设置
  * 右侧：3D 人体（正面 / 侧面 / 背面 / 旋转 / 缩放 / 重置）
- * 底部：保存个人形象 / 开始试穿
+ * 底部：保存个人形象
  *
  * 口径：
  * - 人体是 MakeHuman/MPFB 基础网格 + 命名 morph，不是整体缩放。
@@ -23,7 +23,6 @@ import {
   type AvatarParams,
 } from '../avatar/parametrics'
 import { PARAM_FRAME_HINT, ParamAvatarStage } from '../avatar/ParamAvatarStage'
-import { TryOnPanel } from '../tryon/TryOnPanel'
 import type { ViewAngle } from '../avatar/assets'
 
 /** 每个账户在本机的形象配置。 */
@@ -63,7 +62,7 @@ const VIEWS: { key: ViewAngle; label: string }[] = [
   { key: 'quarter', label: '四分之三' },
 ]
 
-export function ParamAvatarPage({ userId, onStartTryOn }: { userId: string; onStartTryOn: () => void }) {
+export function ParamAvatarPage({ userId }: { userId: string }) {
   const [params, setParams] = useState<AvatarParams>(() => readStored(userId) ?? DEFAULT_PARAMS)
   const [view, setView] = useState<ViewAngle>('front')
   const [resetSignal, setResetSignal] = useState(0)
@@ -292,9 +291,6 @@ export function ParamAvatarPage({ userId, onStartTryOn }: { userId: string; onSt
             <button type="button" className="primary" onClick={save}>
               保存个人形象
             </button>
-            <button type="button" className="secondary" onClick={onStartTryOn}>
-              开始试穿
-            </button>
             <button type="button" className="secondary" onClick={() => setResetSignal((n) => n + 1)}>
               重置视角
             </button>
@@ -370,9 +366,6 @@ export function ParamAvatarPage({ userId, onStartTryOn }: { userId: string; onSt
           </p>
         </aside>
       </div>
-
-      {/* ---------- 底部：真实衣物试穿（二维预览） ---------- */}
-      <TryOnPanel userId={userId} params={params} />
     </section>
   )
 }
