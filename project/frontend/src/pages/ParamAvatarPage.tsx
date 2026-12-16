@@ -50,6 +50,12 @@ function writeStored(userId: string, params: AvatarParams): void {
   }
 }
 
+const HAIR_STYLES: { id: 'long' | 'ponytail' | 'short'; label: string }[] = [
+  { id: 'long', label: '长直发' },
+  { id: 'ponytail', label: '马尾' },
+  { id: 'short', label: '短发' },
+]
+
 const VIEWS: { key: ViewAngle; label: string }[] = [
   { key: 'front', label: '正面' },
   { key: 'side', label: '侧面' },
@@ -162,6 +168,22 @@ export function ParamAvatarPage({ userId, onStartTryOn }: { userId: string; onSt
                     title={shape.hint}
                   >
                     {shape.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="avatar-label">发型</span>
+              <div className="chip-row">
+                {HAIR_STYLES.map((h) => (
+                  <button
+                    key={h.id}
+                    type="button"
+                    className={params.hair === h.id ? 'chip active' : 'chip'}
+                    onClick={() => patch({ hair: h.id })}
+                  >
+                    {h.label}
                   </button>
                 ))}
               </div>
@@ -288,6 +310,7 @@ export function ParamAvatarPage({ userId, onStartTryOn }: { userId: string; onSt
               view={view}
               resetSignal={resetSignal}
               fullscreen={fullscreen}
+              hair={params.hair}
               onMeasured={({ height }) => setMeasuredHeight(height)}
             />
             <div className="avatar-view-controls">

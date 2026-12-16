@@ -97,7 +97,8 @@ export type ViewAngle = 'front' | 'side' | 'back' | 'quarter'
 /**
  * 观察方位：用于「正面 / 侧面 / 背面」快捷按钮。
  *
- * 这些资产面向 +Z（与上游 GLB 一致），所以 front 在 +Z。
+ * 这些资产**面向 +Z**。2026-12-16 用最小复现渲染确认：
+ * 相机在 +Z 看到脸与 V 领正面，在 -Z 看到后脑勺与背部。
  */
 export const VIEW_DIRECTIONS: Record<ViewAngle, [number, number, number]> = {
   front: [0, 0.12, 1],

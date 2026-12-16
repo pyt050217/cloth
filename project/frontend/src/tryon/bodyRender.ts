@@ -9,11 +9,17 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { BASE, actualMeasurements, morphWeights, type AvatarParams } from '../avatar/parametrics'
+import {
+  isBodyMesh,
+  preloadSkinTextures,
+  prepareAvatarScene,
+  skinIdFromHex,
+} from '../avatar/modelV9'
 
 import type { Point } from './tps'
 import type { BodyAnchors } from './composite'
 
-export const PARAM_AVATAR_URL = '/avatar/param/body.glb'
+export const PARAM_AVATAR_URL = '/avatar/v9/avatar_v9_main.glb'
 
 export type { BodyAnchors }
 
@@ -49,29 +55,33 @@ async function loadBodyScene(): Promise<THREE.Group> {
   return gltf.scene.clone(true)
 }
 
-function applyMorphs(scene: THREE.Object3D, weights: Record<string, number>): void {
-  scene.traverse((object) => {
-    const mesh = object as THREE.Mesh
-    if (!mesh.isMesh || !mesh.morphTargetDictionary || !mesh.morphTargetInfluences) return
-    for (const [name, value] of Object.entries(weights)) {
-      const index = mesh.morphTargetDictionary[name]
-      if (index !== undefined) mesh.morphTargetInfluences[index] = value
-    }
-  })
+/** 与 3D 展示共用的整备流程：morph + 肤色贴图 + 材质整理。 */
+async function prepare(scene: THREE.Object3D, params: AvatarParams): Promise<void> {
+  // 必须等贴图真正加载完，否则材质会拿到没有 image 的 Texture，渲染成黑色
+  const textures = await preloadSkinTextures(new THREE.TextureLoader())
+  prepareAvatarScene(
+    scene,
+    morphWeights(params) as unknown as Record<string, number>,
+    skinIdFromHex(params.skin),
+    textures,
+  )
 }
 
-function applySkinColor(scene: THREE.Object3D, hex: string): void {
-  const color = new THREE.Color(hex)
-  scene.traverse((object) => {
-    const mesh = object as THREE.Mesh
-    if (!mesh.isMesh) return
-    const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-    for (const material of materials) {
-      if (material && /body|skin/i.test(material.name ?? '')) {
-        ;(material as THREE.MeshStandardMaterial).color.copy(color)
-      }
-    }
+/**
+ * 只保留人体网格，其余（服装 / 头发 / 眼眉睫）从轮廓计算中移除。
+ *
+ * v9 的服装与发型是独立网格，若一起参与轮廓渲染，
+ * 头发会顶到头顶、服装会撑宽腰臀，算出来的肩宽、腰围都是错的。
+ */
+function isolateBodyMesh(scene: THREE.Object3D): THREE.Object3D {
+  const clone = scene.clone(true)
+  const drop: THREE.Object3D[] = []
+  clone.traverse((o) => {
+    const m = o as THREE.Mesh
+    if (m.isMesh && !isBodyMesh(m)) drop.push(o)
   })
+  for (const o of drop) o.parent?.remove(o)
+  return clone
 }
 
 /**
@@ -86,8 +96,7 @@ export async function renderBodyFront(params: AvatarParams, options: RenderOptio
   const background = options.background ?? '#f4f0e8'
 
   const scene = await loadBodyScene()
-  applyMorphs(scene, morphWeights(params) as unknown as Record<string, number>)
-  applySkinColor(scene, params.skin)
+  await prepare(scene, params)
   scene.updateMatrixWorld(true)
 
   // 身高来自标定 + 当前权重，与 3D 几何一致
@@ -111,14 +120,18 @@ export async function renderBodyFront(params: AvatarParams, options: RenderOptio
     0.01,
     10,
   )
-  // 正面：沿 -Z 看向角色。角色脚在 y=0，中心在 bodyHeight/2。
+  // 正面相机必须在 +Z 一侧。
+  // 2026-12-16 用最小复现测试确认：相机在 +Z 看到脸与 V 领正面，
+  // 在 -Z 看到后脑勺与背部。GLB 的节点无旋转，朝向由几何本身决定。
   camera.position.set(0, bodyHeight / 2, 3)
   camera.lookAt(0, bodyHeight / 2, 0)
 
+  // 光必须从相机同一侧（-Z）打过来，否则正面全在阴影里，
+  // 渲染出来像一张黑脸（2026-12-16 实测）。
   const key = new THREE.DirectionalLight(0xfff1dd, 2.0)
-  key.position.set(1.6, bodyHeight + 1.6, 1.4)
+  key.position.set(1.6, bodyHeight + 1.2, 2.2)
   const fill = new THREE.DirectionalLight(0xeef3ff, 0.75)
-  fill.position.set(-1.8, bodyHeight * 0.9, 1.0)
+  fill.position.set(-1.8, bodyHeight * 0.9, 1.6)
   const ambient = new THREE.AmbientLight(0xffffff, 0.62)
   scene.parent?.remove(scene)
   const root = new THREE.Scene()
@@ -132,7 +145,8 @@ export async function renderBodyFront(params: AvatarParams, options: RenderOptio
   canvas.getContext('2d')!.drawImage(renderer.domElement, 0, 0)
 
   // 轮廓遮罩：用纯白平涂再渲染一次，白色 = 人体
-  const silhouette = renderSilhouette(scene, camera, width, height, bodyHeight)
+  // 轮廓只取人体：v9 的服装与发型是独立网格，不能算进人体尺寸
+  const silhouette = renderSilhouette(isolateBodyMesh(scene), camera, width, height, bodyHeight)
   renderer.dispose()
 
   const anchors = computeAnchors(bodyHeight, viewHeight, width, height, silhouette)

@@ -10,6 +10,8 @@
  */
 
 import calibration from './calibration.json'
+import fitTable from './fitTable.json'
+import type { HairStyle } from './modelV9'
 
 /** 基础人体在 Blender 里的实测尺寸（米）。 */
 export const BASE = calibration.base as unknown as {
@@ -31,6 +33,8 @@ export interface AvatarParams {
   skin: string
   /** 身材类型 */
   bodyType: BodyShape
+  /** 发型（v9 三种：长直发 / 马尾 / 短发） */
+  hair: HairStyle
   /** 三围 cm（可选；填了就优先使用） */
   bustCm: number | null
   waistCm: number | null
@@ -57,6 +61,7 @@ export const DEFAULT_PARAMS: AvatarParams = {
   weightKg: 55,
   skin: '#c08a63',
   bodyType: 'hourglass',
+  hair: 'long',
   bustCm: null,
   waistCm: null,
   hipCm: null,
@@ -101,20 +106,24 @@ export function estimateMeasurements(p: AvatarParams): {
   // 估算值必须有物理上限：人体 morph 的定义域有限，超出会明显失真。
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
   return {
-    // 基准与资产实际基底对齐（Base 胸 90.4 / 腰 62.4 / 臀 79.5 cm），
+    // 基准与 v9 资产的实际基底对齐（Base 胸 79.62 / 腰 60.51 / 臀 82.15 cm，
+    // 由 calibrate_from_glb.py 从最终 GLB 实测得出），
     // 这样默认参数落在可达范围内，不会一开始就报误差。
-    bust: clamp(88 * upperScale * shape.bust * heightScale, 62, 135),
-    waist: clamp(62 * waistScale * shape.waist * heightScale, 48, 125),
-    hip: clamp(80 * hipScale * shape.hip * heightScale, 68, 145),
+    bust: clamp(BASE.bust * 100 * upperScale * shape.bust * heightScale, 62, 135),
+    waist: clamp(BASE.waist * 100 * waistScale * shape.waist * heightScale, 48, 125),
+    hip: clamp(BASE.hip * 100 * hipScale * shape.hip * heightScale, 68, 145),
   }
 }
 
 /** 不同身材类型对三围的相对影响（以标准体型为 1）。 */
 const SHAPE_PROFILE: Record<BodyShape, { bust: number; waist: number; hip: number; shoulder: number }> = {
-  // 差值要足够大，五种类型才看得出不同的几何形态。
-  hourglass: { bust: 1.04, waist: 0.88, hip: 1.05, shoulder: 1.0 },
-  pear: { bust: 0.95, waist: 1.0, hip: 1.16, shoulder: 0.94 },
-  apple: { bust: 1.05, waist: 1.24, hip: 0.98, shoulder: 1.02 },
+  // 差值要足够大，五种类型才看得出不同的几何形态，但不能大到把目标推出可达范围。
+  // 2026-12-16 修正：hourglass 原 waist=0.88 叠加 BMI 修正后把默认目标腰压到 53.3cm
+  // （基准 60.5，可达下限 51.0），几乎顶到边界，导致 UI 一直显示 +8.5cm 误差。
+  // 改为 0.93，沙漏型仍有明显收腰，同时留出余量。
+  hourglass: { bust: 1.04, waist: 0.93, hip: 1.05, shoulder: 1.0 },
+  pear: { bust: 0.95, waist: 1.02, hip: 1.14, shoulder: 0.94 },
+  apple: { bust: 1.05, waist: 1.18, hip: 0.98, shoulder: 1.02 },
   rectangle: { bust: 1.0, waist: 1.06, hip: 1.0, shoulder: 1.0 },
   inverted: { bust: 1.06, waist: 0.97, hip: 0.93, shoulder: 1.14 },
 }
@@ -142,7 +151,16 @@ function weightsFor(name: MorphName, targetM: number, calibrationBase: number): 
   return [0, Math.min(1, diff / cal.dec_delta)]
 }
 
-/** 当前参数 → 每个 morph 的权重（三个三围可单独生效）。 */
+/**
+ * 当前参数 → 每个 morph 的权重（三个三围可单独生效）。
+ *
+ * ⚠️ 权重不是直接按「目标差值 / 端点增量」算出来的，而是**迭代校准**过的。
+ * Blender 实测（2026-12-16，见 verify_combo.py）证明多个 morph 非线性叠加：
+ *   全部 inc=1.0 时，线性预测与实测相差 32.47cm。
+ *   原因是身高 morph 会整体缩放，围度截面高度随之移动。
+ * 这里先用线性初值，再用标定的「实测 → 尺寸」关系迭代几次，
+ * 让 morphWeights 给出的权重真正能达到目标尺寸。
+ */
 export function morphWeights(p: AvatarParams): MorphWeights {
   const est = estimateMeasurements(p)
   const bustCm = p.bustCm ?? est.bust
@@ -158,21 +176,207 @@ export function morphWeights(p: AvatarParams): MorphWeights {
   const shoulderTarget = BASE.shoulder * SHAPE_PROFILE[p.bodyType].shoulder
   const [shoulder_inc, shoulder_dec] = weightsFor('shoulder', shoulderTarget, BASE.shoulder)
 
-  const [bust_inc, bust_dec] = weightsFor('bust', bustCm / 100, BASE.bust)
-  const [waist_inc, waist_dec] = weightsFor('waist', waistCm / 100, BASE.waist)
-  const [hip_inc, hip_dec] = weightsFor('hip', hipCm / 100, BASE.hip)
+  // 在实测查表里搜索最接近目标的权重组合。
+  //
+  // 为什么不像旧版那样「目标差值 / 端点增量 + 迭代」：
+  // Blender 实测证明 morph 非线性叠加（全部 inc=1.0 时线性误差 32.47cm），
+  // 而按端点增量迭代会因雅可比不准而收敛到 2~10cm 的残差。
+  // 查表每一行都是真实几何测量值，直接在行上找最接近目标的组合最可靠。
+  const best = searchBestWeights(bustCm, waistCm, hipCm)
+  const bi = best.bust_inc, bd = best.bust_dec
+  const wi = best.waist_inc, wd = best.waist_dec
+  const hi = best.hip_inc, hd = best.hip_dec
 
   return {
     shoulder_inc,
     shoulder_dec,
-    bust_inc,
-    bust_dec,
-    waist_inc,
-    waist_dec,
-    hip_inc,
-    hip_dec,
+    bust_inc: bi,
+    bust_dec: bd,
+    waist_inc: wi,
+    waist_dec: wd,
+    hip_inc: hi,
+    hip_dec: hd,
     height_inc,
     height_dec,
+  }
+}
+
+/**
+ * 在查表 + 局部细化中搜索最接近目标围度的权重组合。
+ *
+ * 步骤：
+ *   1. 先线性给初值（作为细化起点）。
+ *   2. 在初值附近以 0.1 步长做坐标下降，损失 = 三围加权平方误差。
+ *   3. 每步用查表插值评估，避免在错误的线性模型上优化。
+ *
+ * 损失里对腰围给略高的权重，因为腰围对体重变化最敏感、用户最容易察觉误差。
+ */
+function searchBestWeights(bustCm: number, waistCm: number, hipCm: number): {
+  bust_inc: number; bust_dec: number
+  waist_inc: number; waist_dec: number
+  hip_inc: number; hip_dec: number
+} {
+  const tb = bustCm / 100, tw = waistCm / 100, th = hipCm / 100
+  type Pair = [number, number]
+  const loss = (b: Pair, wa: Pair, h: Pair): number => {
+    const got = lookupRaw(b[0], b[1], wa[0], wa[1], h[0], h[1], 0)
+    if (!got) return Infinity
+    const db = got.bust - tb
+    const dw = got.waist - tw
+    const dh = got.hip - th
+    return db * db + dw * dw * 1.2 + dh * dh
+  }
+
+  const cal = calibration.morphs as unknown as Record<
+    string, { inc_delta: number; dec_delta: number }
+  >
+  const lin = (target: number, base: number, name: string): [number, number] => {
+    const diff = target - base
+    if (Math.abs(diff) < 1e-6) return [0, 0]
+    if (diff > 0) return [Math.min(1, diff / cal[name].inc_delta), 0]
+    return [0, Math.min(1, diff / -cal[name].dec_delta)]
+  }
+
+  let b = lin(tb, TABLE.base.bust, 'bust')
+  let wa = lin(tw, TABLE.base.waist, 'waist')
+  let h = lin(th, TABLE.base.hip, 'hip')
+  let bestLoss = loss(b, wa, h)
+
+  for (let round = 0; round < 4; round++) {
+    const step = 0.25 / Math.pow(2, round)
+    let improved = false
+    for (const [slot, setter] of [
+      ['b', (v: Pair) => (b = v)],
+      ['w', (v: Pair) => (wa = v)],
+      ['h', (v: Pair) => (h = v)],
+    ] as [string, (v: Pair) => void][]) {
+      // 当前值的两个方向各试一步
+      const cur = slot === 'b' ? b : slot === 'w' ? wa : h
+      // inc / dec 互斥：只在当前方向上移动，或跨到另一侧
+      for (const cand of [
+        [Math.min(1, cur[0] + step), Math.max(0, cur[1] - step)] as Pair,
+        [Math.max(0, cur[0] - step), Math.min(1, cur[1] + step)] as Pair,
+      ]) {
+        const nb = slot === 'b' ? cand : b
+        const nw = slot === 'w' ? cand : wa
+        const nh = slot === 'h' ? cand : h
+        const l = loss(nb, nw, nh)
+        if (l < bestLoss - 1e-9) {
+          bestLoss = l
+          setter(cand)
+          improved = true
+        }
+      }
+    }
+    if (!improved && round > 0) break
+  }
+
+  return { bust_inc: b[0], bust_dec: b[1], waist_inc: wa[0], waist_dec: wa[1],
+           hip_inc: h[0], hip_dec: h[1] }
+}
+
+/**
+ * 权重 → 实测尺寸（米）。
+ *
+ * 用 Blender 实测的查表（fitTable.json，373 行）做最近邻 + 距离加权插值，
+ * **不是**线性外推。
+ *
+ * 为什么不能用线性：Blender 实测（verify_combo.py）证明多个 morph 非线性叠加，
+ *   全部 inc=1.0 时线性预测与实测相差 32.47cm。
+ * 查表的每一行都是「给定权重组合 → 真实几何测量值」，
+ * 因此能覆盖身高改变导致的截面高度漂移等非线性效应。
+ */
+type FitRow = [number, number, number, number, number, number, number,
+               number | null, number | null, number | null, number | null]
+
+interface FitTable {
+  levels: number[]
+  base: { bust: number; waist: number; hip: number; height: number }
+  rows: FitRow[]
+}
+
+const TABLE = fitTable as unknown as FitTable
+
+/** 在查表里找与目标权重最近的若干行，按距离加权。 */
+function lookupRaw(
+  bi: number, bd: number, wi: number, wd: number, hi: number, hd: number, hh: number,
+): { bust: number; waist: number; hip: number; height: number } | null {
+  const scored: { d: number; row: FitRow }[] = []
+  for (const row of TABLE.rows) {
+    const d =
+      Math.abs(row[0] - bi) + Math.abs(row[1] - bd) +
+      Math.abs(row[2] - wi) + Math.abs(row[3] - wd) +
+      Math.abs(row[4] - hi) + Math.abs(row[5] - hd) +
+      Math.abs(row[6] - hh)
+    scored.push({ d, row })
+  }
+  scored.sort((a, b) => a.d - b.d)
+  // 精确命中（距离 0）直接用
+  if (scored[0].d < 1e-9) {
+    const r = scored[0].row
+    return {
+      bust: r[7] ?? TABLE.base.bust,
+      waist: r[8] ?? TABLE.base.waist,
+      hip: r[9] ?? TABLE.base.hip,
+      height: r[10] ?? TABLE.base.height,
+    }
+  }
+  // 否则取最近 8 行做距离加权（距离越小权重越大）
+  const near = scored.slice(0, 8)
+  let wsum = 0, bs = 0, ws = 0, hs = 0, Hs = 0
+  for (const { d, row } of near) {
+    const w = 1 / (d + 1e-6)
+    const b = row[7] ?? TABLE.base.bust
+    const wa = row[8] ?? TABLE.base.waist
+    const h = row[9] ?? TABLE.base.hip
+    const H = row[10] ?? TABLE.base.height
+    bs += b * w; ws += wa * w; hs += h * w; Hs += H * w; wsum += w
+  }
+  return { bust: bs / wsum, waist: ws / wsum, hip: hs / wsum, height: Hs / wsum }
+}
+
+export function measureFromWeights(w: MorphWeights): {
+  height: number
+  shoulder: number
+  bust: number
+  waist: number
+  hip: number
+} {
+  const got = lookupRaw(
+    w.bust_inc, w.bust_dec, w.waist_inc, w.waist_dec,
+    w.hip_inc, w.hip_dec, w.height_inc,
+  )
+  if (got) {
+    const cal = calibration as unknown as { base: Record<string, number> }
+    return {
+      height: got.height,
+      shoulder:
+        cal.base.shoulder +
+        (w.shoulder_inc ?? 0) * calibration.morphs.shoulder.inc_delta +
+        (w.shoulder_dec ?? 0) * calibration.morphs.shoulder.dec_delta,
+      bust: got.bust,
+      waist: got.waist,
+      hip: got.hip,
+    }
+  }
+  // 查表失败时才回落到线性（正常不会走到这里）
+  const cal = calibration as unknown as {
+    base: Record<string, number>
+    morphs: Record<string, { inc_delta: number; dec_delta: number }>
+  }
+  const apply = (name: 'height' | 'shoulder' | 'bust' | 'waist' | 'hip') =>
+    cal.base[name] +
+    (w[`${name}_inc` as keyof MorphWeights] ?? 0) * cal.morphs[name].inc_delta +
+    (w[`${name}_dec` as keyof MorphWeights] ?? 0) * cal.morphs[name].dec_delta
+  const height = apply('height')
+  const ratio = height / cal.base.height
+  const girthScale = 1 + 0.35 * (ratio - 1)
+  return {
+    height,
+    shoulder: apply('shoulder') * (1 + 0.05 * (ratio - 1)),
+    bust: apply('bust') * girthScale,
+    waist: apply('waist') * girthScale,
+    hip: apply('hip') * girthScale,
   }
 }
 
@@ -193,8 +397,6 @@ export function resolvedMeasurements(p: AvatarParams): {
   }
 }
 
-
-/** 每个 morph 在给定权重下的实际尺寸（米）。 */
 export function actualMeasurements(w: MorphWeights): {
   height: number
   shoulder: number
@@ -202,20 +404,7 @@ export function actualMeasurements(w: MorphWeights): {
   waist: number
   hip: number
 } {
-  const c = calibration as unknown as {
-    base: Record<string, number>
-    morphs: Record<string, { inc_delta: number; dec_delta: number }>
-  }
-  const apply = (name: string) =>
-    c.base[name] + (w[`${name}_inc` as keyof MorphWeights] ?? 0) * c.morphs[name].inc_delta +
-    (w[`${name}_dec` as keyof MorphWeights] ?? 0) * c.morphs[name].dec_delta
-  return {
-    height: apply('height'),
-    shoulder: apply('shoulder'),
-    bust: apply('bust'),
-    waist: apply('waist'),
-    hip: apply('hip'),
-  }
+  return measureFromWeights(w)
 }
 
 /** 可达范围（米），由每个 morph 的两端决定。 */

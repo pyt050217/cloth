@@ -168,6 +168,9 @@ export const browserProvider: VirtualTryOnProvider = {
       weightKg: request.avatar.weightKg,
       skin: request.avatar.skin,
       bodyType: request.avatar.bodyType as BodyShape,
+      // v9 的发型只影响 3D 展示；二维试穿用的是人体正面渲染，发型不参与，
+      // 但 AvatarParams 需要这个字段。
+      hair: 'long',
       bustCm: request.avatar.bustCm,
       waistCm: request.avatar.waistCm,
       hipCm: request.avatar.hipCm,
