@@ -17,6 +17,7 @@ import { BASE, morphWeights, type AvatarParams } from './parametrics'
 import {
   V9_BODY_URL,
   V9_HAIR_URLS,
+  applyMorphWeights,
   preloadSkinTextures,
   prepareAvatarScene,
   tuneClothAndHair,
@@ -150,6 +151,9 @@ function ParamCharacter({
 }) {
   const [asset, setAsset] = useState<LoadedAsset | null>(null)
   const [hairAsset, setHairAsset] = useState<LoadedAsset | null>(null)
+  // 发型加载是异步的，加载完成时要用「当时最新」的参数，因此用 ref 保存一份。
+  const paramsRef = useRef(params)
+  paramsRef.current = params
   const [failed, setFailed] = useState(false)
   const [frame, setFrame] = useState<Frame | null>(null)
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera
@@ -210,6 +214,9 @@ function ParamCharacter({
         // 这里必须单独调用一次，否则头发的 alphaTest/depthWrite 不会修正，
         // 渲染出来是两撮挂在脸颊的深色条状物（2026-12-16 实测）。
         tuneClothAndHair(scene)
+        // 头发现在是带 height_inc/height_dec 的 GLB。
+        // 不应用权重的话，身高拉长时头发不动，头顶会露出（秃头效果）。
+        applyMorphWeights(scene, morphWeights(paramsRef.current) as unknown as Record<string, number>)
         setHairAsset({ scene, animations: [] })
       })
       .catch(() => undefined)
@@ -226,11 +233,14 @@ function ParamCharacter({
       skinIdFromHex(params.skin),
       textures,
     )
+    if (hairAsset) {
+      applyMorphWeights(hairAsset.scene, morphWeights(params) as unknown as Record<string, number>)
+    }
     const heightM = params.heightCm / 100
     setFrame(frameForHeight(heightM, camera))
     onMeasured?.({ height: heightM, centerY: heightM / 2 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asset, params, textures])
+  }, [asset, params, textures, hairAsset])
 
   useEffect(() => {
     if (!frame) return
