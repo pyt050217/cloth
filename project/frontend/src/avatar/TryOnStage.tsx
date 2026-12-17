@@ -38,8 +38,10 @@ export interface TryOnStageProps {
   hair?: HairStyle
   /** 要穿在身上的服装（已按互斥规则过滤） */
   garments: GarmentSpec[]
+  /** 是否启用布料模拟（默认开启；本地验证可关闭） */
+  simulate?: boolean
   /** 试穿构建完成后的回调（用于界面显示件数与耗时） */
-  onBuilt?: (info: { pieces: number; triangles: number }) => void
+  onBuilt?: (info: { pieces: number; triangles: number; simMs?: number; penetrating?: number }) => void
   onError?: (message: string) => void
 }
 
@@ -49,6 +51,7 @@ export function TryOnStage({
   resetSignal,
   hair = 'long',
   garments,
+  simulate = true,
   onBuilt,
   onError,
 }: TryOnStageProps) {
@@ -75,6 +78,7 @@ export function TryOnStage({
             resetSignal={resetSignal}
             hair={hair}
             garments={garments}
+            simulate={simulate}
             onReady={() => setLoading(false)}
             onBuilt={onBuilt}
             onError={onError}
@@ -140,6 +144,7 @@ function TryOnCharacter({
   resetSignal,
   hair,
   garments,
+  simulate,
   onReady,
   onBuilt,
   onError,
@@ -149,8 +154,9 @@ function TryOnCharacter({
   resetSignal: number
   hair: HairStyle
   garments: GarmentSpec[]
+  simulate: boolean
   onReady: () => void
-  onBuilt?: (info: { pieces: number; triangles: number }) => void
+  onBuilt?: (info: { pieces: number; triangles: number; simMs?: number; penetrating?: number }) => void
   onError?: (message: string) => void
 }) {
   const [asset, setAsset] = useState<{ scene: THREE.Group } | null>(null)
@@ -250,7 +256,7 @@ function TryOnCharacter({
      * 第二次执行时第一个结果已经被释放，渲染出来的是一堆野指针，
      * 整页直接白屏。改为在 ref 里记录「上一批」，新结果赋好之后再释放它。
      */
-    const result = buildTryOn(body, garments)
+    const result = buildTryOn(body, garments, simulate ? undefined : { simulate: false })
     const influences = body.morphTargetInfluences ?? []
     for (const piece of result.pieces) {
       if (!piece.mesh.morphTargetInfluences) continue
@@ -261,7 +267,9 @@ function TryOnCharacter({
     syncTryOnMorphs(result.pieces, body)
 
     const triangles = result.stats.reduce((sum, item) => sum + item.triangles, 0)
-    onBuilt?.({ pieces: result.pieces.length, triangles })
+    const simMs = result.simulation.reduce((sum, item) => sum + item.ms, 0)
+    const penetrating = result.simulation.reduce((sum, item) => sum + item.penetrating, 0)
+    onBuilt?.({ pieces: result.pieces.length, triangles, simMs, penetrating })
     const previous = lastTryOn.current
     lastTryOn.current = result
     setTryOn(result)
@@ -270,7 +278,7 @@ function TryOnCharacter({
 
     setFrame(frameForHeight(params.heightCm / 100, camera))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asset, params, textures, hairScene, garments])
+  }, [asset, params, textures, hairScene, garments, simulate])
 
   // 卸载时释放最后一组服装
   useEffect(() => {
@@ -286,11 +294,13 @@ function TryOnCharacter({
     if (!frame) return
     const [x, y, z] = VIEW_DIRECTIONS[view]
     const dir = new THREE.Vector3(x, y, z).normalize()
-    camera.position.copy(frame.center.clone().addScaledVector(dir, frame.distance))
-    camera.lookAt(frame.center)
+    const center = frame.center
+    const distance = frame.distance
+    camera.position.copy(center.clone().addScaledVector(dir, distance))
+    camera.lookAt(center)
     camera.updateProjectionMatrix()
     if (controls.current) {
-      controls.current.target.copy(frame.center)
+      controls.current.target.copy(center)
       controls.current.update()
     }
   }, [frame, view, size.width, size.height, resetSignal, camera])

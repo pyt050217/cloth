@@ -127,10 +127,28 @@ export function TryOnPage({ userId }: { userId: string }) {
   const [unknown, setUnknown] = useState<string[]>(parsedInitial.unknown)
   const [view, setView] = useState<ViewAngle>('front')
   const [resetSignal, setResetSignal] = useState(0)
-  const [built, setBuilt] = useState<{ pieces: number; triangles: number } | null>(null)
+  const [built, setBuilt] = useState<{ pieces: number; triangles: number; simMs?: number; penetrating?: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const active = useMemo(() => activeGarments(items), [items])
+  const active = useMemo(() => {
+    const list = activeGarments(items)
+    // 仅供本地诊断：?only=bottom 只穿某一类
+    try {
+      const only = new URLSearchParams(window.location.search).get('only')
+      if (only) return list.filter((item) => item.category === only)
+    } catch {
+      // 非浏览器环境
+    }
+    return list
+  }, [items])
+  /** 仅供本地验证：?nosim=1 关闭布料模拟，用来对比几何本身是否有洞。 */
+  const simulateEnabled = useMemo(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('nosim') !== '1'
+    } catch {
+      return true
+    }
+  }, [])
   const hiddenByExclusivity = items.length - active.length
 
   function parse(next: string) {
@@ -366,6 +384,7 @@ export function TryOnPage({ userId }: { userId: string }) {
               resetSignal={resetSignal}
               hair={params.hair}
               garments={active}
+              simulate={simulateEnabled}
               onBuilt={setBuilt}
               onError={setError}
             />
@@ -388,7 +407,9 @@ export function TryOnPage({ userId }: { userId: string }) {
           {error ? <p className="notice warn">{error}</p> : null}
           <p className="avatar-hint">
             {built
-              ? `已穿上 ${active.length} 件（${built.triangles.toLocaleString()} 个三角面）· 拖动旋转 · 滚轮缩放`
+              ? `已穿上 ${active.length} 件（${built.triangles.toLocaleString()} 个三角面${
+                  built.simMs !== undefined ? ` · 布料模拟 ${Math.round(built.simMs)} ms` : ''
+                }${built.penetrating ? ` · 穿模 ${built.penetrating} 处` : ''}）· 拖动旋转 · 滚轮缩放`
               : '正在为你的身形生成服装…'}
           </p>
           <p className="avatar-disclaimer">

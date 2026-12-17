@@ -21,6 +21,8 @@ import {
 } from './garmentGeometry'
 import { regionFor, type TubeSpec } from './region'
 import type { GarmentSpec } from './spec'
+import { TOP_TEMPLATES, buildTop, pickTemplate } from './topSurface'
+import { simulateCloth, type SimulateResult } from './cloth/simulate'
 
 export interface TryOnPiece {
   spec: GarmentSpec
@@ -32,6 +34,8 @@ export interface TryOnResult {
   pieces: TryOnPiece[]
   /** 每件服装实际用于源几何的人体顶点（便于诊断） */
   stats: { id: string; triangles: number }[]
+  /** 布料模拟统计（未模拟时为空数组） */
+  simulation: SimulateResult[]
 }
 
 /** 每种服装的材质参数：布料粗糙无金属，鞋面稍亮。 */
@@ -86,13 +90,24 @@ function buildMesh(
  * @param body 人体网格（必须已经带好 morph target）
  * @param specs 要穿上的服装（已按互斥规则过滤，见 spec.activeGarments）
  */
-export function buildTryOn(body: THREE.Mesh, specs: GarmentSpec[]): TryOnResult {
+export interface BuildTryOnOptions {
+  /** 传 false 关闭布料模拟（测试/对比用） */
+  simulate?: false | import('./cloth/simulate').SimulateOptions
+}
+
+export function buildTryOn(
+  body: THREE.Mesh,
+  specs: GarmentSpec[],
+  options?: BuildTryOnOptions,
+): TryOnResult {
   const geometry = body.geometry as THREE.BufferGeometry
   const info: VertexInfo[] = annotateVertices(geometry)
   const group = new THREE.Group()
   group.name = 'tryon'
   const pieces: TryOnPiece[] = []
   const stats: { id: string; triangles: number }[] = []
+  const simulation: SimulateResult[] = []
+  const influences = body.morphTargetInfluences ?? []
 
   for (const spec of specs) {
     const rule = regionFor(spec)
@@ -100,10 +115,39 @@ export function buildTryOn(body: THREE.Mesh, specs: GarmentSpec[]): TryOnResult 
 
     const dictionary = body.morphTargetDictionary ?? {}
 
-    // 躯干管：领口到下摆（或腰头）一圈规则网格，开口是精确水平线
-    if (rule.torsoTube) {
-      const tube = buildHeightfield(geometry, tubeOptions(rule.torsoTube), dictionary)
-      if (tube.getIndex() && tube.getIndex()!.count > 0) meshes.push(buildMesh(tube, body, spec))
+    /**
+     * 上衣走「躯干水平环 + 肩袖从肤面派生」的两块组合（topSurface，第三版）。
+     *
+     * 前两版都试过把袖子单独造出来再缝：第一版按角度外拉（A-pose 下拉不到手臂），
+     * 第二版沿手臂轴线造管再缝（起点 y 1.20 与缝合环 y 1.31 差 11 cm，缝出飘布）。
+     * 第三版不再造袖：肩与手臂在人体表面本来就连续，直接派生并外推即可，
+     * 袖根不存在接缝。
+     */
+    if (spec.category === 'top') {
+      const role = pickTemplate(spec.sleeve, spec.fit)
+      const built = buildTop(geometry, TOP_TEMPLATES[role])
+      const trunkCount = built.trunk.getIndex()?.count ?? 0
+      if (trunkCount > 0) meshes.push(buildMesh(built.trunk, body, spec))
+      const sleeveCount = built.sleeves?.getIndex()?.count ?? 0
+      if (built.sleeves && sleeveCount > 0) meshes.push(buildMesh(built.sleeves, body, spec))
+    } else {
+      // 躯干管：领口到下摆（或腰头）一圈规则网格，开口是精确水平线
+      if (rule.torsoTube) {
+        const tube = buildHeightfield(geometry, tubeOptions(rule.torsoTube), dictionary)
+        if (tube.getIndex() && tube.getIndex()!.count > 0) meshes.push(buildMesh(tube, body, spec))
+      }
+
+      // 袖子 / 鞋 / 领口这类贴合部件：仍从肤面派生
+      const bodyGeometry = deriveGarment(geometry, info, {
+        select: rule.select,
+        offset: rule.offset,
+        adjust: rule.adjust,
+        snap: rule.snap,
+        boundaryOnly: true,
+      }, dictionary)
+      if (bodyGeometry.getIndex() && bodyGeometry.getIndex()!.count > 0) {
+        meshes.push(buildMesh(bodyGeometry, body, spec))
+      }
     }
 
     // 裤腿：每条腿一根管，裆部分开
@@ -112,18 +156,6 @@ export function buildTryOn(body: THREE.Mesh, specs: GarmentSpec[]): TryOnResult 
         const tube = buildHeightfield(geometry, tubeOptions(leg), dictionary)
         if (tube.getIndex() && tube.getIndex()!.count > 0) meshes.push(buildMesh(tube, body, spec))
       }
-    }
-
-    // 袖子 / 鞋 / 领口这类贴合部件：仍从肤面派生
-    const bodyGeometry = deriveGarment(geometry, info, {
-      select: rule.select,
-      offset: rule.offset,
-      adjust: rule.adjust,
-      snap: rule.snap,
-      boundaryOnly: true,
-    }, dictionary)
-    if (bodyGeometry.getIndex() && bodyGeometry.getIndex()!.count > 0) {
-      meshes.push(buildMesh(bodyGeometry, body, spec))
     }
 
     // 裙子 / 连衣裙下摆：环形构造
@@ -144,6 +176,23 @@ export function buildTryOn(body: THREE.Mesh, specs: GarmentSpec[]): TryOnResult 
       stats.push({ id: spec.id, triangles: 0 })
       continue
     }
+    /**
+     * 布料模拟：同一件衣服的每一块几何**各自**模拟。
+     *
+     * 试过先把多块合并成一张网格再模拟，结果更糟：合并时各块的绕序/法线
+     * 不一致，模拟方向跟着错乱，上衣与裤子互相穿插、大面积破洞
+     * （2026-12-17 实测）。逐块模拟时每块都贴着同一副人体、用同一个 gap，
+     * 最终会稳定在同一层，接缝处的重叠是正常的衣物层次。
+     *
+     * 模拟只在生成时跑一次（有限步数），结果写回几何后即停——
+     * 不做每帧仿真（需求：1 核 1 GB 服务器 + 普通电脑浏览器）。
+     */
+    if (options?.simulate !== false) {
+      for (const mesh of meshes) {
+        simulation.push(simulateCloth(geometry, influences, mesh.geometry, options?.simulate || {}))
+      }
+    }
+
     let triangles = 0
     for (const mesh of meshes) {
       triangles += (mesh.geometry.getIndex()?.count ?? 0) / 3
@@ -152,7 +201,7 @@ export function buildTryOn(body: THREE.Mesh, specs: GarmentSpec[]): TryOnResult 
     }
     stats.push({ id: spec.id, triangles })
   }
-  return { group, pieces, stats }
+  return { group, pieces, stats, simulation }
 }
 
 /** TubeSpec → buildHeightfield 的参数；xRange 由腿管决定。 */
