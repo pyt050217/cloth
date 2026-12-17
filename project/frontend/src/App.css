@@ -1046,64 +1046,21 @@ button.danger:disabled {
   touch-action: none;
 }
 
-.tryon-hint {
-  padding: 8px 12px;
-  border-top: 1px solid #edf0f3;
-}
 
-.tryon-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
 
-.tryon-strip {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 6px;
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-}
 
-.tryon-thumb {
-  width: 108px;
-  padding: 0;
-  border-radius: 10px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
-}
 
-.tryon-thumb.active {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 2px #bfd3fb;
-}
 
-.tryon-thumb img {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-}
 
-.tryon-thumb-fallback {
-  aspect-ratio: 1 / 1;
-  display: grid;
-  place-items: center;
-  background: #f0f2f5;
-  color: #9aa5b1;
-  font-size: 26px;
-  width: 100%;
-}
 
-.tryon-thumb-label {
-  font-size: 12px;
-  padding: 4px 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+
+
+
+
+
+
+
+
 
 @media (max-width: 860px) {
   .tryon-layout {
@@ -1139,19 +1096,9 @@ button.danger:disabled {
   flex: 0 0 auto;
 }
 
-.tryon-strip {
-  flex-wrap: nowrap;
-}
 
-.tryon-strip > li {
-  flex: 0 0 auto;
-}
 
-@media (max-width: 860px) {
-  .tryon-thumb {
-    width: 92px;
-  }
-}
+
 
 /* ================= 个人虚拟形象（杂志风） ================= */
 
@@ -1642,60 +1589,181 @@ button.danger:disabled {
 .fit-row.ok .fit-error { color: #3d6b45; }
 .fit-row.warn .fit-error { color: #8a5a1c; font-weight: 500; }
 
-/* ================= 试穿面板（二维预览） ================= */
 
-.tryon-panel {
-  margin-top: 28px;
-  background: #fffdf8;
-  border: 1px solid #e7ddcd;
-  border-radius: 12px;
-  padding: 18px 20px 22px;
-}
 
-.tryon-panel-note {
-  font-size: 13px;
-  margin: 4px 0 12px;
-}
 
-.tryon-panel-hint {
-  font-size: 12px;
-  align-self: center;
-}
 
-.tryon-preview {
-  margin-top: 14px;
-  max-width: 340px;
-}
 
-.tryon-preview img {
-  width: 100%;
-  border-radius: 8px;
-  border: 1px solid #e7ddcd;
-  background: #f4f0e8;
-}
 
-.tryon-history {
-  margin-top: 16px;
-}
 
 /* 试穿：组合下装与手动裁剪 */
-.tryon-combo {
-  margin: 10px 0 4px;
+
+
+
+
+
+
+/* ================= 虚拟试穿 ================= */
+
+.tryon-page {
+  /* 与「我的形象」共用排版，试穿页左侧参数更多，放宽一点 */
+  --tryon-side: 300px;
 }
-.tryon-crop {
-  margin: 12px 0;
+
+.tryon-layout {
+  display: grid;
+  grid-template-columns: var(--tryon-side) minmax(0, 1fr) 240px;
+  gap: 22px;
+  align-items: start;
+}
+
+.tryon-side textarea {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.5;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #d8cfc2;
+  background: #fffdf9;
+  color: #2c2823;
+}
+
+.tryon-side textarea:focus {
+  outline: 2px solid #c8b18a;
+  outline-offset: 1px;
+}
+
+.tryon-items {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.tryon-item {
+  border: 1px solid #e3dccf;
+  border-radius: 12px;
+  background: #fffdf9;
+  padding: 10px 12px;
+}
+
+.tryon-item.inactive {
+  opacity: 0.55;
+}
+
+.tryon-item header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
   font-size: 13px;
 }
-.tryon-crop summary {
-  cursor: pointer;
-  color: #4d5f38;
+
+.tryon-item header strong {
+  font-weight: 600;
 }
-.tryon-crop-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
-  gap: 8px;
-  margin: 8px 0;
+
+.tryon-item header .link-button {
+  margin-left: auto;
 }
-.tryon-crop-fields input {
+
+.tryon-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  flex: none;
+}
+
+.tryon-item .field {
+  margin: 8px 0 0;
+}
+
+.tryon-item .field > span {
+  font-size: 12px;
+  color: #7a6f5f;
+}
+
+.tryon-item .chip-row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tryon-notes {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: #7a6f5f;
+  line-height: 1.55;
+}
+
+.notice.warn {
+  color: #8a4b1f;
+  background: #fdf1e3;
+  border-color: #efd4b3;
+}
+
+.tryon-main .avatar-view-controls {
+  /* 五个视角按钮 + 重置：限定宽度让它自然换行，不压在画布下缘之外 */
+  flex-wrap: wrap;
+  max-width: 232px;
+  row-gap: 6px;
+}
+
+.tryon-main .avatar-view-controls .chip {
+  min-width: 52px;
+  text-align: center;
+}
+
+.tryon-composition input[type='range'] {
   width: 100%;
+}
+
+.field.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field.checkbox > span {
+  font-size: 12px;
+}
+
+@media (max-width: 1180px) {
+  .tryon-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tryon-side,
+  .tryon-composition {
+    max-width: none;
+  }
+}
+
+/* 颜色选项：只有色点、没有文字，所以点要大一些并居中 */
+.tryon-item .color-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 28px);
+  gap: 6px;
+}
+
+.tryon-item .color-row .chip {
+  padding: 4px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tryon-item .color-row .chip .swatch {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border-radius: 5px;
+}
+
+.tryon-item .color-row .chip.active {
+  outline: 2px solid #2563eb;
+  outline-offset: 1px;
 }
