@@ -43,7 +43,7 @@ export interface TemplateInfo {
   url: string
 }
 
-const BASE = '/avatar/unified'
+const BASE = '/avatar/outfit'
 
 /**
  * 共用人体：携带与「我的形象」完全相同的 10 个 measure morph

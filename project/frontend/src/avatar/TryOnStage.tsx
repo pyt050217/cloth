@@ -15,7 +15,9 @@ import { ContactShadows, OrbitControls, useProgress } from '@react-three/drei'
 import * as THREE from 'three'
 import { PRESET_CAMERA, VIEW_DIRECTIONS, type ViewAngle } from './assets'
 import { loadAvatarAsset } from './loader'
+import { applyProjection, buildProjection, type ProjectionResult } from '../tryon/projection'
 import {
+  V9_BODY_URL,
   V9_HAIR_URLS,
   applyMorphWeights,
   applySkinTexture,
@@ -24,7 +26,6 @@ import {
   tuneClothAndHair,
 } from './modelV9'
 import {
-  BODY_URL,
   TEMPLATES,
   applyMorphs,
 
@@ -152,12 +153,13 @@ interface Frame {
 function frameForHeight(heightM: number, camera: THREE.PerspectiveCamera): Frame {
   const vFov = (camera.fov * Math.PI) / 180
   const fitHeight = heightM / (2 * Math.tan(vFov / 2))
-  const widthM = heightM * 0.42
+  const widthM = heightM * 0.52
   const hFov = 2 * Math.atan(Math.tan(vFov / 2) * camera.aspect)
   const fitWidth = widthM / (2 * Math.tan(hFov / 2))
   return {
     center: new THREE.Vector3(0, heightM / 2, 0),
-    distance: Math.max(fitHeight, fitWidth) * 1.12,
+    // 1.28 留出头顶与脚底余量，避免发型被裁掉
+    distance: Math.max(fitHeight, fitWidth) * 1.28,
   }
 }
 
@@ -199,17 +201,21 @@ function OutfitScene({
   const [headHeight, setHeadHeight] = useState(1.66)
   const [skinTextures, setSkinTextures] = useState<Map<string, THREE.Texture>>(new Map())
   const [hairScene, setHairScene] = useState<THREE.Group | null>(null)
+  /** 每件服装到人体的投影关系（只建一次） */
+  const projections = useRef<Map<string, ProjectionResult>>(new Map())
 
   /**
-   * 共用人体：只加载一次，同时预载六档肤色贴图。
+   * 人体直接使用 v9 —— 与「我的形象」是**同一个资产**，因此比例、肤色、
+   * 发型天然一致；头发 GLB 的 height_inc 位移（+0.72 m）也只对 v9 成立。
    *
-   * 统一人体与 v9 的 UV 布局完全一致（实测前 8 个 UV 值逐位相同），
-   * 因此可以直接套用 v9 的肤色贴图——这是「两页肤色一致」的实现方式。
+   * 早期试过重建人体再注入同名 morph，但 Blender 导出环节会丢失 shape key
+   * （导出前数据正确、导出后 morph 全 0 且高度变 28.8 m，2026-12-17 反复实测），
+   * 因此改回直接用 v9，服装另走运行时投影（见 tryon/projection.ts）。
    */
   useEffect(() => {
     let cancelled = false
     Promise.all([
-      loadAvatarAsset(BODY_URL),
+      loadAvatarAsset(V9_BODY_URL),
       preloadSkinTextures(new THREE.TextureLoader()),
     ])
       .then(([asset, textures]) => {
@@ -317,47 +323,44 @@ function OutfitScene({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wanted])
 
-  /** 服装颜色与版型跟随用户选择。 */
+  /** 服装颜色跟随用户选择（形态由下面的投影 effect 处理）。 */
   useEffect(() => {
     for (const { spec, info } of wanted) {
       const entry = loaded[info.id]
-      if (!entry || !entry.garment) continue
-      applyMorphs(entry.garment, spec.fit, morphs)
+      if (!entry?.garment) continue
       applyColor(entry.garment, spec.colorHex)
     }
-  }, [loaded, wanted, morphs])
+  }, [loaded, wanted])
 
-  /** 相机取景：以人体高度为准。 */
-  useEffect(() => {
-    if (!frame) {
-      setFrame(frameForHeight(headHeight, camera))
-      return
-    }
-    const [x, y, z] = VIEW_DIRECTIONS[view]
-    const dir = new THREE.Vector3(x, y, z).normalize()
-    camera.position.copy(frame.center.clone().addScaledVector(dir, frame.distance))
-    camera.lookAt(frame.center)
-    camera.updateProjectionMatrix()
-    if (controls.current) {
-      controls.current.target.copy(frame.center)
-      controls.current.update()
-    }
-  }, [frame, view, size.width, size.height, resetSignal, camera, headHeight])
-
-  /**
-   * 渲染内容：**一具人体 + 所有需要的服装网格**。
-   *
-   * 不直接挂载整棵 root，因为每件 GLB 都自带人体，同时挂载会叠出多具人体
-   * 互相穿插（2026-12-17 实测：胸口与腰腹成片碎片）。
-   * 这里只取第一件的人体，服装网格则逐件取出、统一挂到同一父节点下，
-   * 保证视野里永远只有一具身体 + 各自独立的服装。
-   */
   /** 人体：应用身材 morph + 肤色贴图。 */
   useEffect(() => {
     if (!bodyRoot) return
     applyMorphs(bodyRoot, 'regular', morphs)
     if (skinTextures.size > 0) {
       applySkinTexture(bodyRoot, skinIdFromHex(skin), skinTextures)
+    }
+    /**
+     * 服装投影必须在这里做——人体 morph 刚设好，后续 effect 会读当前的
+     * morphTargetInfluences 把服装移到对应位置。
+     * 单独放在别的 effect 里会与 React 的 effect 执行顺序赛跑，
+     * 实测出现过「投影在权重设置之前跑完，服装完全不动」
+     * （2026-12-17，moved=0）。
+     */
+    for (const { spec, info } of wanted) {
+      const entry = loaded[info.id]
+      if (!entry?.garment) continue
+      let projection = projections.current.get(info.id)
+      if (!projection) {
+        const saved = bodyRoot.morphTargetInfluences?.slice()
+        if (bodyRoot.morphTargetInfluences) bodyRoot.morphTargetInfluences.fill(0)
+        projection = buildProjection(bodyRoot.geometry, entry.garment.geometry) ?? undefined
+        if (saved && bodyRoot.morphTargetInfluences) {
+          for (let i = 0; i < saved.length; i += 1) bodyRoot.morphTargetInfluences[i] = saved[i]
+        }
+        if (projection) projections.current.set(info.id, projection)
+      }
+      if (projection) applyProjection(bodyRoot, entry.garment, projection)
+      applyMorphs(entry.garment, spec.fit, {})
     }
   }, [bodyRoot, morphs, skin, skinTextures])
 
@@ -389,6 +392,23 @@ function OutfitScene({
   useEffect(() => {
     if (hairScene) applyMorphWeights(hairScene, morphs)
   }, [hairScene, morphs])
+
+  /** 相机取景：按人体高度框住全身，并按视角定位。 */
+  useEffect(() => {
+    if (!frame) {
+      setFrame(frameForHeight(headHeight, camera))
+      return
+    }
+    const [x, y, z] = VIEW_DIRECTIONS[view]
+    const dir = new THREE.Vector3(x, y, z).normalize()
+    camera.position.copy(frame.center.clone().addScaledVector(dir, frame.distance))
+    camera.lookAt(frame.center)
+    camera.updateProjectionMatrix()
+    if (controls.current) {
+      controls.current.target.copy(frame.center)
+      controls.current.update()
+    }
+  }, [frame, view, size.width, size.height, resetSignal, camera, headHeight])
 
   const bodyMesh = bodyRoot
 
