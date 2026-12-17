@@ -11,12 +11,7 @@
  */
 
 import { useMemo, useState } from 'react'
-import {
-  DEFAULT_PARAMS,
-  SKIN_TONES,
-  morphWeights,
-  type AvatarParams,
-} from '../avatar/parametrics'
+import { morphWeights } from '../avatar/parametrics'
 import { TryOnStage } from '../avatar/TryOnStage'
 import type { ViewAngle } from '../avatar/assets'
 import {
@@ -24,19 +19,8 @@ import {
   activeGarments,
   normalizeHex,
   parseGarmentText,
-  type BottomKind,
-  type Fit,
   type GarmentSpec,
-  type Length,
-  type ShoeKind,
-  type Sleeve,
 } from '../tryon/spec'
-
-const HAIR_STYLES: { id: 'long' | 'ponytail' | 'short'; label: string }[] = [
-  { id: 'long', label: '长直发' },
-  { id: 'ponytail', label: '马尾' },
-  { id: 'short', label: '短发' },
-]
 
 const VIEWS: { key: ViewAngle; label: string }[] = [
   { key: 'front', label: '正面' },
@@ -45,35 +29,10 @@ const VIEWS: { key: ViewAngle; label: string }[] = [
   { key: 'quarter', label: '四分之三' },
 ]
 
-const FIT_OPTIONS: { id: Fit; label: string }[] = [
-  { id: 'tight', label: '紧身' },
-  { id: 'regular', label: '常规' },
-  { id: 'loose', label: '宽松' },
-]
 
-const SLEEVE_OPTIONS: { id: Sleeve; label: string }[] = [
-  { id: 'none', label: '无袖' },
-  { id: 'short', label: '短袖' },
-  { id: 'long', label: '长袖' },
-]
 
-const LENGTH_OPTIONS: { id: Length; label: string }[] = [
-  { id: 'short', label: '短款' },
-  { id: 'regular', label: '常规' },
-  { id: 'long', label: '长款' },
-]
 
-const BOTTOM_OPTIONS: { id: BottomKind; label: string }[] = [
-  { id: 'trousers', label: '长裤' },
-  { id: 'shorts', label: '短裤' },
-  { id: 'skirt', label: '半身裙' },
-]
 
-const SHOE_OPTIONS: { id: ShoeKind; label: string }[] = [
-  { id: 'sneaker', label: '运动鞋' },
-  { id: 'flat', label: '平底鞋' },
-  { id: 'boot', label: '靴子' },
-]
 
 const CATEGORY_LABELS: Record<GarmentSpec['category'], string> = {
   top: '上衣',
@@ -89,22 +48,8 @@ const EXAMPLES = [
   '藏蓝色A字半身裙、白色短袖上衣',
 ]
 
-const STORAGE_PREFIX = 'ai-wardrobe:param-avatar:'
+export function TryOnPage() {
 
-/** 读取「我的形象」保存的参数；没有就用默认值（不覆盖，不另存）。 */
-function readAvatarParams(userId: string): { params: AvatarParams; fromProfile: boolean } {
-  try {
-    const raw = localStorage.getItem(`${STORAGE_PREFIX}${userId}`)
-    if (!raw) return { params: DEFAULT_PARAMS, fromProfile: false }
-    const parsed = JSON.parse(raw) as Partial<AvatarParams>
-    return { params: { ...DEFAULT_PARAMS, ...parsed }, fromProfile: true }
-  } catch {
-    return { params: DEFAULT_PARAMS, fromProfile: false }
-  }
-}
-
-export function TryOnPage({ userId }: { userId: string }) {
-  const initial = useMemo(() => readAvatarParams(userId), [userId])
   /**
    * 初次描述。默认给一个示例，方便用户一进来就看到效果；
    * `?preset=` 仅供本地验证不同品类时预置文本（产品里没有入口）。
@@ -118,16 +63,38 @@ export function TryOnPage({ userId }: { userId: string }) {
     }
     return EXAMPLES[0]
   }, [])
-  const [params, setParams] = useState<AvatarParams>(initial.params)
-  const [fromProfile] = useState(initial.fromProfile)
   const parsedInitial = useMemo(() => parseGarmentText(initialText), [initialText])
   const [text, setText] = useState(initialText)
   const [items, setItems] = useState<GarmentSpec[]>(parsedInitial.items)
   const [notes, setNotes] = useState<string[]>(parsedInitial.notes)
   const [unknown, setUnknown] = useState<string[]>(parsedInitial.unknown)
-  const [view, setView] = useState<ViewAngle>('front')
+  const [view, setView] = useState<ViewAngle>(() => {
+    // 仅供本地视觉验收：?v=side / back / quarter 直接打开对应视角
+    try {
+      const v = new URLSearchParams(window.location.search).get('v')
+      if (v === 'side' || v === 'back' || v === 'quarter') return v
+    } catch {
+      // 非浏览器环境
+    }
+    return 'front'
+  })
+  const urlView = 1
+  void urlView
+  /**
+   * 仅供本地视觉验收：?detail=shoulder / waist 把相机推近到局部并放大，
+   * 用于检查肩袖接缝与裤腰裆部。产品里没有入口。
+   */
+  const detail = useMemo(() => {
+    try {
+      const v = new URLSearchParams(window.location.search).get('detail')
+      if (v === 'shoulder' || v === 'waist') return v
+    } catch {
+      // 非浏览器环境
+    }
+    return undefined
+  }, [])
   const [resetSignal, setResetSignal] = useState(0)
-  const [built, setBuilt] = useState<{ pieces: number; triangles: number; simMs?: number; penetrating?: number } | null>(null)
+  const [built, setBuilt] = useState<{ pieces: number; triangles: number; ms?: number } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const active = useMemo(() => {
@@ -142,13 +109,6 @@ export function TryOnPage({ userId }: { userId: string }) {
     return list
   }, [items])
   /** 仅供本地验证：?nosim=1 关闭布料模拟，用来对比几何本身是否有洞。 */
-  const simulateEnabled = useMemo(() => {
-    try {
-      return new URLSearchParams(window.location.search).get('nosim') !== '1'
-    } catch {
-      return true
-    }
-  }, [])
   const hiddenByExclusivity = items.length - active.length
 
   function parse(next: string) {
@@ -176,9 +136,7 @@ export function TryOnPage({ userId }: { userId: string }) {
           <h2 className="serif">虚拟试穿</h2>
           <p className="muted">
             用一句话描述想穿的衣服，右边会按你的身形换上去。
-            {fromProfile
-              ? ' 人体参数来自「我的形象」。'
-              : ' 还没保存过个人形象，当前使用默认身形。'}
+
           </p>
 
           <label className="field">
@@ -270,105 +228,15 @@ export function TryOnPage({ userId }: { userId: string }) {
                     </div>
                   </label>
 
-                  <label className="field">
-                    <span>版型</span>
-                    <div className="chip-row">
-                      {FIT_OPTIONS.map((fit) => (
-                        <button
-                          key={fit.id}
-                          type="button"
-                          className={item.fit === fit.id ? 'chip active' : 'chip'}
-                          onClick={() => patchItem(item.id, { fit: fit.id })}
-                        >
-                          {fit.label}
-                        </button>
-                      ))}
-                    </div>
-                  </label>
-
-                  {item.category === 'top' || item.category === 'dress' ? (
-                    <label className="field">
-                      <span>袖长</span>
-                      <div className="chip-row">
-                        {SLEEVE_OPTIONS.map((sleeve) => (
-                          <button
-                            key={sleeve.id}
-                            type="button"
-                            className={item.sleeve === sleeve.id ? 'chip active' : 'chip'}
-                            onClick={() => patchItem(item.id, { sleeve: sleeve.id })}
-                          >
-                            {sleeve.label}
-                          </button>
-                        ))}
-                      </div>
-                    </label>
-                  ) : null}
-
-                  {item.category === 'top' || item.category === 'dress' || item.category === 'bottom' ? (
-                    <label className="field">
-                      <span>长度</span>
-                      <div className="chip-row">
-                        {LENGTH_OPTIONS.map((length) => (
-                          <button
-                            key={length.id}
-                            type="button"
-                            className={item.length === length.id ? 'chip active' : 'chip'}
-                            onClick={() => patchItem(item.id, { length: length.id })}
-                          >
-                            {length.label}
-                          </button>
-                        ))}
-                      </div>
-                    </label>
-                  ) : null}
-
-                  {item.category === 'bottom' ? (
-                    <>
-                      <label className="field">
-                        <span>款式</span>
-                        <div className="chip-row">
-                          {BOTTOM_OPTIONS.map((option) => (
-                            <button
-                              key={option.id}
-                              type="button"
-                              className={item.bottomKind === option.id ? 'chip active' : 'chip'}
-                              onClick={() => patchItem(item.id, { bottomKind: option.id })}
-                            >
-                              {option.label}
-                            </button>
-                          ))}
-                        </div>
-                      </label>
-                      {item.bottomKind === 'trousers' ? (
-                        <label className="field checkbox">
-                          <input
-                            type="checkbox"
-                            checked={Boolean(item.tapered)}
-                            onChange={(event) => patchItem(item.id, { tapered: event.target.checked })}
-                          />
-                          <span>束脚</span>
-                        </label>
-                      ) : null}
-                    </>
-                  ) : null}
-
-                  {item.category === 'shoes' ? (
-                    <label className="field">
-                      <span>鞋型</span>
-                      <div className="chip-row">
-                        {SHOE_OPTIONS.map((option) => (
-                          <button
-                            key={option.id}
-                            type="button"
-                            className={item.shoeKind === option.id ? 'chip active' : 'chip'}
-                            onClick={() => patchItem(item.id, { shoeKind: option.id })}
-                          >
-                            {option.label}
-                          </button>
-                        ))}
-                      </div>
-                    </label>
-                  ) : null}
+                  {/*
+                    这一版只支持白 T 恤与黑长裤两件成品网格，**只能改颜色**。
+                    版型 / 袖长 / 长度 / 款式 / 束脚 这些控件此前仍在页面上，
+                    但点了没有任何效果——那等于对用户撒谎，因此暂时移除。
+                    下一阶段补齐多版型成品资产后再放回来。
+                  */}
+                  <p className="muted" style={{ marginTop: 8, fontSize: 12 }}>
+                    这一版只支持改颜色；版型与袖长将在补齐多版型成品资产后开放。
+                  </p>
                 </article>
               )
             })}
@@ -379,12 +247,10 @@ export function TryOnPage({ userId }: { userId: string }) {
         <div className="avatar-main tryon-main">
           <div className="avatar-canvas-shell">
             <TryOnStage
-              params={params}
               view={view}
               resetSignal={resetSignal}
-              hair={params.hair}
               garments={active}
-              simulate={simulateEnabled}
+              detail={detail}
               onBuilt={setBuilt}
               onError={setError}
             />
@@ -407,82 +273,42 @@ export function TryOnPage({ userId }: { userId: string }) {
           {error ? <p className="notice warn">{error}</p> : null}
           <p className="avatar-hint">
             {built
-              ? `已穿上 ${active.length} 件（${built.triangles.toLocaleString()} 个三角面${
-                  built.simMs !== undefined ? ` · 布料模拟 ${Math.round(built.simMs)} ms` : ''
-                }${built.penetrating ? ` · 穿模 ${built.penetrating} 处` : ''}）· 拖动旋转 · 滚轮缩放`
-              : '正在为你的身形生成服装…'}
+              ? `已穿上 ${active.length} 件 · ${built.triangles.toLocaleString()} 个三角面${
+                  built.ms !== undefined ? ` · 载入 ${Math.round(built.ms)} ms` : ''
+                } · 拖动旋转 · 滚轮缩放`
+              : '正在载入穿搭…'}
           </p>
           <p className="avatar-disclaimer">
-            这是<strong>近似试穿</strong>：服装由你的身形几何向外派生，会随身高与三围变形，
-            但它不是真实布料仿真，也不代表真实尺码合身度。着色与版型是示意，商品实际颜色以实物为准。
+            这是<strong>近似试穿</strong>：服装是 CC0 成品网格，按基础人体绑定，
+            不随身高体重变化，也不代表真实尺码合身度。着色与版型是示意，商品实际颜色以实物为准。
           </p>
         </div>
 
-        {/* ---------- 右：身形与视角 ---------- */}
+        {/* ---------- 右：说明与视角 ---------- */}
         <aside className="avatar-composition tryon-composition">
-          <h3 className="serif">Body</h3>
+          <h3 className="serif">说明</h3>
           <ul className="composition-list">
             <li className="composition-row">
               <div className="composition-body">
-                <span className="avatar-label">身高</span>
-                <strong>{params.heightCm} cm</strong>
+                <span className="avatar-label">服装来源</span>
+                <strong>CC0 成品网格</strong>
+                <span className="muted">离线绑定，非实时生成</span>
               </div>
             </li>
             <li className="composition-row">
               <div className="composition-body">
-                <span className="avatar-label">体重</span>
-                <strong>{params.weightKg} kg</strong>
-              </div>
-            </li>
-            <li className="composition-row">
-              <div className="composition-body">
-                <span className="avatar-label">肤色</span>
-                <strong>
-                  {SKIN_TONES.find((tone) => tone.hex === params.skin)?.label ?? params.skin}
-                </strong>
+                <span className="avatar-label">已穿上</span>
+                <strong>{active.length} 件</strong>
               </div>
             </li>
           </ul>
-
-          <label className="field">
-            <span>身高（cm）</span>
-            <input
-              type="range"
-              min={140}
-              max={200}
-              step={1}
-              value={params.heightCm}
-              onChange={(event) => setParams((p) => ({ ...p, heightCm: Number(event.target.value) }))}
-            />
-          </label>
-          <label className="field">
-            <span>体重（kg）</span>
-            <input
-              type="range"
-              min={35}
-              max={130}
-              step={1}
-              value={params.weightKg}
-              onChange={(event) => setParams((p) => ({ ...p, weightKg: Number(event.target.value) }))}
-            />
-          </label>
-          <label className="field">
-            <span>发型</span>
-            <div className="chip-row">
-              {HAIR_STYLES.map((style) => (
-                <button
-                  key={style.id}
-                  type="button"
-                  className={params.hair === style.id ? 'chip active' : 'chip'}
-                  onClick={() => setParams((p) => ({ ...p, hair: style.id }))}
-                >
-                  {style.label}
-                </button>
-              ))}
-            </div>
-          </label>
           <p className="muted">
-            这里的身高体重只影响本次试穿的预览，不会改动「我的形象」里保存的资料。
+            当前版本只提供白 T 恤与黑长裤两件成品服装，可改颜色。
+          </p>
+          <p className="muted">
+            <strong>身材暂不可调</strong>：这批服装是按基础人体绑定的固定网格，
+            还不会随身高体重变化；下一阶段会在离线烘焙里为每个身材参数
+            重新拟合服装并导出同拓扑形变。
           </p>
         </aside>
       </div>
