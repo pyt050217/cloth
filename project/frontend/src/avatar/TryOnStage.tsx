@@ -16,13 +16,20 @@ import * as THREE from 'three'
 import { PRESET_CAMERA, VIEW_DIRECTIONS, type ViewAngle } from './assets'
 import { loadAvatarAsset } from './loader'
 import {
+  V9_HAIR_URLS,
+  applyMorphWeights,
+  applySkinTexture,
+  preloadSkinTextures,
+  skinIdFromHex,
+  tuneClothAndHair,
+} from './modelV9'
+import {
   BODY_URL,
   TEMPLATES,
   applyMorphs,
 
   templateFor,
   tuneMesh,
-  type BodyShift,
   type TemplateInfo,
 } from '../tryon/catalog'
 import type { GarmentSpec } from '../tryon/spec'
@@ -32,8 +39,12 @@ export interface TryOnStageProps {
   resetSignal: number
   /** 要穿在身上的服装（已按互斥规则过滤） */
   garments: GarmentSpec[]
-  /** 体型：由页面上的「偏瘦 / 标准 / 偏丰满」选择 */
-  bodyShift: BodyShift
+  /** 身材 morph 权重：来自用户保存的个人形象（见 avatar/profile.ts） */
+  morphs: Record<string, number>
+  /** 肤色 hex（与「我的形象」同一个字段） */
+  skin: string
+  /** 发型 */
+  hair: 'long' | 'ponytail' | 'short'
   onBuilt?: (info: { template: string; label: string; ms: number; triangles: number }) => void
   onError?: (message: string) => void
 }
@@ -59,7 +70,9 @@ export function TryOnStage({
   view,
   resetSignal,
   garments,
-  bodyShift,
+  morphs,
+  skin,
+  hair,
   onBuilt,
   onError,
 }: TryOnStageProps) {
@@ -84,7 +97,9 @@ export function TryOnStage({
             view={view}
             resetSignal={resetSignal}
             garments={garments}
-            bodyShift={bodyShift}
+            morphs={morphs}
+            skin={skin}
+            hair={hair}
             onReady={() => setLoading(false)}
             onBuilt={onBuilt}
             onError={onError}
@@ -158,7 +173,9 @@ function OutfitScene({
   view,
   resetSignal,
   garments,
-  bodyShift,
+  morphs,
+  skin,
+  hair,
   onReady,
   onBuilt,
   onError,
@@ -166,7 +183,9 @@ function OutfitScene({
   view: ViewAngle
   resetSignal: number
   garments: GarmentSpec[]
-  bodyShift: BodyShift
+  morphs: Record<string, number>
+  skin: string
+  hair: 'long' | 'ponytail' | 'short'
   onReady: () => void
   onBuilt?: TryOnStageProps['onBuilt']
   onError?: (message: string) => void
@@ -178,23 +197,55 @@ function OutfitScene({
   const [loaded, setLoaded] = useState<Record<string, LoadedTemplate>>({})
   const [bodyRoot, setBodyRoot] = useState<THREE.Mesh | null>(null)
   const [headHeight, setHeadHeight] = useState(1.66)
+  const [skinTextures, setSkinTextures] = useState<Map<string, THREE.Texture>>(new Map())
+  const [hairScene, setHairScene] = useState<THREE.Group | null>(null)
 
-  /** 共用人体：只加载一次。 */
+  /**
+   * 共用人体：只加载一次，同时预载六档肤色贴图。
+   *
+   * 统一人体与 v9 的 UV 布局完全一致（实测前 8 个 UV 值逐位相同），
+   * 因此可以直接套用 v9 的肤色贴图——这是「两页肤色一致」的实现方式。
+   */
   useEffect(() => {
     let cancelled = false
-    loadAvatarAsset(BODY_URL)
-      .then((asset) => {
+    Promise.all([
+      loadAvatarAsset(BODY_URL),
+      preloadSkinTextures(new THREE.TextureLoader()),
+    ])
+      .then(([asset, textures]) => {
         if (cancelled) return
-        let body: THREE.Mesh | null = null
-        asset.scene.traverse((object) => {
+        setSkinTextures(new Map(textures))
+        /**
+         * ⚠️ 必须 clone。
+         *
+         * `loadAvatarAsset` 有模块级缓存，同一 URL 返回**同一个 scene 对象**。
+         * 「我的形象」页也用这个缓存，两边直接挂同一个对象会让
+         * morphTargetInfluences 互相覆盖——实测表现为人体权重被设成全 1，
+         * 几何被拉裂、服装破洞（2026-12-17）。
+         * clone 后各页持有独立的 mesh，权重互不干扰。
+         */
+        const clone = asset.scene.clone(true)
+        // 用数组收集：traverse 回调内的赋值不会被 TS 收窄识别
+        const bodyList: THREE.Mesh[] = []
+        clone.traverse((object) => {
           const mesh = object as THREE.Mesh
           if (!mesh.isMesh) return
           tuneMesh(mesh, 'body')
-          body = mesh
+          bodyList.push(mesh)
         })
+        const body: THREE.Mesh | null = bodyList[0] ?? null
         if (body) {
           const box = new THREE.Box3().setFromObject(body)
           setHeadHeight(box.max.y)
+          /**
+           * 立刻清零。GLTFLoader 会把 morphTargetInfluences 全部初始化为 0，
+           * 但 clone(true) 之后某些版本会继承源对象的值（全 1），
+           * 导致人体被同时拉向所有 inc/dec 方向、几何撕裂。
+           * 这里显式清零，后续 effect 再按形象设置真实权重。
+           */
+          if (body.morphTargetInfluences) {
+            body.morphTargetInfluences.fill(0)
+          }
           setBodyRoot(body)
         }
       })
@@ -271,10 +322,10 @@ function OutfitScene({
     for (const { spec, info } of wanted) {
       const entry = loaded[info.id]
       if (!entry || !entry.garment) continue
-      applyMorphs(entry.garment, spec.fit, bodyShift)
+      applyMorphs(entry.garment, spec.fit, morphs)
       applyColor(entry.garment, spec.colorHex)
     }
-  }, [loaded, wanted, bodyShift])
+  }, [loaded, wanted, morphs])
 
   /** 相机取景：以人体高度为准。 */
   useEffect(() => {
@@ -301,11 +352,43 @@ function OutfitScene({
    * 这里只取第一件的人体，服装网格则逐件取出、统一挂到同一父节点下，
    * 保证视野里永远只有一具身体 + 各自独立的服装。
    */
-  /** 人体也跟随体型切换（否则只有衣服在变、人没变）。 */
+  /** 人体：应用身材 morph + 肤色贴图。 */
   useEffect(() => {
     if (!bodyRoot) return
-    applyMorphs(bodyRoot, 'regular', bodyShift)
-  }, [bodyRoot, bodyShift])
+    applyMorphs(bodyRoot, 'regular', morphs)
+    if (skinTextures.size > 0) {
+      applySkinTexture(bodyRoot, skinIdFromHex(skin), skinTextures)
+    }
+  }, [bodyRoot, morphs, skin, skinTextures])
+
+  /** 发型：与「我的形象」共用同一套 GLB 与同样的 morph 同步方式。 */
+  useEffect(() => {
+    let cancelled = false
+    loadAvatarAsset(V9_HAIR_URLS[hair])
+      .then((asset) => {
+        if (cancelled) return
+        const scene = asset.scene
+        scene.traverse((object) => {
+          const mesh = object as THREE.Mesh
+          if (!mesh.isMesh) return
+          mesh.castShadow = true
+          mesh.receiveShadow = true
+        })
+        tuneClothAndHair(scene)
+        applyMorphWeights(scene, morphs)
+        setHairScene(scene)
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hair])
+
+  /** 发型也要跟随身材 morph（否则身高变化时头发停在原位）。 */
+  useEffect(() => {
+    if (hairScene) applyMorphWeights(hairScene, morphs)
+  }, [hairScene, morphs])
 
   const bodyMesh = bodyRoot
 
@@ -320,6 +403,7 @@ function OutfitScene({
   return (
     <>
       {bodyMesh ? <primitive object={bodyMesh} /> : null}
+      {hairScene ? <primitive object={hairScene} /> : null}
       {garmentMeshes.map((mesh) => (
         <primitive key={mesh.uuid} object={mesh} />
       ))}

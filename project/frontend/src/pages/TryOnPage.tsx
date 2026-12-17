@@ -13,7 +13,13 @@
 import { useMemo, useState } from 'react'
 import { morphWeights } from '../avatar/parametrics'
 import { TryOnStage } from '../avatar/TryOnStage'
-import { templateFor, type BodyShift } from '../tryon/catalog'
+import { templateFor } from '../tryon/catalog'
+import {
+  profileMorphWeights,
+  profileSummary,
+  readAvatarProfile,
+} from '../avatar/profile'
+import { DEFAULT_PARAMS } from '../avatar/parametrics'
 import type { ViewAngle } from '../avatar/assets'
 import {
   COLORS,
@@ -36,11 +42,6 @@ const VIEWS: { key: ViewAngle; label: string }[] = [
 
 
 
-const BODY_OPTIONS: { id: BodyShift; label: string }[] = [
-  { id: 'slim', label: '偏瘦' },
-  { id: 'regular', label: '标准' },
-  { id: 'full', label: '偏丰满' },
-]
 
 const FIT_OPTIONS: { id: Fit; label: string }[] = [
   { id: 'tight', label: '紧身' },
@@ -62,21 +63,10 @@ const EXAMPLES = [
   '藏蓝色A字半身裙、白色短袖上衣',
 ]
 
-export function TryOnPage() {
+export function TryOnPage({ userId, onOpenAvatar }: { userId: string; onOpenAvatar: () => void }) {
 
-  /**
-   * 初次描述。默认给一个示例，方便用户一进来就看到效果；
-   * `?preset=` 仅供本地验证不同品类时预置文本（产品里没有入口）。
-   */
-  const initialText = useMemo(() => {
-    try {
-      const preset = new URLSearchParams(window.location.search).get('preset')
-      if (preset) return preset
-    } catch {
-      // 非浏览器环境：用默认示例
-    }
-    return EXAMPLES[0]
-  }, [])
+  // 初次描述：给一个示例，让用户一进来就能看到效果
+  const initialText = EXAMPLES[0]
   const parsedInitial = useMemo(() => parseGarmentText(initialText), [initialText])
   const [text, setText] = useState(initialText)
   const [items, setItems] = useState<GarmentSpec[]>(parsedInitial.items)
@@ -92,35 +82,24 @@ export function TryOnPage() {
     }
     return 'front'
   })
-  const urlView = 1
-  void urlView
   const [resetSignal, setResetSignal] = useState(0)
   const [built, setBuilt] = useState<{ template: string; label: string; ms: number; triangles: number } | null>(null)
-  const [bodyShift, setBodyShift] = useState<BodyShift>(() => {
-    // 仅供本地视觉验收：?body=slim / full
-    try {
-      const v = new URLSearchParams(window.location.search).get('body')
-      if (v === 'slim' || v === 'full') return v
-    } catch {
-      // 非浏览器环境
-    }
-    return 'regular'
-  })
-  const urlBody = 1
-  void urlBody
+  /**
+   * 个人形象：与「我的形象」页共用同一份数据（`avatar/profile.ts`）。
+   *
+   * 试穿不再有自己的一套体型档位——人体比例、肤色、发型全部来自用户形象，
+   * 服装用同一份 morph 权重跟随人体变化。
+   */
+  const profile = useMemo(() => (userId ? readAvatarProfile(userId) : null), [userId])
+  const avatarParams = profile?.params ?? DEFAULT_PARAMS
+  const morphs = useMemo(
+    () => profileMorphWeights(avatarParams) as unknown as Record<string, number>,
+    [avatarParams],
+  )
+  const summary = useMemo(() => profileSummary(avatarParams), [avatarParams])
   const [error, setError] = useState<string | null>(null)
 
-  const active = useMemo(() => {
-    const list = activeGarments(items)
-    // 仅供本地诊断：?only=bottom 只穿某一类
-    try {
-      const only = new URLSearchParams(window.location.search).get('only')
-      if (only) return list.filter((item) => item.category === only)
-    } catch {
-      // 非浏览器环境
-    }
-    return list
-  }, [items])
+  const active = useMemo(() => activeGarments(items), [items])
   /** 仅供本地验证：?nosim=1 关闭布料模拟，用来对比几何本身是否有洞。 */
   const hiddenByExclusivity = items.length - active.length
 
@@ -290,7 +269,9 @@ export function TryOnPage() {
               view={view}
               resetSignal={resetSignal}
               garments={active}
-              bodyShift={bodyShift}
+              morphs={morphs}
+              skin={avatarParams.skin}
+              hair={avatarParams.hair}
               onBuilt={setBuilt}
               onError={setError}
             />
@@ -340,30 +321,38 @@ export function TryOnPage() {
               </div>
             </li>
           </ul>
-          <label className="field">
-            <span>体型</span>
-            <div className="chip-row">
-              {BODY_OPTIONS.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  className={bodyShift === option.id ? 'chip active' : 'chip'}
-                  onClick={() => setBodyShift(option.id)}
-                >
-                  {option.label}
+          <div className="field">
+            <span>当前使用的形象</span>
+            <ul className="composition-list">
+              <li className="composition-row">
+                <div className="composition-body">
+                  <span className="avatar-label">身高 / 体重</span>
+                  <strong>
+                    {summary.heightCm} cm / {summary.weightKg} kg
+                  </strong>
+                </div>
+              </li>
+              <li className="composition-row">
+                <div className="composition-body">
+                  <span className="avatar-label">身材 / 肤色 / 发型</span>
+                  <strong>
+                    {summary.bodyTypeLabel} · {summary.skinLabel} · {summary.hairLabel}
+                  </strong>
+                </div>
+              </li>
+            </ul>
+            {profile?.saved ? (
+              <p className="muted">与「我的形象」保持一致。改动请到「我的形象」页。</p>
+            ) : (
+              <p className="notice warn">
+                还没有设置个人形象，当前使用默认参数。
+                <button type="button" className="link-button" onClick={onOpenAvatar}>
+                  去设置个人形象
                 </button>
-              ))}
-            </div>
-          </label>
-          <p className="muted">
-            体型通过服装自带的形变插值实现（离线烘焙的偏瘦 / 偏丰满两档），
-            标准档为原始拟合结果。属于离散切换，不是连续精准拟合。
-          </p>
-          <p className="muted">
-            <strong>身材暂不可调</strong>：这批服装是按基础人体绑定的固定网格，
-            还不会随身高体重变化；下一阶段会在离线烘焙里为每个身材参数
-            重新拟合服装并导出同拓扑形变。
-          </p>
+              </p>
+            )}
+          </div>
+
         </aside>
       </div>
     </section>

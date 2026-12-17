@@ -191,7 +191,7 @@ export default function App() {
 
         {tab === 'tryon' && user ? (
           <Suspense fallback={<p className="muted">正在加载试穿…</p>}>
-            <TryOnPage />
+            <TryOnPage userId={user.id} onOpenAvatar={() => setTab('avatar')} />
           </Suspense>
         ) : null}
 

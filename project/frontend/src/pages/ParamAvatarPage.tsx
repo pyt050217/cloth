@@ -15,7 +15,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   BODY_SHAPES,
-  DEFAULT_PARAMS,
   SKIN_TONES,
   fitReport,
   reachableRange,
@@ -23,31 +22,8 @@ import {
   type AvatarParams,
 } from '../avatar/parametrics'
 import { PARAM_FRAME_HINT, ParamAvatarStage } from '../avatar/ParamAvatarStage'
+import { readAvatarProfile, writeAvatarProfile } from '../avatar/profile'
 import type { ViewAngle } from '../avatar/assets'
-
-/** 每个账户在本机的形象配置。 */
-function storageKey(userId: string): string {
-  return `ai-wardrobe:param-avatar:${userId}`
-}
-
-function readStored(userId: string): AvatarParams | null {
-  try {
-    const raw = localStorage.getItem(storageKey(userId))
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as Partial<AvatarParams>
-    return { ...DEFAULT_PARAMS, ...parsed }
-  } catch {
-    return null
-  }
-}
-
-function writeStored(userId: string, params: AvatarParams): void {
-  try {
-    localStorage.setItem(storageKey(userId), JSON.stringify(params))
-  } catch {
-    // 隐私模式或配额满：本次仍可用，只是不落盘。
-  }
-}
 
 const HAIR_STYLES: { id: 'long' | 'ponytail' | 'short'; label: string }[] = [
   { id: 'long', label: '长直发' },
@@ -63,7 +39,7 @@ const VIEWS: { key: ViewAngle; label: string }[] = [
 ]
 
 export function ParamAvatarPage({ userId }: { userId: string }) {
-  const [params, setParams] = useState<AvatarParams>(() => readStored(userId) ?? DEFAULT_PARAMS)
+  const [params, setParams] = useState<AvatarParams>(() => readAvatarProfile(userId).params)
   const [view, setView] = useState<ViewAngle>('front')
   const [resetSignal, setResetSignal] = useState(0)
   const [fullscreen, setFullscreen] = useState(false)
@@ -76,7 +52,7 @@ export function ParamAvatarPage({ userId }: { userId: string }) {
 
   // 任何参数变化都自动落盘，避免用户切页后丢失。
   useEffect(() => {
-    writeStored(userId, params)
+    writeAvatarProfile(userId, params)
   }, [userId, params])
 
   function patch(next: Partial<AvatarParams>) {
@@ -85,7 +61,7 @@ export function ParamAvatarPage({ userId }: { userId: string }) {
   }
 
   function save() {
-    writeStored(userId, params)
+    writeAvatarProfile(userId, params)
     setSavedAt(new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }))
   }
 

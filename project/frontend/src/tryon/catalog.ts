@@ -43,9 +43,13 @@ export interface TemplateInfo {
   url: string
 }
 
-const BASE = '/avatar/outfit'
+const BASE = '/avatar/unified'
 
-/** 共用人体（单独一份，所有服装都穿在它上面）。 */
+/**
+ * 共用人体：携带与「我的形象」完全相同的 10 个 measure morph
+ * （shoulder / bust / waist / hip / height 各 inc/dec）。
+ * 由 `tools/make_unified_avatar.py` 生成。
+ */
 export const BODY_URL = `${BASE}/body.glb`
 
 /** 全部已上线模板。缺失的类别一律「暂不支持」，绝不拿别的顶替。 */
@@ -145,22 +149,23 @@ export function templateFor(spec: {
   return null
 }
 
-/** 体型档位：对应离线烘焙的 body_slim / body_full 权重。 */
+/** 体型档位：保留给「快速切换」用，实际计算仍走 morphWeights。 */
 export type BodyShift = 'slim' | 'regular' | 'full'
 
 /**
  * 设置服装的 morph 权重。
  *
+ * 版型（fit_regular / fit_loose）与身材（10 个 measure 键）是两套独立维度：
+ * 前者改布料松量，后者跟随用户形象。两者可以同时生效。
+ *
  * @param fit 紧身 / 常规 / 宽松
- * @param body 偏瘦 / 标准 / 偏丰满
+ * @param body 10 个 measure morph 的权重（来自 avatar/profile 的 morphWeights）
  */
-export function applyMorphs(mesh: THREE.Mesh, fit: Fit, body: BodyShift): void {
-  // 本地诊断：?nomorph=1 关闭全部 morph，用来判断问题是否来自形变
-  try {
-    if (new URLSearchParams(window.location.search).get('nomorph') === '1') return
-  } catch {
-    // 非浏览器环境
-  }
+export function applyMorphs(
+  mesh: THREE.Mesh,
+  fit: Fit,
+  body: Record<string, number>,
+): void {
   const dict = mesh.morphTargetDictionary
   const infl = mesh.morphTargetInfluences
   if (!dict || !infl) return
@@ -183,8 +188,8 @@ export function applyMorphs(mesh: THREE.Mesh, fit: Fit, body: BodyShift): void {
    */
   if (fit === 'regular') set('fit_regular', 1)
   else if (fit === 'loose') set('fit_loose', 1)
-  if (body === 'slim') set('body_slim', 1)
-  else if (body === 'full') set('body_full', 1)
+  // 身材：与人体用同一份权重，因此服装必然跟随人体
+  for (const [name, value] of Object.entries(body)) set(name, value)
 }
 
 /**
