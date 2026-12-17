@@ -1,18 +1,12 @@
 /**
- * 试穿舞台（成品服装版）。
+ * 试穿舞台（成品服装 + morph 版）。
  *
- * 与上一版的区别：不再在运行时用人体表面生成服装，而是直接加载 Blender
- * 离线做好的「人体 + 白 T + 黑裤」GLB。服装是成品网格，拓扑与版型由
- * Blender 保证，因此不会出现运行时生成带来的破碎与破洞。
+ * 每件服装是独立 GLB，内含人体与服装网格以及全部 morph。
+ * 切换服装时加载对应 GLB，版型与体型通过 morph 权重实时插值——不重建几何。
  *
- * 用户仍可调整：
- * - 颜色（改材质 baseColor，不改变几何）
- * - 显示/隐藏某件衣服
- * - 视角（正面/侧面/背面/四分之三）、旋转缩放
- *
- * 身材参数目前只改变相机取景：成品服装是按基础人体绑定的，
- * 若要随身材变形，需要按 Phase 3 的方案在 Blender 里为每个 morph
- * 重新拟合并导出同拓扑 morph，这一版尚未实现（如实标注在界面上）。
+ * 为什么每件 GLB 都带一份人体：离线烘焙时服装是在那具人体上拟合的，
+ * 两者顶点一一对应；分开加载反而要维护「人体版本 ↔ 服装版本」的配对关系，
+ * 更容易出错。代价是每件约 750 KB–1 MB，7 件合计 5.8 MB。
  */
 
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
@@ -21,21 +15,54 @@ import { ContactShadows, OrbitControls, useProgress } from '@react-three/drei'
 import * as THREE from 'three'
 import { PRESET_CAMERA, VIEW_DIRECTIONS, type ViewAngle } from './assets'
 import { loadAvatarAsset } from './loader'
-import { OUTFIT_URL, OUTFIT_LANDMARKS, splitOutfit } from '../tryon/outfit'
+import {
+  BODY_URL,
+  TEMPLATES,
+  applyMorphs,
+
+  templateFor,
+  tuneMesh,
+  type BodyShift,
+  type TemplateInfo,
+} from '../tryon/catalog'
 import type { GarmentSpec } from '../tryon/spec'
 
 export interface TryOnStageProps {
   view: ViewAngle
   resetSignal: number
-  /** 要显示的服装（决定上衣/裤子的可见性与颜色） */
+  /** 要穿在身上的服装（已按互斥规则过滤） */
   garments: GarmentSpec[]
-  /** 仅供本地视觉验收：推近到某个局部（肩袖 / 裤腰裆部） */
-  detail?: 'shoulder' | 'waist'
-  onBuilt?: (info: { pieces: number; triangles: number; ms: number }) => void
+  /** 体型：由页面上的「偏瘦 / 标准 / 偏丰满」选择 */
+  bodyShift: BodyShift
+  onBuilt?: (info: { template: string; label: string; ms: number; triangles: number }) => void
   onError?: (message: string) => void
 }
 
-export function TryOnStage({ view, resetSignal, garments, detail, onBuilt, onError }: TryOnStageProps) {
+/** 舞台上最多同时显示的两件：上衣 + 下装，或者连衣裙。 */
+interface OutfitPlan {
+  top: GarmentSpec | null
+  bottom: GarmentSpec | null
+  dress: GarmentSpec | null
+}
+
+function planOf(garments: GarmentSpec[]): OutfitPlan {
+  const dress = garments.find((g) => g.category === 'dress') ?? null
+  if (dress) return { top: null, bottom: null, dress }
+  return {
+    top: garments.find((g) => g.category === 'top') ?? null,
+    bottom: garments.find((g) => g.category === 'bottom') ?? null,
+    dress: null,
+  }
+}
+
+export function TryOnStage({
+  view,
+  resetSignal,
+  garments,
+  bodyShift,
+  onBuilt,
+  onError,
+}: TryOnStageProps) {
   const [loading, setLoading] = useState(true)
   return (
     <div className="avatar-stage tryon-stage">
@@ -53,11 +80,11 @@ export function TryOnStage({ view, resetSignal, garments, detail, onBuilt, onErr
         <color attach="background" args={['#f4f1ec']} />
         <StudioLights />
         <Suspense fallback={null}>
-          <OutfitModel
+          <OutfitScene
             view={view}
             resetSignal={resetSignal}
             garments={garments}
-            detail={detail}
+            bodyShift={bodyShift}
             onReady={() => setLoading(false)}
             onBuilt={onBuilt}
             onError={onError}
@@ -75,15 +102,12 @@ function LoadBadge({ hidden }: { hidden: boolean }) {
   if (hidden && !active) return null
   return (
     <div className="avatar-loading">
-      <span>正在载入穿搭 {Math.round(progress)}%</span>
+      <span>正在载入服装 {Math.round(progress)}%</span>
     </div>
   )
 }
 
-/**
- * 摄影棚灯光：主光柔和、辅光补暗部、背后轮廓光。
- * 刻意压低对比度——过强光照会掩盖模型的真实问题。
- */
+/** 摄影棚灯光：柔和主光 + 补光 + 轮廓光。刻意压低对比度。 */
 function StudioLights() {
   return (
     <>
@@ -122,11 +146,19 @@ function frameForHeight(heightM: number, camera: THREE.PerspectiveCamera): Frame
   }
 }
 
-function OutfitModel({
+/** 一个已加载的模板（人体 + 服装）。 */
+interface LoadedTemplate {
+  info: TemplateInfo
+  root: THREE.Group
+  body: THREE.Mesh | null
+  garment: THREE.Mesh | null
+}
+
+function OutfitScene({
   view,
   resetSignal,
   garments,
-  detail,
+  bodyShift,
   onReady,
   onBuilt,
   onError,
@@ -134,40 +166,40 @@ function OutfitModel({
   view: ViewAngle
   resetSignal: number
   garments: GarmentSpec[]
-  detail?: 'shoulder' | 'waist'
+  bodyShift: BodyShift
   onReady: () => void
-  onBuilt?: (info: { pieces: number; triangles: number; ms: number }) => void
+  onBuilt?: TryOnStageProps['onBuilt']
   onError?: (message: string) => void
 }) {
-  const [root, setRoot] = useState<THREE.Group | null>(null)
   const camera = useThree((state) => state.camera) as THREE.PerspectiveCamera
   const size = useThree((state) => state.size)
   const controls = useRef<React.ComponentRef<typeof OrbitControls>>(null)
   const [frame, setFrame] = useState<Frame | null>(null)
-  const parts = useRef<ReturnType<typeof splitOutfit> | null>(null)
+  const [loaded, setLoaded] = useState<Record<string, LoadedTemplate>>({})
+  const [bodyRoot, setBodyRoot] = useState<THREE.Mesh | null>(null)
+  const [headHeight, setHeadHeight] = useState(1.66)
 
-  // 加载成品穿搭
+  /** 共用人体：只加载一次。 */
   useEffect(() => {
     let cancelled = false
-    const started = performance.now()
-    loadAvatarAsset(OUTFIT_URL)
-      .then((loaded) => {
+    loadAvatarAsset(BODY_URL)
+      .then((asset) => {
         if (cancelled) return
-        const scene = loaded.scene
-        parts.current = splitOutfit(scene)
-        scene.updateMatrixWorld(true)
-        setRoot(scene)
-        setFrame(frameForHeight(OUTFIT_LANDMARKS.height, camera))
-        const triangles = countTriangles(scene)
-        onBuilt?.({
-          pieces: [parts.current.body, parts.current.tshirt, parts.current.trousers].filter(Boolean).length,
-          triangles,
-          ms: performance.now() - started,
+        let body: THREE.Mesh | null = null
+        asset.scene.traverse((object) => {
+          const mesh = object as THREE.Mesh
+          if (!mesh.isMesh) return
+          tuneMesh(mesh, 'body')
+          body = mesh
         })
-        onReady()
+        if (body) {
+          const box = new THREE.Box3().setFromObject(body)
+          setHeadHeight(box.max.y)
+          setBodyRoot(body)
+        }
       })
       .catch((error) => {
-        if (!cancelled) onError?.(`穿搭资产加载失败：${error instanceof Error ? error.message : String(error)}`)
+        if (!cancelled) onError?.(`人体加载失败：${error instanceof Error ? error.message : String(error)}`)
       })
     return () => {
       cancelled = true
@@ -175,48 +207,122 @@ function OutfitModel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  /** 服装可见性与颜色跟随用户选择。 */
-  useEffect(() => {
-    const p = parts.current
-    if (!p) return
-    const top = garments.find((g) => g.category === 'top' || g.category === 'dress')
-    const bottom = garments.find((g) => g.category === 'bottom')
-    if (p.tshirt) {
-      p.tshirt.visible = Boolean(top)
-      if (top) applyColor(p.tshirt, top.colorHex)
+  const plan = useMemo(() => planOf(garments), [garments])
+  const wanted = useMemo(() => {
+    const specs: { spec: GarmentSpec; info: TemplateInfo }[] = []
+    for (const spec of [plan.top, plan.bottom, plan.dress]) {
+      if (!spec) continue
+      const info = templateFor(spec)
+      if (info) specs.push({ spec, info })
     }
-    if (p.trousers) {
-      p.trousers.visible = Boolean(bottom)
-      if (bottom) applyColor(p.trousers, bottom.colorHex)
-    }
-  }, [garments, root])
+    return specs
+  }, [plan])
 
-  /** 相机：按视角定位，并把画面框在全身。 */
+  /** 按需加载模板（同一 URL 只加载一次，loader 内部已缓存）。 */
   useEffect(() => {
-    if (!frame) return
+    let cancelled = false
+    const missing = wanted.filter(({ info }) => !loaded[info.id])
+    if (missing.length === 0) {
+      // 没有任何可用服装（例如连衣裙暂无资产）时也要结束加载态，
+      // 否则界面会一直停在「正在载入服装 0%」（2026-12-17 实测）
+      onReady()
+      return
+    }
+    for (const { info } of missing) {
+      const started = performance.now()
+      loadAvatarAsset(info.url)
+        .then((asset) => {
+          if (cancelled) return
+          const root = asset.scene
+          let garment: THREE.Mesh | null = null
+          root.traverse((object) => {
+            const mesh = object as THREE.Mesh
+            if (!mesh.isMesh) return
+            tuneMesh(mesh, 'garment')
+            garment = mesh
+          })
+          const triangles = countTriangles(garment)
+          onBuilt?.({
+            template: info.id,
+            label: info.label,
+            ms: performance.now() - started,
+            triangles,
+          })
+          setLoaded((current) => ({
+            ...current,
+            [info.id]: { info, root, body: null, garment },
+          }))
+          onReady()
+        })
+        .catch((error) => {
+          if (!cancelled) {
+            onError?.(`服装「${info.label}」加载失败：${error instanceof Error ? error.message : String(error)}`)
+          }
+        })
+    }
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted])
+
+  /** 服装颜色与版型跟随用户选择。 */
+  useEffect(() => {
+    for (const { spec, info } of wanted) {
+      const entry = loaded[info.id]
+      if (!entry || !entry.garment) continue
+      applyMorphs(entry.garment, spec.fit, bodyShift)
+      applyColor(entry.garment, spec.colorHex)
+    }
+  }, [loaded, wanted, bodyShift])
+
+  /** 相机取景：以人体高度为准。 */
+  useEffect(() => {
+    if (!frame) {
+      setFrame(frameForHeight(headHeight, camera))
+      return
+    }
     const [x, y, z] = VIEW_DIRECTIONS[view]
     const dir = new THREE.Vector3(x, y, z).normalize()
-    // 局部验收：把相机推向肩部或腰裆区域，距离缩短到 1/5
-    const targets: Record<string, [number, number, number, number]> = {
-      shoulder: [0, 1.30, 0, 0.22],
-      waist: [0, 1.00, 0, 0.22],
-    }
-    const spec = detail ? targets[detail] : null
-    const center = spec ? new THREE.Vector3(spec[0], spec[1], spec[2]) : frame.center
-    const distance = spec ? frame.distance * spec[3] : frame.distance
-    camera.position.copy(center.clone().addScaledVector(dir, distance))
-    camera.lookAt(center)
+    camera.position.copy(frame.center.clone().addScaledVector(dir, frame.distance))
+    camera.lookAt(frame.center)
     camera.updateProjectionMatrix()
     if (controls.current) {
-      controls.current.target.copy(center)
+      controls.current.target.copy(frame.center)
       controls.current.update()
     }
-  }, [frame, view, size.width, size.height, resetSignal, camera, detail])
+  }, [frame, view, size.width, size.height, resetSignal, camera, headHeight])
 
-  const object = useMemo(() => root, [root])
+  /**
+   * 渲染内容：**一具人体 + 所有需要的服装网格**。
+   *
+   * 不直接挂载整棵 root，因为每件 GLB 都自带人体，同时挂载会叠出多具人体
+   * 互相穿插（2026-12-17 实测：胸口与腰腹成片碎片）。
+   * 这里只取第一件的人体，服装网格则逐件取出、统一挂到同一父节点下，
+   * 保证视野里永远只有一具身体 + 各自独立的服装。
+   */
+  /** 人体也跟随体型切换（否则只有衣服在变、人没变）。 */
+  useEffect(() => {
+    if (!bodyRoot) return
+    applyMorphs(bodyRoot, 'regular', bodyShift)
+  }, [bodyRoot, bodyShift])
+
+  const bodyMesh = bodyRoot
+
+  const garmentMeshes = useMemo(
+    () =>
+      wanted
+        .map(({ info }) => loaded[info.id]?.garment)
+        .filter((mesh): mesh is THREE.Mesh => Boolean(mesh)),
+    [loaded, wanted],
+  )
+
   return (
     <>
-      {object ? <primitive object={object} /> : null}
+      {bodyMesh ? <primitive object={bodyMesh} /> : null}
+      {garmentMeshes.map((mesh) => (
+        <primitive key={mesh.uuid} object={mesh} />
+      ))}
       {frame ? (
         <OrbitControls
           ref={controls}
@@ -235,19 +341,13 @@ function OutfitModel({
   )
 }
 
-function countTriangles(root: THREE.Object3D): number {
-  let total = 0
-  root.traverse((object) => {
-    const mesh = object as THREE.Mesh
-    if (!mesh.isMesh) return
-    const index = mesh.geometry.getIndex()
-    const pos = mesh.geometry.getAttribute('position')
-    total += index ? index.count / 3 : pos ? pos.count / 3 : 0
-  })
-  return Math.round(total)
+function countTriangles(mesh: THREE.Mesh | null): number {
+  if (!mesh) return 0
+  const index = mesh.geometry.getIndex()
+  const pos = mesh.geometry.getAttribute('position')
+  return Math.round(index ? index.count / 3 : pos ? pos.count / 3 : 0)
 }
 
-/** 改材质颜色（成品服装只改颜色，不动几何）。 */
 function applyColor(mesh: THREE.Mesh, hex: string): void {
   const color = new THREE.Color(hex)
   const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
@@ -258,3 +358,5 @@ function applyColor(mesh: THREE.Mesh, hex: string): void {
     std.needsUpdate = true
   }
 }
+
+export { TEMPLATES }

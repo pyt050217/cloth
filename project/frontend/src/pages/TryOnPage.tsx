@@ -13,12 +13,14 @@
 import { useMemo, useState } from 'react'
 import { morphWeights } from '../avatar/parametrics'
 import { TryOnStage } from '../avatar/TryOnStage'
+import { templateFor, type BodyShift } from '../tryon/catalog'
 import type { ViewAngle } from '../avatar/assets'
 import {
   COLORS,
   activeGarments,
   normalizeHex,
   parseGarmentText,
+  type Fit,
   type GarmentSpec,
 } from '../tryon/spec'
 
@@ -33,6 +35,18 @@ const VIEWS: { key: ViewAngle; label: string }[] = [
 
 
 
+
+const BODY_OPTIONS: { id: BodyShift; label: string }[] = [
+  { id: 'slim', label: '偏瘦' },
+  { id: 'regular', label: '标准' },
+  { id: 'full', label: '偏丰满' },
+]
+
+const FIT_OPTIONS: { id: Fit; label: string }[] = [
+  { id: 'tight', label: '紧身' },
+  { id: 'regular', label: '常规' },
+  { id: 'loose', label: '宽松' },
+]
 
 const CATEGORY_LABELS: Record<GarmentSpec['category'], string> = {
   top: '上衣',
@@ -80,21 +94,20 @@ export function TryOnPage() {
   })
   const urlView = 1
   void urlView
-  /**
-   * 仅供本地视觉验收：?detail=shoulder / waist 把相机推近到局部并放大，
-   * 用于检查肩袖接缝与裤腰裆部。产品里没有入口。
-   */
-  const detail = useMemo(() => {
+  const [resetSignal, setResetSignal] = useState(0)
+  const [built, setBuilt] = useState<{ template: string; label: string; ms: number; triangles: number } | null>(null)
+  const [bodyShift, setBodyShift] = useState<BodyShift>(() => {
+    // 仅供本地视觉验收：?body=slim / full
     try {
-      const v = new URLSearchParams(window.location.search).get('detail')
-      if (v === 'shoulder' || v === 'waist') return v
+      const v = new URLSearchParams(window.location.search).get('body')
+      if (v === 'slim' || v === 'full') return v
     } catch {
       // 非浏览器环境
     }
-    return undefined
-  }, [])
-  const [resetSignal, setResetSignal] = useState(0)
-  const [built, setBuilt] = useState<{ pieces: number; triangles: number; ms?: number } | null>(null)
+    return 'regular'
+  })
+  const urlBody = 1
+  void urlBody
   const [error, setError] = useState<string | null>(null)
 
   const active = useMemo(() => {
@@ -228,15 +241,42 @@ export function TryOnPage() {
                     </div>
                   </label>
 
-                  {/*
-                    这一版只支持白 T 恤与黑长裤两件成品网格，**只能改颜色**。
-                    版型 / 袖长 / 长度 / 款式 / 束脚 这些控件此前仍在页面上，
-                    但点了没有任何效果——那等于对用户撒谎，因此暂时移除。
-                    下一阶段补齐多版型成品资产后再放回来。
-                  */}
-                  <p className="muted" style={{ marginTop: 8, fontSize: 12 }}>
-                    这一版只支持改颜色；版型与袖长将在补齐多版型成品资产后开放。
-                  </p>
+                  {(() => {
+                    const info = templateFor(item)
+                    if (!info) {
+                      return (
+                        <p className="notice warn" style={{ marginTop: 8, fontSize: 12 }}>
+                          {CATEGORY_LABELS[item.category]}暂无对应服装资产，暂不支持。
+                        </p>
+                      )
+                    }
+                    const supportsFit = info.fits.length > 1
+                    return (
+                      <>
+                        <p className="muted" style={{ marginTop: 8, fontSize: 12 }}>
+                          显示为「{info.label}」
+                          {!supportsFit ? '（此款式不区分版型）' : ''}
+                        </p>
+                        {supportsFit ? (
+                          <label className="field">
+                            <span>版型</span>
+                            <div className="chip-row">
+                              {FIT_OPTIONS.map((fit) => (
+                                <button
+                                  key={fit.id}
+                                  type="button"
+                                  className={item.fit === fit.id ? 'chip active' : 'chip'}
+                                  onClick={() => patchItem(item.id, { fit: fit.id })}
+                                >
+                                  {fit.label}
+                                </button>
+                              ))}
+                            </div>
+                          </label>
+                        ) : null}
+                      </>
+                    )
+                  })()}
                 </article>
               )
             })}
@@ -250,7 +290,7 @@ export function TryOnPage() {
               view={view}
               resetSignal={resetSignal}
               garments={active}
-              detail={detail}
+              bodyShift={bodyShift}
               onBuilt={setBuilt}
               onError={setError}
             />
@@ -273,10 +313,8 @@ export function TryOnPage() {
           {error ? <p className="notice warn">{error}</p> : null}
           <p className="avatar-hint">
             {built
-              ? `已穿上 ${active.length} 件 · ${built.triangles.toLocaleString()} 个三角面${
-                  built.ms !== undefined ? ` · 载入 ${Math.round(built.ms)} ms` : ''
-                } · 拖动旋转 · 滚轮缩放`
-              : '正在载入穿搭…'}
+              ? `${built.label} · ${built.triangles.toLocaleString()} 个三角面 · 载入 ${Math.round(built.ms)} ms · 拖动旋转 · 滚轮缩放`
+              : '正在载入服装…'}
           </p>
           <p className="avatar-disclaimer">
             这是<strong>近似试穿</strong>：服装是 CC0 成品网格，按基础人体绑定，
@@ -302,8 +340,24 @@ export function TryOnPage() {
               </div>
             </li>
           </ul>
+          <label className="field">
+            <span>体型</span>
+            <div className="chip-row">
+              {BODY_OPTIONS.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className={bodyShift === option.id ? 'chip active' : 'chip'}
+                  onClick={() => setBodyShift(option.id)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </label>
           <p className="muted">
-            当前版本只提供白 T 恤与黑长裤两件成品服装，可改颜色。
+            体型通过服装自带的形变插值实现（离线烘焙的偏瘦 / 偏丰满两档），
+            标准档为原始拟合结果。属于离散切换，不是连续精准拟合。
           </p>
           <p className="muted">
             <strong>身材暂不可调</strong>：这批服装是按基础人体绑定的固定网格，

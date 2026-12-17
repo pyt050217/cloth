@@ -121,8 +121,10 @@ const FIT_TIGHT = ['紧身', '修身', '贴身', '收身', '紧']
 const FIT_LOOSE = ['宽松', '阔', '肥大', 'oversize', 'Oversize', 'oversized']
 const TAPERED = ['束脚', '收口', '罗纹脚口', '缩口']
 
-const LENGTH_SHORT = ['短款', '露脐', '超短']
-const LENGTH_LONG = ['长款', '加长', '中长', '及踝']
+// 裙装的「长/短」也在这里解析：早期词表只有「短款/长款」，
+// 用户写「黑色半身长裙」会被当成常规款，界面随即显示短裙（2026-12-17 实测）。
+const LENGTH_SHORT = ['短款', '露脐', '超短', '短裙', 'mini']
+const LENGTH_LONG = ['长款', '加长', '中长', '及踝', '长裙', 'maxi']
 
 const SHOE_BOOT = ['靴子', '短靴', '长靴', '靴']
 const SHOE_FLAT = ['皮鞋', '乐福鞋', '高跟鞋', '平底鞋', '玛丽珍', '凉鞋', '单鞋']
