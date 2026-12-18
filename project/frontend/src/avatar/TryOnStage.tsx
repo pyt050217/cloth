@@ -340,27 +340,42 @@ function OutfitScene({
       applySkinTexture(bodyRoot, skinIdFromHex(skin), skinTextures)
     }
     /**
-     * 服装投影必须在这里做——人体 morph 刚设好，后续 effect 会读当前的
-     * morphTargetInfluences 把服装移到对应位置。
-     * 单独放在别的 effect 里会与 React 的 effect 执行顺序赛跑，
-     * 实测出现过「投影在权重设置之前跑完，服装完全不动」
-     * （2026-12-17，moved=0）。
+     * 服装跟随人体。
+     *
+     * 现在的资产是 **Chameleon Warp Refit 离线烘焙**的成品：顶点已经贴合 v9
+     * 人体的基础形态，并保留了 4 个形变键（fit_regular / fit_loose /
+     * body_slim / body_full）。因此：
+     *   - 身材变化：由服装自己的 body_* 形变跟随（与人体用同一份权重）；
+     *   - 版型变化：由 fit_* 形变控制；
+     *   - **不再做运行时投影**——Refit 的贴合质量明显优于最近点投影
+     *     （实测：投影在胸口会破洞，Refit 不会）。
+     *
+     * 投影模块保留作为回退（`tryon/projection.ts`），只在资产没有
+     * body_* 形变时才启用。
      */
     for (const { spec, info } of wanted) {
       const entry = loaded[info.id]
       if (!entry?.garment) continue
-      let projection = projections.current.get(info.id)
-      if (!projection) {
-        const saved = bodyRoot.morphTargetInfluences?.slice()
-        if (bodyRoot.morphTargetInfluences) bodyRoot.morphTargetInfluences.fill(0)
-        projection = buildProjection(bodyRoot.geometry, entry.garment.geometry) ?? undefined
-        if (saved && bodyRoot.morphTargetInfluences) {
-          for (let i = 0; i < saved.length; i += 1) bodyRoot.morphTargetInfluences[i] = saved[i]
+      const garmentMorphs = entry.garment.morphTargetDictionary ?? {}
+      const hasBodyMorph = 'body_slim' in garmentMorphs || 'body_full' in garmentMorphs
+      if (hasBodyMorph) {
+        // Refit 成品：直接用服装自己的形变跟随人体
+        applyMorphs(entry.garment, spec.fit, morphs)
+      } else {
+        // 回退：老资产没有 body_* 形变，走运行时投影
+        let projection = projections.current.get(info.id)
+        if (!projection) {
+          const saved = bodyRoot.morphTargetInfluences?.slice()
+          if (bodyRoot.morphTargetInfluences) bodyRoot.morphTargetInfluences.fill(0)
+          projection = buildProjection(bodyRoot.geometry, entry.garment.geometry) ?? undefined
+          if (saved && bodyRoot.morphTargetInfluences) {
+            for (let i = 0; i < saved.length; i += 1) bodyRoot.morphTargetInfluences[i] = saved[i]
+          }
+          if (projection) projections.current.set(info.id, projection)
         }
-        if (projection) projections.current.set(info.id, projection)
+        if (projection) applyProjection(bodyRoot, entry.garment, projection)
+        applyMorphs(entry.garment, spec.fit, {})
       }
-      if (projection) applyProjection(bodyRoot, entry.garment, projection)
-      applyMorphs(entry.garment, spec.fit, {})
     }
   }, [bodyRoot, morphs, skin, skinTextures])
 

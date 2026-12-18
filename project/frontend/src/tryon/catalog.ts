@@ -30,7 +30,6 @@ export type TemplateId =
   | 'pants'
   | 'shorts'
   | 'skirt_short'
-  | 'skirt_long'
 
 export interface TemplateInfo {
   id: TemplateId
@@ -94,20 +93,7 @@ export const TEMPLATES: Record<TemplateId, TemplateInfo> = {
     bodyMorph: true,
     url: `${BASE}/skirt_short.glb`,
   },
-  /**
-   * 第二件裙装实测也是短裙（z 0.65–0.92 m，到膝上），不是长裙。
-   *
-   * 不能把短裙标成「长裙」——那是欺骗。因此按实际版型命名为「短裙 B」，
-   * 而 `templateFor` 里对 length==='long' 的请求返回 null，界面提示暂不支持。
-   */
-  skirt_long: {
-    id: 'skirt_long',
-    label: '短裙 B',
-    category: 'bottom',
-    fits: ['regular'],
-    bodyMorph: true,
-    url: `${BASE}/skirt_long.glb`,
-  },
+
 }
 
 /**
