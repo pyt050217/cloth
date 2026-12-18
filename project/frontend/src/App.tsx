@@ -34,12 +34,19 @@ type Tab =
   | 'daily'
   | 'advisor'
 
+/**
+ * 虚拟试穿暂时下线（2026-12-18）。
+ * 旧的 3D 试穿路线（v9 人体 / morph 适配 / 实时三维）已停止维护，
+ * 代码与资产保留，入口隐藏；待新的 2D 方案验收后再恢复。
+ */
+const TRYON_ENABLED = false
+
 const TABS: { key: Tab; label: string }[] = [
   { key: 'wardrobe', label: '衣橱' },
   { key: 'capture', label: '添加衣物' },
   { key: 'recommend', label: '今日推荐' },
   { key: 'avatar', label: '我的形象' },
-  { key: 'tryon', label: '虚拟试穿' },
+  ...(TRYON_ENABLED ? [{ key: 'tryon' as Tab, label: '虚拟试穿' }] : []),
   { key: 'daily', label: '每日穿搭' },
   { key: 'advisor', label: '购衣推荐' },
 ]
@@ -189,7 +196,7 @@ export default function App() {
           </Suspense>
         ) : null}
 
-        {tab === 'tryon' && user ? (
+        {TRYON_ENABLED && tab === 'tryon' && user ? (
           <Suspense fallback={<p className="muted">正在加载试穿…</p>}>
             <TryOnPage userId={user.id} onOpenAvatar={() => setTab('avatar')} />
           </Suspense>
