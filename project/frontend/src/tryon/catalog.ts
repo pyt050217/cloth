@@ -3,7 +3,7 @@
  *
  * ## 资产来源
  * 全部为 Blender + MPFB 离线生成，服装取自 MakeHuman 社区 **CC0** 资产包：
- * - 短袖 T：`toigo_basic_tucked_t-shirt`（shirts01）
+ * - 短袖 T：`joepal_crude_t-shirt_female`（2026-12-18 起，经 `fix_fit.py` 修整）
  * - 长袖：`toigo_fisherman_sweater`（shirts01）
  * - 直筒长裤：`toigo_wool_pants`（pants01）
  * - 短裤：`cortu_jeans_shorts`（pants01）
@@ -14,8 +14,9 @@
  * ## 每件 GLB 内含的 morph
  * | 名称 | 含义 |
  * |---|---|
- * | `fit_tight` / `fit_loose` | 版型：沿法线内收 / 外扩 |
- * | `body_slim` / `body_full` | 体型：MPFB 体重 0.15 / 0.9 下重新拟合的服装 |
+ * | `fit_regular` / `fit_loose` | 版型：沿法线外扩 1.2 / 3.0 cm |
+ * | `body_slim` / `body_full` | 体型：MPFB 体重 0.15 / 0.9 下重新拟合的服装（旧资产） |
+ * | `bust_inc` / `bust_dec` 等 10 个 | 身材：与 v9 人体同名的 measure 形变（新短袖 T） |
  *
  * 人体与服装都在同一坐标系（Y 向上、米制、原点在脚底），
  * 且每件的顶点顺序固定，因此可以安全插值。

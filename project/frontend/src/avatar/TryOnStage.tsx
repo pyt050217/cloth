@@ -342,24 +342,23 @@ function OutfitScene({
     /**
      * 服装跟随人体。
      *
-     * 现在的资产是 **Chameleon Warp Refit 离线烘焙**的成品：顶点已经贴合 v9
-     * 人体的基础形态，并保留了 4 个形变键（fit_regular / fit_loose /
-     * body_slim / body_full）。因此：
-     *   - 身材变化：由服装自己的 body_* 形变跟随（与人体用同一份权重）；
-     *   - 版型变化：由 fit_* 形变控制；
-     *   - **不再做运行时投影**——Refit 的贴合质量明显优于最近点投影
-     *     （实测：投影在胸口会破洞，Refit 不会）。
+     * 现在的资产有两类，判定方式不能只看某一个键名：
+     * 1. **10-measure 形变**（新 T 恤）：烘焙了 shoulder / bust / waist / hip /
+     *    height 各 inc/dec，共 10 个键，与 v9 人体的 measure 同名同义，
+     *    直接用 `applyMorphs` 把同一份权重喂给服装即可。
+     * 2. **Refit 成品**（其余旧资产）：只有 `body_slim` / `body_full` 两个体型键，
+     *    同样走 `applyMorphs`。
+     * 两者都不做运行时投影——投影在胸口会破洞（2026-12-17 实测）。
      *
-     * 投影模块保留作为回退（`tryon/projection.ts`），只在资产没有
-     * body_* 形变时才启用。
+     * 投影只在**两套键都没有**时作为回退启用。
      */
     for (const { spec, info } of wanted) {
       const entry = loaded[info.id]
       if (!entry?.garment) continue
       const garmentMorphs = entry.garment.morphTargetDictionary ?? {}
-      const hasBodyMorph = 'body_slim' in garmentMorphs || 'body_full' in garmentMorphs
-      if (hasBodyMorph) {
-        // Refit 成品：直接用服装自己的形变跟随人体
+      const hasMeasureMorph = 'bust_inc' in garmentMorphs || 'height_inc' in garmentMorphs
+      const hasRefitMorph = 'body_slim' in garmentMorphs || 'body_full' in garmentMorphs
+      if (hasMeasureMorph || hasRefitMorph) {
         applyMorphs(entry.garment, spec.fit, morphs)
       } else {
         // 回退：老资产没有 body_* 形变，走运行时投影
