@@ -60,7 +60,12 @@ export const TEMPLATES: Record<TemplateId, TemplateInfo> = {
     category: 'top',
     fits: ['tight', 'regular', 'loose'],
     bodyMorph: true,
-    url: `${BASE}/top_short.glb`,
+    /**
+     * 带版本参数：2026-12-18 换了网格（178 KB → 962 KB）但 URL 不变，
+     * 浏览器可能仍用旧缓存。加 ?v= 让旧缓存失效、强制加载新资产。
+     * 以后换资产时改这个值即可。
+     */
+    url: `${BASE}/top_short.glb?v=20261218`,
   },
   top_long: {
     id: 'top_long',
