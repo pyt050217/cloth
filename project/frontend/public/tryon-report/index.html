@@ -312,6 +312,39 @@
 <ul><li><strong>适合</strong>：离线渲染管线与上一轮一致，Anny 身体、三围独立控制、五种身材类型、三视角一致性全部保留；头部资产许可（MIT）比上一轮更清晰。</li><li><strong>需要你确认的取舍</strong>：<br />头部是<strong>固定脸型</strong>（4 款候选切换），不是参数化五官；如果需要“换个脸型”，只能增加候选头像，而不是调参数；<br />服装与材质仍是上一轮的 CC0 低模 + 纯色材质（白 T / 蓝裤），本轮按要求只做头部与姿态；<br />与你要求一致：<strong>在确认新人物的视觉效果前，不推进服装材质和二维换装功能，也不接入正式试穿页面</strong>。</li></ul>
 <h3>8.10 本轮产出目录</h3>
 <ul><li>新脚本与场景：<code>~/workspace/ai-wardrobe/research/v7-head/scripts/</code>（<code>prep_rb_head.py</code>、<code>build_hybrid.py</code>、<code>render_hybrid.py</code>）</li><li>原始渲染 PNG：<code>~/workspace/ai-wardrobe/research/v7-head/out/</code>（<code>final/</code>、<code>body/</code>、<code>sheet_*.png</code>）</li><li>下载素材：<code>~/work/head-assets/rocketbox/</code>（Rocketbox FBX + TGA，MIT）、<code>~/work/mb-lab/</code>（仅评估）</li><li>本报告页面使用 WebP 版本，位于 <code>img/v7/</code>。</li></ul>
+<h2>9. 追加轮次（2026-12-20）：定位服装悬浮原因、离线贴合与三种版型</h2>
+<blockquote>本轮保留 Anny 身体、Rocketbox 头部（默认 rb01）、clad-body 测量、胸腰臀独立控制、五种身材类型、自然站姿与三视角离线渲染，<strong>不重新开发人体和头部</strong>。</blockquote>
+<blockquote>只更新调研报告，<strong>未恢复正式网站试穿入口</strong>。新工作区：<code>~/workspace/ai-wardrobe/research/v9-fit/</code>（<code>/mnt/e/ai-wardrobe-work/research/v9-fit</code>）。</blockquote>
+<h3>9.1 服装悬浮的实际原因（按实测间隙定位）</h3>
+<div class="table-wrap"><table><thead><tr><th>检查项</th><th>实测结果</th><th>判定</th></tr></thead><tbody><tr><td>服装初始尺寸 / 法线外推</td><td>v7 报告中的白 T 在 MHCLO 原始拟合（本身已有约 0.6 cm 设计松量）之上又沿法线外推 +1.4 cm（宽松 +3.0 cm），整件衣服被整体推开 1.4–3 cm</td><td><strong>异常悬浮主因</strong></td></tr><tr><td>肩线与人体肩部</td><td>Anny 身体在 <code>z=1.40</code> 被水平裁切，肩部斜方肌上沿（z 1.40–1.445）被切掉，衣服肩线（z≈1.437）下方没有身体支撑，形成“空肩”</td><td><strong>异常悬浮（结构）</strong></td></tr><tr><td>领口与颈部</td><td>原始 MHCLO 拟合的领口环（z 1.385–1.436）与 Rocketbox 颈部（x ±0.07）间隙 0.1–0.5 cm，属于正常松量；v8 的径向强制放大和平滑把领口拉开成“方盒子”</td><td>v8 处理方式破坏了领口</td></tr><tr><td>袖窿与腋下</td><td>原始拟合袖窿与腋下间隙 0.3–0.8 cm，无穿透；袖口悬空来自整体外推</td><td>合理松量</td></tr><tr><td>胸部与腰腹间隙</td><td>原始拟合胸/腰中位间隙 0.6 cm，p90 1.0 cm；外推后变成 2.0–3.2 cm</td><td><strong>异常悬浮</strong></td></tr><tr><td>裤腰与臀部</td><td>改用带牛仔纹理的 <code>punkduck_female_tight_jeans</code>，原始拟合裤腰/臀/裆结构与身体贴合，最小间隙 0.25 cm；旧 <code>toigo_wool_pants</code> 在姿态化身体上裤腰位置偏低且无牛仔纹理</td><td>旧裤装不合格</td></tr><tr><td>姿态调整前后</td><td>服装在自然站姿（上臂放下）之后重新拟合，MHCLO 权重对姿态后的身体有效；连锁位姿问题来自上述外推，而非姿态本身</td><td>合理</td></tr><tr><td>后颈</td><td>Rocketbox 头部后颈底部有一片向下外翻的原始多边形（y 0.02–0.13，z 1.34–1.47），会从 T 恤后领后面露出来，被误认为破洞</td><td>头部拼接瑕疵，已把该片向前压缩藏入领内</td></tr></tbody></table></div>
+<p><strong>结论</strong>：悬浮是「模板自带松量 + 二次法线外推 + 身体肩部裁切过低」三者叠加，而不是模板本身不合身。原始 MHCLO 拟合到姿态化身体后的间隙（中位 0.6 cm）已接近正常穿着。</p>
+<h3>9.2 新的离线贴合方法（不再叠加整体外推）</h3>
+<ol><li>在<strong>未裁切</strong>的身体上按 MHCLO 权重拟合原始服装（不再整体缩放，也不再沿法线统一外推）；</li><li>用精确的三角形表面<strong>有符号距离场</strong>（最近顶点关联三角形 + 最近点投影，已用暴力遍历校验，误差 &lt; 1e-4 mm）按部位约束间隙：</li></ol>
+<p>   - 紧身版：最小间隙 2.5 mm，胸部/腰部上限 4.5 mm（贴出曲线）；</p>
+<p>   - 常规版：最小间隙 4 mm，保留模板自然松量，只修正穿透；</p>
+<p>   - 宽松版：最小间隙 5 mm，胸下到下摆做<strong>径向垂坠松弛</strong>（由胸围包络向下线性放量到下摆 +4.5 cm），再拉普拉斯平滑；</p>
+<ol><li>碰撞修正同时检查<strong>顶点、边中点和三角面重心</strong>，任何穿入身体的点沿表面法线推出；</li><li>领口/袖口/下摆边界环锁定，不参与平滑，保持原有领口与袖口结构。</li><li>裤装在完整 Anny 网格（含 <code>helper-tights</code> 等 15556+ 顶点）上拟合，裤腰、门襟、口袋、裆部和裤腿结构来自资产本身。</li></ol>
+<h3>9.3 视觉验收对照</h3>
+<p><strong>A. 紧身 / 常规 / 宽松（同一个人、同一款白棉 T + 同一条牛仔裤）</strong></p>
+<figure><img src="img/v9/sheet_fit_front.png" alt="fit front" loading="lazy" /></figure>
+<figure><img src="img/v9/sheet_fit_side.png" alt="fit side" loading="lazy" /></figure>
+<div class="table-wrap"><table><thead><tr><th>版型</th><th>做法</th><th>实测间隙（中位 / p95）</th><th>视觉</th></tr></thead><tbody><tr><td>紧身 Tight</td><td>2.5 mm 下限 + 胸部上限 4.5 mm</td><td>0.40 / 0.78 cm</td><td>贴合胸腰曲线</td></tr><tr><td>常规 Regular</td><td>4 mm 下限，保留模板松量</td><td>0.49 / 1.14 cm</td><td>肩部自然、有合理余量</td></tr><tr><td>宽松 Loose</td><td>5 mm 下限 + 下摆径向垂坠放量</td><td>0.55 / 2.62 cm</td><td>下摆自然垂落、不再整体悬浮</td></tr></tbody></table></div>
+<p>单张正面：<code>img/v9/fit_tight_front.webp</code>、<code>img/v9/fit_regular_front.webp</code>、<code>img/v9/fit_loose_front.webp</code></p>
+<p><strong>B. 胸围 / 腰围 / 臀围独立变化（固定脸、姿态、相机、灯光和款式）</strong></p>
+<p>正面：</p>
+<figure><img src="img/v9/sheet_indep_front.png" alt="indep front" loading="lazy" /></figure>
+<p>侧面（变化方向更直观）：</p>
+<figure><img src="img/v9/sheet_indep_side.png" alt="indep side" loading="lazy" /></figure>
+<p><strong>C. 五种身材类型穿相同款式</strong></p>
+<figure><img src="img/v9/sheet_types_front.png" alt="types" loading="lazy" /></figure>
+<p><strong>D. 正面 / 侧面 / 背面</strong></p>
+<figure><img src="img/v9/sheet_views.png" alt="views" loading="lazy" /></figure>
+<p><strong>E. 牛仔裤与米色连衣裙（改善材质）</strong></p>
+<figure><img src="img/v9/sheet_dress.png" alt="dress" loading="lazy" /></figure>
+<div class="table-wrap"><table><thead><tr><th>服装</th><th>材质与结构</th><th>说明</th></tr></thead><tbody><tr><td>白色棉质 T 恤</td><td>平纹棉布贴图（v8 生成的 <code>cotton_white.png</code> + bump），圆领、袖口保留原模板几何</td><td>未额外建模罗纹领/袖口厚度</td></tr><tr><td>蓝色牛仔裤</td><td><strong>CC0 牛仔贴图 2048px + 法线贴图</strong>（<code>punkduck_female_tight_jeans</code> 自带：牛仔斜纹、双车线、门襟、前口袋、铆钉、后袋）</td><td>不再是纯蓝色材质</td></tr><tr><td>米色连衣裙</td><td><code>toigo_camisole_dress_with_full_skirt</code>，米色亚麻贴图 + bump</td><td>裙摆中间缝隙是原资产前片开衩，不是穿模</td></tr></tbody></table></div>
+<p>单张：<code>img/v9/body_base_front.webp</code>、<code>body_base_side.webp</code>、<code>body_base_back.webp</code>、<code>body_base_torso.webp</code>、<code>body_base_hips.webp</code>、<code>dress_front.webp</code>、<code>dress_side.webp</code>、<code>dress_back.webp</code>。</p>
+<h3>9.4 如实说明与阶段边界</h3>
+<ul><li>第一阶段是<strong>针对每具人体分别制作合身服装</strong>（同一套参数化流程在不同人体上重新拟合），<strong>不是固定尺码试穿</strong>：尚未建立尺码表、放码规则或“成衣尺寸 → 身体参数”的匹配，<strong>不得声称已经实现精确尺码预测</strong>。</li><li>没有布料物理模拟；宽松版垂坠来自径向包络放量 + 拉普拉斯平滑，近看下摆褶皱有限。</li><li>无异常裸露、服装破洞或明显穿模；背面图后颈头皮外翻片已压入领内，后领处仍可见少量发丝贴图边缘。</li><li>所有 9 组身材（默认、胸/腰/臀独立增加、苹果/梨/沙漏/矩形/倒三角）和三种版型均由同一离线脚本生成，纯 CPU，单张 480×720 渲染约 12–18 s。</li><li>下一步（服装效果通过验收后再做）：二维试穿页面的资产生成、缓存和参数匹配机制，需要解决预渲染组合数量过多的问题；<strong>本轮未恢复正式网站试穿入口</strong>。</li></ul>
 </div>
 </body>
 </html>
