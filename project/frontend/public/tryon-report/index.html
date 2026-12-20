@@ -326,21 +326,21 @@
 <ol><li>碰撞修正同时检查<strong>顶点、边中点和三角面重心</strong>，任何穿入身体的点沿表面法线推出；</li><li>领口/袖口/下摆边界环锁定，不参与平滑，保持原有领口与袖口结构。</li><li>裤装在完整 Anny 网格（含 <code>helper-tights</code> 等 15556+ 顶点）上拟合，裤腰、门襟、口袋、裆部和裤腿结构来自资产本身。</li></ol>
 <h3>9.3 视觉验收对照</h3>
 <p><strong>A. 紧身 / 常规 / 宽松（同一个人、同一款白棉 T + 同一条牛仔裤）</strong></p>
-<figure><img src="img/v9/sheet_fit_front.png" alt="fit front" loading="lazy" /></figure>
-<figure><img src="img/v9/sheet_fit_side.png" alt="fit side" loading="lazy" /></figure>
+<figure><img src="img/v9/sheet_fit_front.webp" alt="fit front" loading="lazy" /></figure>
+<figure><img src="img/v9/sheet_fit_side.webp" alt="fit side" loading="lazy" /></figure>
 <div class="table-wrap"><table><thead><tr><th>版型</th><th>做法</th><th>实测间隙（中位 / p95）</th><th>视觉</th></tr></thead><tbody><tr><td>紧身 Tight</td><td>2.5 mm 下限 + 胸部上限 4.5 mm</td><td>0.40 / 0.78 cm</td><td>贴合胸腰曲线</td></tr><tr><td>常规 Regular</td><td>4 mm 下限，保留模板松量</td><td>0.49 / 1.14 cm</td><td>肩部自然、有合理余量</td></tr><tr><td>宽松 Loose</td><td>5 mm 下限 + 下摆径向垂坠放量</td><td>0.55 / 2.62 cm</td><td>下摆自然垂落、不再整体悬浮</td></tr></tbody></table></div>
 <p>单张正面：<code>img/v9/fit_tight_front.webp</code>、<code>img/v9/fit_regular_front.webp</code>、<code>img/v9/fit_loose_front.webp</code></p>
 <p><strong>B. 胸围 / 腰围 / 臀围独立变化（固定脸、姿态、相机、灯光和款式）</strong></p>
 <p>正面：</p>
-<figure><img src="img/v9/sheet_indep_front.png" alt="indep front" loading="lazy" /></figure>
+<figure><img src="img/v9/sheet_indep_front.webp" alt="indep front" loading="lazy" /></figure>
 <p>侧面（变化方向更直观）：</p>
-<figure><img src="img/v9/sheet_indep_side.png" alt="indep side" loading="lazy" /></figure>
+<figure><img src="img/v9/sheet_indep_side.webp" alt="indep side" loading="lazy" /></figure>
 <p><strong>C. 五种身材类型穿相同款式</strong></p>
-<figure><img src="img/v9/sheet_types_front.png" alt="types" loading="lazy" /></figure>
+<figure><img src="img/v9/sheet_types_front.webp" alt="types" loading="lazy" /></figure>
 <p><strong>D. 正面 / 侧面 / 背面</strong></p>
-<figure><img src="img/v9/sheet_views.png" alt="views" loading="lazy" /></figure>
+<figure><img src="img/v9/sheet_views.webp" alt="views" loading="lazy" /></figure>
 <p><strong>E. 牛仔裤与米色连衣裙（改善材质）</strong></p>
-<figure><img src="img/v9/sheet_dress.png" alt="dress" loading="lazy" /></figure>
+<figure><img src="img/v9/sheet_dress.webp" alt="dress" loading="lazy" /></figure>
 <div class="table-wrap"><table><thead><tr><th>服装</th><th>材质与结构</th><th>说明</th></tr></thead><tbody><tr><td>白色棉质 T 恤</td><td>平纹棉布贴图（v8 生成的 <code>cotton_white.png</code> + bump），圆领、袖口保留原模板几何</td><td>未额外建模罗纹领/袖口厚度</td></tr><tr><td>蓝色牛仔裤</td><td><strong>CC0 牛仔贴图 2048px + 法线贴图</strong>（<code>punkduck_female_tight_jeans</code> 自带：牛仔斜纹、双车线、门襟、前口袋、铆钉、后袋）</td><td>不再是纯蓝色材质</td></tr><tr><td>米色连衣裙</td><td><code>toigo_camisole_dress_with_full_skirt</code>，米色亚麻贴图 + bump</td><td>裙摆中间缝隙是原资产前片开衩，不是穿模</td></tr></tbody></table></div>
 <p>单张：<code>img/v9/body_base_front.webp</code>、<code>body_base_side.webp</code>、<code>body_base_back.webp</code>、<code>body_base_torso.webp</code>、<code>body_base_hips.webp</code>、<code>dress_front.webp</code>、<code>dress_side.webp</code>、<code>dress_back.webp</code>。</p>
 <h3>9.4 如实说明与阶段边界</h3>

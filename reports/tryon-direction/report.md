@@ -464,9 +464,9 @@ Anny 的 `legacy.py` 给出等价替换 `'local-bone'` + `bone_orientation='blen
 
 **A. 紧身 / 常规 / 宽松（同一个人、同一款白棉 T + 同一条牛仔裤）**
 
-![fit front](img/v9/sheet_fit_front.png)
+![fit front](img/v9/sheet_fit_front.webp)
 
-![fit side](img/v9/sheet_fit_side.png)
+![fit side](img/v9/sheet_fit_side.webp)
 
 | 版型 | 做法 | 实测间隙（中位 / p95） | 视觉 |
 |---|---|---|---|
@@ -480,23 +480,23 @@ Anny 的 `legacy.py` 给出等价替换 `'local-bone'` + `bone_orientation='blen
 
 正面：
 
-![indep front](img/v9/sheet_indep_front.png)
+![indep front](img/v9/sheet_indep_front.webp)
 
 侧面（变化方向更直观）：
 
-![indep side](img/v9/sheet_indep_side.png)
+![indep side](img/v9/sheet_indep_side.webp)
 
 **C. 五种身材类型穿相同款式**
 
-![types](img/v9/sheet_types_front.png)
+![types](img/v9/sheet_types_front.webp)
 
 **D. 正面 / 侧面 / 背面**
 
-![views](img/v9/sheet_views.png)
+![views](img/v9/sheet_views.webp)
 
 **E. 牛仔裤与米色连衣裙（改善材质）**
 
-![dress](img/v9/sheet_dress.png)
+![dress](img/v9/sheet_dress.webp)
 
 | 服装 | 材质与结构 | 说明 |
 |---|---|---|
