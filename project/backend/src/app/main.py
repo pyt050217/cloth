@@ -172,8 +172,15 @@ def _mount_frontend(application: FastAPI, dist: Path) -> None:
             )
         # 构建产物里的真实文件（favicon、将来的静态图等）直接返回。
         candidate = (dist / full_path).resolve()
-        if candidate.is_file() and dist.resolve() in candidate.parents:
+        root = dist.resolve()
+        if candidate.is_file() and root in candidate.parents:
             return FileResponse(candidate)
+        # 目录路径（如 /tryon-report/）优先返回目录下的 index.html，
+        # 而不是 SPA 的入口页。
+        if candidate.is_dir() and root in candidate.parents:
+            nested_index = candidate / "index.html"
+            if nested_index.is_file():
+                return FileResponse(nested_index)
         return FileResponse(index)
 
 

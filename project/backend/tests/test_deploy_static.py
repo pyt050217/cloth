@@ -108,3 +108,18 @@ def test_post_to_an_unknown_api_path_is_still_404(spa_client):
     assert resp.status_code in (403, 404)
     if resp.status_code == 404:
         assert resp.headers["content-type"].startswith("application/json")
+
+
+def test_static_report_directory_serves_its_own_index(tmp_path):
+    dist = _dist(tmp_path)
+    report = dist / "tryon-report"
+    report.mkdir()
+    (report / "index.html").write_text("<title>report</title>", encoding="utf-8")
+    app = create_app(weather_provider=lambda _location: None, frontend_dist=dist)
+    with TestClient(app) as client:
+        resp = client.get("/tryon-report/")
+        assert resp.status_code == 200
+        assert "report" in resp.text
+        assert "<div id=root>" not in resp.text
+        assert client.get("/tryon-report").status_code == 200
+        assert "report" in client.get("/tryon-report").text

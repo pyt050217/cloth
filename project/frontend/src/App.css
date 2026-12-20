@@ -1767,3 +1767,115 @@ button.danger:disabled {
   outline: 2px solid #2563eb;
   outline-offset: 1px;
 }
+
+/* ================= 虚拟试穿 · 二维预览 ================= */
+
+.tryon2d-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tryon2d-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.tryon2d-head h2 {
+  margin-bottom: 6px;
+}
+
+.tryon2d-report-link {
+  color: #1d4ed8;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+  padding-top: 26px;
+}
+
+.tryon2d-report-link:hover {
+  text-decoration: underline;
+}
+
+.tryon2d-modes {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid #e4e7eb;
+  padding-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.tryon2d-hint {
+  margin: 0;
+}
+
+.tryon2d-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.tryon2d-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: #ffffff;
+  border: 1px solid #e4e7eb;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.tryon2d-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tryon2d-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3e4c59;
+}
+
+.tryon2d-detail {
+  margin: 0;
+}
+
+.tryon2d-boundary {
+  margin: 0;
+  font-size: 13px;
+  color: #5c4a12;
+}
+
+.tryon2d-stage {
+  margin: 0;
+  background: #ffffff;
+  border: 1px solid #e4e7eb;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.tryon2d-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #d9dbde;
+}
+
+.tryon2d-stage figcaption {
+  padding: 10px 4px 2px;
+  font-size: 14px;
+  color: #3e4c59;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .tryon2d-layout {
+    grid-template-columns: 1fr;
+  }
+}

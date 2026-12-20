@@ -22,6 +22,7 @@ const TryOnPage = lazy(() =>
 )
 // 3D 相关的 three / react-three 体积较大，只在打开试穿页时加载。
 import { ShoppingAdvisorPage } from './pages/ShoppingAdvisorPage'
+import { TryOn2DPage } from './pages/TryOn2DPage'
 import { WardrobePage } from './pages/WardrobePage'
 import type { Location, User } from './types'
 
@@ -31,6 +32,7 @@ type Tab =
   | 'recommend'
   | 'avatar'
   | 'tryon'
+  | 'tryon2d'
   | 'daily'
   | 'advisor'
 
@@ -46,7 +48,8 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'capture', label: '添加衣物' },
   { key: 'recommend', label: '今日推荐' },
   { key: 'avatar', label: '我的形象' },
-  ...(TRYON_ENABLED ? [{ key: 'tryon' as Tab, label: '虚拟试穿' }] : []),
+  { key: 'tryon2d', label: '虚拟试穿' },
+  ...(TRYON_ENABLED ? [{ key: 'tryon' as Tab, label: '虚拟试穿（旧）' }] : []),
   { key: 'daily', label: '每日穿搭' },
   { key: 'advisor', label: '购衣推荐' },
 ]
@@ -195,6 +198,8 @@ export default function App() {
             <ParamAvatarPage userId={user.id} />
           </Suspense>
         ) : null}
+
+        {tab === 'tryon2d' ? <TryOn2DPage /> : null}
 
         {TRYON_ENABLED && tab === 'tryon' && user ? (
           <Suspense fallback={<p className="muted">正在加载试穿…</p>}>
