@@ -1,0 +1,42 @@
+{
+  "person": {
+    "src": "/home/pyt/workspace/ai-wardrobe/research/v11-cloud-tryon/out/inputs/slim_front.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 7430,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/phase_a2/inputs/phase_a2_person.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 40839,
+    "dst_sha256": "9f98f071c8cb3395f205213085b79e2c88bdc63b19f262aabc955e3b965a276f",
+    "jpeg_progressive": false
+  },
+  "cloth": {
+    "src": "/home/pyt/workspace/ai-wardrobe/research/v11-cloud-tryon/out/inputs/jeans.jpg",
+    "src_format": "JPEG",
+    "src_mode": "RGB",
+    "src_size": [
+      435,
+      650
+    ],
+    "src_bytes": 100403,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/phase_a2/inputs/phase_a2_jeans.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      435,
+      650
+    ],
+    "dst_bytes": 138616,
+    "dst_sha256": "3e3523ebc8c94d90a02a116a15fac3daee4d1eef221aac1a019e9dd0e95d3f12",
+    "jpeg_progressive": false
+  }
+}

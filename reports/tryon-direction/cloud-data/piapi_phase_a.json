@@ -1,0 +1,281 @@
+{
+  "platform": "piapi",
+  "phase": "A",
+  "channel": "PiAPI PAYG (service_mode=public)",
+  "balance_before": {
+    "http_status": 200,
+    "equivalent_in_usd": 5.5,
+    "total_credits": 3780,
+    "available_credits": 3780,
+    "frozen_credits": 0,
+    "used_credits": 0,
+    "point_remain": 0,
+    "point_frozen": 0,
+    "point_used": 0
+  },
+  "create_http_status": 200,
+  "create_elapsed_s": 1.42,
+  "create_code": 200,
+  "create_message": "success",
+  "request_payload_sanitized": {
+    "model": "kling",
+    "task_type": "ai_try_on",
+    "input": {
+      "model_input": "https://ai-wardrobe.app.medscu.cn/tryon-report/img/v9/body_base_front.webp",
+      "lower_input": "https://ai-wardrobe.app.medscu.cn/tryon-test/jeans.jpg",
+      "batch_size": 1
+    },
+    "config": {
+      "service_mode": "public"
+    }
+  },
+  "create_body_sanitized": {
+    "http_status": 200,
+    "elapsed_s": 1.42,
+    "request_payload": {
+      "model": "kling",
+      "task_type": "ai_try_on",
+      "input": {
+        "model_input": "https://ai-wardrobe.app.medscu.cn/tryon-report/img/v9/body_base_front.webp",
+        "lower_input": "https://ai-wardrobe.app.medscu.cn/tryon-test/jeans.jpg",
+        "batch_size": 1
+      },
+      "config": {
+        "service_mode": "public"
+      }
+    },
+    "body": {
+      "code": 200,
+      "data": {
+        "task_id": "f98c1383-5780-42a6-a4f8-e3d3ab0797f4",
+        "model": "kling",
+        "task_type": "ai_try_on",
+        "status": "pending",
+        "config": {
+          "service_mode": "public",
+          "webhook_config": {
+            "endpoint": "",
+            "secret": "<REDACTED>"
+          }
+        },
+        "input": {
+          "batch_size": 1,
+          "dress_input": "",
+          "lower_input": "https://ai-wardrobe.app.medscu.cn/tryon-test/jeans.jpg",
+          "model_input": "https://ai-wardrobe.app.medscu.cn/tryon-report/img/v9/body_base_front.webp",
+          "upper_input": ""
+        },
+        "output": {
+          "type": "",
+          "status": 0,
+          "works": null
+        },
+        "meta": {
+          "created_at": "2026-12-21T13:59:45.769087126Z",
+          "started_at": "0001-01-01T00:00:00Z",
+          "ended_at": "0001-01-01T00:00:00Z",
+          "usage": {
+            "type": "point",
+            "frozen": 70000,
+            "consume": 0
+          },
+          "is_using_private_pool": false
+        },
+        "detail": null,
+        "logs": [
+          "kling_public_admission_decision=allow"
+        ],
+        "error": {
+          "code": 0,
+          "message": "",
+          "detail": null
+        }
+      },
+      "message": "success"
+    }
+  },
+  "task_id": "f98c1383-5780-42a6-a4f8-e3d3ab0797f4",
+  "poll_elapsed_s": 502.42,
+  "total_elapsed_s": 503.84,
+  "poll_count": 77,
+  "poll_statuses": [
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "processing",
+    "failed"
+  ],
+  "final_status": "failed",
+  "final_data_sanitized": {
+    "task_id": "f98c1383-5780-42a6-a4f8-e3d3ab0797f4",
+    "model": "kling",
+    "task_type": "ai_try_on",
+    "status": "failed",
+    "config": {
+      "service_mode": "public",
+      "webhook_config": {
+        "endpoint": "",
+        "secret": "<REDACTED>"
+      }
+    },
+    "input": {
+      "batch_size": 1,
+      "dress_input": "",
+      "lower_input": "https://ai-wardrobe.app.medscu.cn/tryon-test/jeans.jpg",
+      "model_input": "https://ai-wardrobe.app.medscu.cn/tryon-report/img/v9/body_base_front.webp",
+      "upper_input": ""
+    },
+    "output": {
+      "type": "",
+      "status": 0,
+      "works": null
+    },
+    "meta": {
+      "created_at": "2026-12-21T13:59:45.769087126Z",
+      "started_at": "2026-12-21T13:59:46.012762859Z",
+      "ended_at": "2026-12-21T14:08:06.343008991Z",
+      "usage": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 0
+      },
+      "is_using_private_pool": false
+    },
+    "detail": null,
+    "logs": [
+      "kling_public_admission_decision=allow",
+      "restored frozen points"
+    ],
+    "error": {
+      "code": 10000,
+      "message": "Internal error.",
+      "detail": null
+    }
+  },
+  "image_url_path": null,
+  "image_saved": null,
+  "balance_after": {
+    "http_status": 200,
+    "equivalent_in_usd": 5.5,
+    "total_credits": 3780,
+    "available_credits": 3080,
+    "frozen_credits": 0,
+    "used_credits": 700,
+    "point_remain": 10000000,
+    "point_frozen": 0,
+    "point_used": 0
+  },
+  "actual_cost_usd": 0.0,
+  "cost_delta_credits": 700,
+  "task_histories_after_sanitized": {
+    "http_status": 200,
+    "elapsed_s": 2.08,
+    "body": {
+      "code": 200,
+      "data": {
+        "page": 1,
+        "size": 1,
+        "total": 1,
+        "data": [
+          {
+            "id": 598769554,
+            "created_at": "2026-12-21T14:59:45.810477+01:00",
+            "updated_at": "2026-12-21T15:08:06.937034+01:00",
+            "deleted_at": null,
+            "service_mode": "public",
+            "task_id": "f98c1383-5780-42a6-a4f8-e3d3ab0797f4",
+            "account_id": "<REDACTED_ACCOUNT_ID>",
+            "task_model": "kling",
+            "action": "ai_try_on",
+            "usage_type": "point",
+            "usage": 0,
+            "status": "failed",
+            "detail": {
+              "task_id": "f98c1383-5780-42a6-a4f8-e3d3ab0797f4",
+              "fail_reason": "internal_error",
+              "reason_code": "kling_upload_failed",
+              "error_message": "Internal error.",
+              "failure_stage": "poll",
+              "upstream_code": ""
+            },
+            "fixed": false,
+            "api_key_id": "<REDACTED>"
+          }
+        ]
+      },
+      "message": "success"
+    }
+  }
+}

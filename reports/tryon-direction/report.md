@@ -824,3 +824,89 @@ E2 独立变化使用同一基准人体的 v9 资产（固定脸、姿态、灯�
    - 由用户查看本报告真实图片并确认选择哪个模型后，再开始正式产品集成；
    - 目前仅完成独立实验脚本（`research/v11-cloud-tryon/scripts/`），**未修改正式网站后端业务逻辑、未接入用户功能、未恢复旧版实时三维试穿、`TRYON_ENABLED` 仍为 `false`**；
    - 不做真实尺码预测宣传；如进入产品，需要把“视觉轮廓保真”和“实际尺寸”分开表述，并保留用户确认环节。
+
+## 11. PiAPI Kling 虚拟试穿接口失败记录归档（2026-12-22）
+
+本节只归档 PiAPI 平台上的 Kling `ai_try_on` 第三方接入渠道两次真实请求的失败记录。两次任务均未生成任何图片，不评价 Kling 的视觉能力。PiAPI 是 Kling 模型的第三方接入渠道，不能假定其与可灵官方当前接口使用完全相同的模型版本。按决定已暂停，不再第三次重试。
+
+- 输入：复用上一轮阿里云 Phase A 的相同人物与服装；Phase A.2 转换为标准 RGB baseline JPEG 并发布到 `https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg` / `phase_a2_jeans.jpg`（部署 v26，提交 `d928f68`，HTTP 200 image/jpeg，无重定向/Cookie，SHA256 与本地一致）。
+- 官方输入方式：`ai_try_on` 只接受公网 URL；官方 File Upload API 对 hobbyist 账户返回 HTTP 403「your plan not allowed to upload」；控制台上传接口用 API Key 返回 401。未升级会员、未购买订阅、未自动充值。
+- Phase A（2026-12-21）：任务 `f98c1383-5780-42a6-a4f8-e3d3ab0797f4`，创建 HTTP 200，77 次轮询，总耗时 503.84 s，最终 `failed`，`reason_code=kling_upload_failed`，`error.code=10000 Internal error.`，无图。调用前 $5.50 / available_credits 3780 / used_credits 0；调用后 $5.50 / available_credits 3080 / used_credits 700；`meta.usage` 为 `frozen=0, consume=0`，控制台失败任务用量 $0.00000。700 credits 内部变化原因未解释，不直接认定为扣款或已退款。
+- Phase A.2（2026-12-22）：任务 `3bc45ce2-b79b-47b2-bda0-58197ddc39a2`，创建 HTTP 200，73 次轮询，总耗时 444.64 s，最终 `failed`，`reason_code=kling_submit_failed`，`error.code=10000 Internal error.`，无图。调用前后余额完全一致（$5.50、available_credits 3080、used_credits 700、point_remain 10000000），实际费用 $0.00。
+- 失败记录完整脱敏归档在 `reports/tryon-direction/cloud-data/`，未删除。
+
+## 12. 多图参考编辑模型用于虚拟试穿的可行性实验（2026-12-22）
+
+目标：使用同一对已发布合法实验 JPEG，在 PiAPI 上测试最多 4 个支持人物图 + 服装图共同输入的多图参考编辑模型，每个模型只生成 1 张，本轮总费用上限 $0.50；不安装本地大模型，不修改正式网站业务逻辑，保持 `TRYON_ENABLED = false`，不推送 main。工作区 `~/workspace/ai-wardrobe/research/v12-piapi-tryon/`。
+
+### 12.1 候选模型调研（官方文档 + 定价页）
+
+| 模型/版本 | 多参考图 | 编辑 | 人物+服装 | 遮罩 | hobbyist PAYG | 官方单张价格 | 证据格式/输出 | 结论 |
+|---|---|---|---|---|---|---|---|---|
+| Gemini-2.5-flash-image | ✅ image_urls | ✅ | ✅ | 未文档化 | ✅ | $0.03 | 公网 URL；跟随输入比例 | 已选；调用失败无图 |
+| Nano Banana 2.1 | ✅ 最多 14 张 | ✅ | ✅ | 未文档化 | ✅ | $0.03 (1K) | 公网 URL；1K/2K/4K | 已选并成功 |
+| Nano Banana 2 | ✅ | ✅ | ✅ | 未文档化 | ✅ | $0.06 (1K) | 1K/2K/4K | 同系列更贵未选 |
+| Nano Banana Pro | ✅ | ✅ | ✅ | 未文档化 | ✅ | $0.105 | 1K/2K/4K | 超 $0.10 未选 |
+| Qwen Image Edit 2509 | ✅ image1/2/3 | ✅ | ✅ | 未文档化 | ✅ | $0.025 | 公网 URL；跟随输入 | 已选并成功 |
+| Seedream 5 Lite | ✅ 最多 10 张 | ✅ | ✅ | 未文档化 | ✅ | $0.052 (2K/3K) | 无 1K | 选 Pro 1K |
+| Seedream 5 Pro | ✅ 最多 10 张 (+$0.003/额外图) | ✅ | ✅ | 未文档化 | ✅ | $0.068 (1K) + $0.003 ≈ $0.071 | 公网 URL；1K/2K | 已选并成功 |
+| FLUX Kontext | ❌ 单图 | ✅ | ❌ | 未见 | ❌ pricing free=false | $0.02 | 单 URL/base64 | 不满足要求未选 |
+| GPT Image 2/2-preview | ✅ 最多 16 | ✅ | ✅ | ✅ | 文档称可用 | token 计费≈$0.048（估算）/ preview $0.10 固定 | multipart | 无法硬保证预算未选 |
+| MiniMax Image / Z-Image | ❌ | ❌ | ❌ | ❌ | ✅ | $0.01 / $0.002 | 仅 prompt | 不支持参考图未选 |
+| Kling ai_try_on | — | 专门接口 | ✅ | — | — | 文档 $0.07/张 | — | 已暂停 |
+
+选定 4 个模型各测 1 张：gemini-2.5-flash-image、nano-banana-2.1、qwen-image-edit-2509、seedream-5-pro（预计合计 $0.156）。完整调研见 `reports/tryon-direction/cloud-data/piapi_model_research.json`。
+
+### 12.2 统一提示词与输入
+
+输入：人物 `https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg`（480×720 RGB JPEG）、服装 `https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg`（435×650 RGB JPEG）。
+
+> Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.
+
+### 12.3 四列并排对照（原始人物 | 原始服装 | 阿里云结果 | 候选模型真实输出）
+
+报告 HTML 中每个案例为四列并排图，并提供高清单图链接：
+- 总览：`img/cloud/s12_overview.webp`
+- nano-banana-2.1：`img/cloud/s12_nano-banana-2.1_compare.webp`；高清 `s12_full_nano-banana-2.1.jpg`（333,931 B）
+- qwen-image-edit-2509：`img/cloud/s12_qwen-image-edit-2509_compare.webp`；高清 `s12_full_qwen-image-edit-2509.png`（588,094 B）
+- seedream-5-pro：`img/cloud/s12_seedream-5-pro_compare.webp`；高清 `s12_full_seedream-5-pro.png`（1,370,872 B）
+- gemini-2.5-flash-image：失败卡片 `img/cloud/s12_failed_gemini-2.5-flash-image.webp`
+- 阿里云同输入对照原图：`s12_full_aliyun.png`
+
+### 12.4 调用台账、耗时与费用
+
+| 模型 | 任务 ID | 状态 | 创建耗时 | 总耗时 | 调用前余额 | 调用后余额 | 实际扣费 | usage (point) | 输出 |
+|---|---|---|---|---:|---:|---:|---:|---:|---|---|
+| gemini-2.5-flash-image | 0631e590-4af7-4cd8-8503-ba9fabd20454 | failed | 1.12 s | 2.40 s | $5.50 | $5.50 | $0.00 | frozen=0, consume=0 | 无图 |
+| nano-banana-2.1 | 1fcc9f80-e430-4822-9ec8-9bd1e22adc9a | completed | 1.09 s | 92.10 s | $5.50 | $5.47 | $0.03 | consume=300000 | 848×1264 JPEG |
+| qwen-image-edit-2509 | 3df92edb-41f4-46ba-a5b7-c2e420f4fb05 | completed | 7.84 s | 48.57 s | $5.47 | $5.445 | $0.025 | consume=250000 | 832×1248 PNG |
+| seedream-5-pro | a81a62ea-25d0-4ba7-9ca8-278b1027b5fc | completed | 1.12 s | 41.68 s | $5.445 | $5.374 | $0.071 | consume=710000 | 1024×1024 PNG |
+| **合计** | — | 3 成功 / 1 失败 | — | — | $5.50 | **$5.374** | **$0.126** | — | 3 张 |
+
+说明：`available_credits` 全程保持 3080、`used_credits` 保持 700；Phase A.1 遗留的 700 credits 变化仍未解释且未变化。gemini-2.5-flash-image 失败时创建响应 logs 为「The `ratio` parameter is not valid. Please use a supported ratio and retry.」，任务随即 failed、`error.code=10000 Internal error.`，初始 frozen 300000 随后恢复为 0，余额未变；按每模型只允许一次、禁止重试的要求未再次调用。完整脱敏数据在 `reports/tryon-direction/cloud-data/piapi_round1_summary.json` 与 `piapi_round1_ledger.jsonl`。
+
+### 12.5 视觉评价（仅基于 3 张真实输出与同输入阿里云结果）
+
+| 检查项 | 阿里云 E1_slim_jeans（上一轮对照） | nano-banana-2.1 | qwen-image-edit-2509 | seedream-5-pro |
+|---|---|---|---|---|
+| 视角 | ✅ 正面 | ✅ 正面 | ✅ 正面 | ✅ 正面 |
+| 人脸 | ⚠️ 同一张脸，肤色更平滑、眼神/表情略漂移 | ✅ 最接近输入，仅轻微柔和 | ⚠️ 眼睛更大更暗、脸更光滑，换脸感较明显 | ✅ 基本保留同一张脸与发型 |
+| 上衣 | ✅ 保留但版型略改 | ✅ 基本不变 | ⚠️ 被重绘成更贴身露腰短上衣 | ✅ 保留，下摆略短 |
+| 身材/腰臀腿轮廓 | ⚠️ 向平均身材靠拢 | ✅ 接近输入 slim（二维轮廓比例接近输入） | ❌ 大腿明显加粗、臀更宽、腰更细，身材被明显修改 | ✅ 保持纤细，变化很小 |
+| 牛仔裤贴合/版型 | ✅ 自然直筒略窄 | ✅ 直筒中蓝，腰头门襟口袋缝线水洗褶皱自然，裤长脚踝 | ❌ 变成高饱和深蓝紧身裤质感，版型差异大 | ✅ 直筒中蓝，纹理褶皱自然，裤长偏长近盖脚面 |
+| 材质 | ✅ 自然 | ✅ 自然 | ⚠️ 偏光滑饱和像弹力布 | ✅ 自然 |
+| 多余鞋/配饰 | ✅ 无 | ✅ 无（赤脚） | ✅ 无（赤脚） | ✅ 无（赤脚） |
+| 异常裸露/结构 | ✅ 未见 | ✅ 未见 | ✅ 未见异常裸露，但上衣变短露腰 | ✅ 未见 |
+| 构图/分辨率 | 832×1248（2:3） | 848×1264（约 2:3） | 832×1248（2:3） | ⚠️ 1024×1024（1:1，未传 aspect_ratio），人物更小留白更多 |
+
+二维轮廓测量仅按人体高度归一化水平宽度，受衣服宽松度、手臂姿势与分割阈值影响，不是人体测量，不能宣称真实三围精度；所有评判以“是否忠实保留输入人物、身材、视角和服装”为标准，不因为输出更漂亮就认定更适合本项目。
+
+### 12.6 初步模型推荐（待用户看图决定下一步）
+
+1. **nano-banana-2.1（本轮首选候选）**：人物脸/发型、纤细身材比例、白色上衣、正面视角、自然直筒牛仔裤、无多余鞋/配饰均较好；耗时 92.10 s 最慢，$0.03/张，848×1264 跟随输入比例。缺点：等待长，裤型由紧身变直筒，需多图/多种子确认稳定性。
+2. **seedream-5-pro（次选候选）**：人物与身材、上衣保留好，牛仔纹理自然，$0.071/张，41.68 s；默认 1:1 导致构图不一致，后续应显式指定 2:3 或 3:4；裤长偏长。
+3. **qwen-image-edit-2509（当前目标下不推荐）**：最便宜（$0.025）且比例正确，但明显改变身材（腿臀加粗、腰更细）和上衣（变短露腰），牛仔变紧身裤质感，违背保持身材和服装版型的要求。
+4. **gemini-2.5-flash-image（本轮无结果）**：$0.03 且支持多图 URL，但首次调用即失败且未扣费；按只允许一次未重试。是否另行授权一次带显式 `aspect_ratio` 的排查由用户决定。
+5. **阿里云 Aidge AiTryOn**：30 张免费额度已用完，本轮未调用；同输入对照仍自然，但有身材平均化与视角翻转历史问题。
+
+下一步（需用户批准后执行，本轮不自动继续）：对 nano-banana-2.1 与 seedream-5-pro（显式 2:3）做多身材/多视角/真实衣物/重复稳定性对照；若继续测 gemini-2.5-flash-image，需另行授权一次带显式 `aspect_ratio` 的调用。

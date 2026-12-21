@@ -1,0 +1,694 @@
+[
+  {
+    "id": "gemini-2.5-flash-image",
+    "model": "gemini",
+    "task_type": "gemini-2.5-flash-image",
+    "input": {
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+      "image_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+      ],
+      "output_format": "png"
+    },
+    "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+    "balance_before": {
+      "http_status": 200,
+      "equivalent_in_usd": 5.5,
+      "available_credits": 3080,
+      "used_credits": 700,
+      "total_credits": 3780,
+      "frozen_credits": 0,
+      "point_remain": 10000000,
+      "point_used": 0
+    },
+    "create_http_status": 200,
+    "create_elapsed_s": 1.12,
+    "create_code": 200,
+    "create_message": "success",
+    "request_payload_sanitized": {
+      "model": "gemini",
+      "task_type": "gemini-2.5-flash-image",
+      "input": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+        ],
+        "output_format": "png"
+      },
+      "config": {
+        "service_mode": "public"
+      }
+    },
+    "create_body_sanitized": {
+      "code": 200,
+      "data": {
+        "task_id": "0631e590-4af7-4cd8-8503-ba9fabd20454",
+        "model": "gemini",
+        "task_type": "gemini-2.5-flash-image",
+        "status": "pending",
+        "config": {
+          "service_mode": "public",
+          "webhook_config": {
+            "endpoint": "",
+            "secret": "<REDACTED>"
+          }
+        },
+        "input": {
+          "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+          "image_urls": [
+            "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+            "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+          ],
+          "output_format": "png"
+        },
+        "output": null,
+        "meta": {
+          "created_at": "2026-12-21T15:57:29.68363329Z",
+          "started_at": "0001-01-01T00:00:00Z",
+          "ended_at": "0001-01-01T00:00:00Z",
+          "usage": {
+            "type": "point",
+            "frozen": 300000,
+            "consume": 0
+          },
+          "is_using_private_pool": false
+        },
+        "detail": null,
+        "logs": [
+          "The `ratio` parameter is not valid. Please use a supported ratio and retry."
+        ],
+        "error": {
+          "code": 0,
+          "message": "",
+          "detail": null
+        }
+      },
+      "message": "success"
+    },
+    "task_id": "0631e590-4af7-4cd8-8503-ba9fabd20454",
+    "final_status": "failed",
+    "poll_count": 1,
+    "total_elapsed_s": 2.4,
+    "output_urls": [],
+    "images_saved": [],
+    "final_data_sanitized": {
+      "task_id": "0631e590-4af7-4cd8-8503-ba9fabd20454",
+      "model": "gemini",
+      "task_type": "gemini-2.5-flash-image",
+      "status": "failed",
+      "config": {
+        "service_mode": "public",
+        "webhook_config": {
+          "endpoint": "",
+          "secret": "<REDACTED>"
+        }
+      },
+      "input": {
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+        ],
+        "output_format": "png",
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing."
+      },
+      "output": null,
+      "meta": {
+        "created_at": "2026-12-21T15:57:29.68363329Z",
+        "started_at": "2026-12-21T15:57:30.163845577Z",
+        "ended_at": "2026-12-21T15:57:30.331593724Z",
+        "usage": {
+          "type": "point",
+          "frozen": 0,
+          "consume": 0
+        },
+        "is_using_private_pool": false
+      },
+      "detail": null,
+      "logs": [
+        "The `ratio` parameter is not valid. Please use a supported ratio and retry.",
+        "no available provider channel",
+        "Attempt 1 failed, retrying.",
+        "no available provider channel",
+        "Attempt 2 failed, retrying.",
+        "no available provider channel",
+        "All 3 attempts failed.",
+        "restored frozen points",
+        "Internal error. Please try again later."
+      ],
+      "error": {
+        "code": 10000,
+        "message": "Internal error.",
+        "detail": null
+      }
+    },
+    "balance_after": {
+      "http_status": 200,
+      "equivalent_in_usd": 5.5,
+      "available_credits": 3080,
+      "used_credits": 700,
+      "total_credits": 3780,
+      "frozen_credits": 0,
+      "point_remain": 10000000,
+      "point_used": 0
+    },
+    "actual_cost_usd": 0.0,
+    "cost_delta_credits": 0,
+    "usage_meta": {
+      "type": "point",
+      "frozen": 0,
+      "consume": 0
+    }
+  },
+  {
+    "id": "nano-banana-2.1",
+    "model": "gemini",
+    "task_type": "nano-banana-2.1",
+    "input": {
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+      "image_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+      ],
+      "output_format": "png",
+      "resolution": "1K"
+    },
+    "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+    "balance_before": {
+      "http_status": 200,
+      "equivalent_in_usd": 5.5,
+      "available_credits": 3080,
+      "used_credits": 700,
+      "total_credits": 3780,
+      "frozen_credits": 0,
+      "point_remain": 10000000,
+      "point_used": 0
+    },
+    "create_http_status": 200,
+    "create_elapsed_s": 1.09,
+    "create_code": 200,
+    "create_message": "success",
+    "request_payload_sanitized": {
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "input": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "config": {
+        "service_mode": "public"
+      }
+    },
+    "create_body_sanitized": {
+      "code": 200,
+      "data": {
+        "task_id": "1fcc9f80-e430-4822-9ec8-9bd1e22adc9a",
+        "model": "gemini",
+        "task_type": "nano-banana-2.1",
+        "status": "pending",
+        "config": {
+          "service_mode": "public",
+          "webhook_config": {
+            "endpoint": "",
+            "secret": "<REDACTED>"
+          }
+        },
+        "input": {
+          "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+          "image_urls": [
+            "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+            "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+          ],
+          "output_format": "png",
+          "resolution": "1K"
+        },
+        "output": null,
+        "meta": {
+          "created_at": "2026-12-21T15:57:41.66498057Z",
+          "started_at": "0001-01-01T00:00:00Z",
+          "ended_at": "0001-01-01T00:00:00Z",
+          "usage": {
+            "type": "point",
+            "frozen": 300000,
+            "consume": 0
+          },
+          "is_using_private_pool": false
+        },
+        "detail": null,
+        "logs": [
+          "The `ratio` parameter is not valid. Please use a supported ratio and retry."
+        ],
+        "error": {
+          "code": 0,
+          "message": "",
+          "detail": null
+        }
+      },
+      "message": "success"
+    },
+    "task_id": "1fcc9f80-e430-4822-9ec8-9bd1e22adc9a",
+    "final_status": "completed",
+    "poll_count": 19,
+    "total_elapsed_s": 92.1,
+    "output_urls": [
+      "https://img.theapi.app/ephemeral/3ae074df-7101-4c20-9112-32469cd479a6.jpeg"
+    ],
+    "images_saved": [
+      {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round1/nano-banana-2.1_0.jpg",
+        "bytes": 333931,
+        "elapsed_s": 1.18,
+        "content_type": "image/jpeg",
+        "format": "JPEG",
+        "size": [
+          848,
+          1264
+        ],
+        "source_url_path": "https://img.theapi.app/ephemeral/3ae074df-7101-4c20-9112-32469cd479a6.jpeg"
+      }
+    ],
+    "final_data_sanitized": {
+      "task_id": "1fcc9f80-e430-4822-9ec8-9bd1e22adc9a",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "status": "completed",
+      "config": {
+        "service_mode": "public",
+        "webhook_config": {
+          "endpoint": "",
+          "secret": "<REDACTED>"
+        }
+      },
+      "input": {
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+        ],
+        "output_format": "png",
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+        "resolution": "1K"
+      },
+      "output": {
+        "image_urls": [
+          "https://img.theapi.app/ephemeral/3ae074df-7101-4c20-9112-32469cd479a6.jpeg"
+        ]
+      },
+      "meta": {
+        "created_at": "2026-12-21T15:57:41.66498057Z",
+        "started_at": "2026-12-21T15:57:42.510802031Z",
+        "ended_at": "2026-12-21T15:59:11.190471718Z",
+        "usage": {
+          "type": "point",
+          "frozen": 0,
+          "consume": 300000
+        },
+        "is_using_private_pool": false
+      },
+      "detail": null,
+      "logs": [
+        "The `ratio` parameter is not valid. Please use a supported ratio and retry."
+      ],
+      "error": {
+        "code": 0,
+        "message": "",
+        "detail": null
+      }
+    },
+    "balance_after": {
+      "http_status": 200,
+      "equivalent_in_usd": 5.47,
+      "available_credits": 3080,
+      "used_credits": 700,
+      "total_credits": 3780,
+      "frozen_credits": 0,
+      "point_remain": 9700000,
+      "point_used": 300000
+    },
+    "actual_cost_usd": 0.03,
+    "cost_delta_credits": 0,
+    "usage_meta": {
+      "type": "point",
+      "frozen": 0,
+      "consume": 300000
+    }
+  },
+  {
+    "id": "qwen-image-edit-2509",
+    "model": "Qubico/qwen-image",
+    "task_type": "image-edit",
+    "input": {
+      "image1": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+      "image2": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+      "steps": 8,
+      "flow_shift": 3,
+      "denoise": 1
+    },
+    "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+    "balance_before": {
+      "http_status": 200,
+      "equivalent_in_usd": 5.47,
+      "available_credits": 3080,
+      "used_credits": 700,
+      "total_credits": 3780,
+      "frozen_credits": 0,
+      "point_remain": 9700000,
+      "point_used": 300000
+    },
+    "create_http_status": 200,
+    "create_elapsed_s": 7.84,
+    "create_code": 200,
+    "create_message": "success",
+    "request_payload_sanitized": {
+      "model": "Qubico/qwen-image",
+      "task_type": "image-edit",
+      "input": {
+        "image1": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+        "image2": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg",
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+        "steps": 8,
+        "flow_shift": 3,
+        "denoise": 1
+      },
+      "config": {
+        "service_mode": "public"
+      }
+    },
+    "create_body_sanitized": {
+      "code": 200,
+      "data": {
+        "task_id": "3df92edb-41f4-46ba-a5b7-c2e420f4fb05",
+        "model": "Qubico/qwen-image",
+        "task_type": "image-edit",
+        "status": "pending",
+        "config": {
+          "service_mode": "public",
+          "webhook_config": {
+            "endpoint": "",
+            "secret": "<REDACTED>"
+          }
+        },
+        "input": {
+          "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+          "negative_prompt": "",
+          "image1": "https://img.theapi.app/ephemeral/73caddfa-12c1-416f-a9c8-d004cb096225.jpg",
+          "image2": "https://img.theapi.app/ephemeral/cc4dc10a-5681-4776-8e76-cb20c97fbd4a.jpg",
+          "image3": "",
+          "seed": 0,
+          "steps": 8,
+          "flow_shift": 3,
+          "denoise": 1
+        },
+        "output": null,
+        "meta": {
+          "created_at": "2026-12-21T15:59:25.716990033Z",
+          "started_at": "0001-01-01T00:00:00Z",
+          "ended_at": "0001-01-01T00:00:00Z",
+          "usage": {
+            "type": "point",
+            "frozen": 250000,
+            "consume": 0
+          },
+          "is_using_private_pool": false
+        },
+        "detail": null,
+        "logs": [],
+        "error": {
+          "code": 0,
+          "message": "",
+          "detail": null
+        }
+      },
+      "message": "success"
+    },
+    "task_id": "3df92edb-41f4-46ba-a5b7-c2e420f4fb05",
+    "final_status": "completed",
+    "poll_count": 9,
+    "total_elapsed_s": 48.57,
+    "output_urls": [
+      "https://img.theapi.app/temp/0799791c-d99e-4177-88e5-64c1855691d0.png"
+    ],
+    "images_saved": [
+      {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round1/qwen-image-edit-2509_0.png",
+        "bytes": 588094,
+        "elapsed_s": 2.05,
+        "content_type": "image/png",
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "source_url_path": "https://img.theapi.app/temp/0799791c-d99e-4177-88e5-64c1855691d0.png"
+      }
+    ],
+    "final_data_sanitized": {
+      "task_id": "3df92edb-41f4-46ba-a5b7-c2e420f4fb05",
+      "model": "Qubico/qwen-image",
+      "task_type": "image-edit",
+      "status": "completed",
+      "config": {
+        "service_mode": "public",
+        "webhook_config": {
+          "endpoint": "",
+          "secret": "<REDACTED>"
+        }
+      },
+      "input": {
+        "denoise": 1,
+        "flow_shift": 3,
+        "image1": "https://img.theapi.app/ephemeral/73caddfa-12c1-416f-a9c8-d004cb096225.jpg",
+        "image2": "https://img.theapi.app/ephemeral/cc4dc10a-5681-4776-8e76-cb20c97fbd4a.jpg",
+        "image3": "",
+        "negative_prompt": "",
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+        "seed": 0,
+        "steps": 8
+      },
+      "output": {
+        "image_base64": "",
+        "image_url": "https://img.theapi.app/temp/0799791c-d99e-4177-88e5-64c1855691d0.png"
+      },
+      "meta": {
+        "created_at": "2026-12-21T15:59:25.71699Z",
+        "started_at": "2026-12-21T15:59:33.993508531Z",
+        "ended_at": "2026-12-21T16:00:09.796091Z",
+        "usage": {
+          "type": "point",
+          "frozen": 0,
+          "consume": 250000
+        },
+        "is_using_private_pool": false
+      },
+      "detail": null,
+      "logs": [],
+      "error": {
+        "code": 0,
+        "message": "",
+        "detail": null
+      }
+    },
+    "balance_after": {
+      "http_status": 200,
+      "equivalent_in_usd": 5.445,
+      "available_credits": 3080,
+      "used_credits": 700,
+      "total_credits": 3780,
+      "frozen_credits": 0,
+      "point_remain": 9450000,
+      "point_used": 550000
+    },
+    "actual_cost_usd": 0.025,
+    "cost_delta_credits": 0,
+    "usage_meta": {
+      "type": "point",
+      "frozen": 0,
+      "consume": 250000
+    }
+  },
+  {
+    "id": "seedream-5-pro",
+    "model": "seedream",
+    "task_type": "seedream-5-pro",
+    "input": {
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+      "image_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+      ],
+      "output_format": "png",
+      "size": "1K"
+    },
+    "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+    "balance_before": {
+      "http_status": 200,
+      "equivalent_in_usd": 5.445,
+      "available_credits": 3080,
+      "used_credits": 700,
+      "total_credits": 3780,
+      "frozen_credits": 0,
+      "point_remain": 9450000,
+      "point_used": 550000
+    },
+    "create_http_status": 200,
+    "create_elapsed_s": 1.12,
+    "create_code": 200,
+    "create_message": "success",
+    "request_payload_sanitized": {
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "input": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K"
+      },
+      "config": {
+        "service_mode": "public"
+      }
+    },
+    "create_body_sanitized": {
+      "code": 200,
+      "data": {
+        "task_id": "a81a62ea-25d0-4ba7-9ca8-278b1027b5fc",
+        "model": "seedream",
+        "task_type": "seedream-5-pro",
+        "status": "pending",
+        "config": {
+          "service_mode": "public",
+          "webhook_config": {
+            "endpoint": "",
+            "secret": "<REDACTED>"
+          }
+        },
+        "input": {
+          "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+          "model": "seedream-5-pro",
+          "image_urls": [
+            "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+            "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+          ],
+          "output_format": "png",
+          "size": "1K"
+        },
+        "output": null,
+        "meta": {
+          "created_at": "2026-12-21T16:00:26.466167137Z",
+          "started_at": "0001-01-01T00:00:00Z",
+          "ended_at": "0001-01-01T00:00:00Z",
+          "usage": {
+            "type": "point",
+            "frozen": 710000,
+            "consume": 0
+          },
+          "is_using_private_pool": false
+        },
+        "detail": null,
+        "logs": [
+          "The `ratio` parameter is not valid. Please use a supported ratio and retry."
+        ],
+        "error": {
+          "code": 0,
+          "message": "",
+          "detail": null
+        }
+      },
+      "message": "success"
+    },
+    "task_id": "a81a62ea-25d0-4ba7-9ca8-278b1027b5fc",
+    "final_status": "completed",
+    "poll_count": 9,
+    "total_elapsed_s": 41.68,
+    "output_urls": [
+      "https://img.theapi.app/ephemeral/e56d7b66-b16a-421d-9730-5bc7fb7a6d1f.png"
+    ],
+    "images_saved": [
+      {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round1/seedream-5-pro_0.png",
+        "bytes": 1370872,
+        "elapsed_s": 1.45,
+        "content_type": "image/png",
+        "format": "PNG",
+        "size": [
+          1024,
+          1024
+        ],
+        "source_url_path": "https://img.theapi.app/ephemeral/e56d7b66-b16a-421d-9730-5bc7fb7a6d1f.png"
+      }
+    ],
+    "final_data_sanitized": {
+      "task_id": "a81a62ea-25d0-4ba7-9ca8-278b1027b5fc",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "status": "completed",
+      "config": {
+        "service_mode": "public",
+        "webhook_config": {
+          "endpoint": "",
+          "secret": "<REDACTED>"
+        }
+      },
+      "input": {
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg"
+        ],
+        "model": "seedream-5-pro",
+        "output_format": "png",
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve her original face, hairstyle, body shape, body proportions, waist width, hip width, leg thickness, height proportions, pose, camera angle, and background. Keep the original upper garment unchanged. The jeans should fit naturally with realistic denim texture and folds. Do not slim the body, enlarge the body, change the viewing angle, add accessories, or alter unrelated clothing.",
+        "size": "1K"
+      },
+      "output": {
+        "image_urls": [
+          "https://img.theapi.app/ephemeral/e56d7b66-b16a-421d-9730-5bc7fb7a6d1f.png"
+        ]
+      },
+      "meta": {
+        "created_at": "2026-12-21T16:00:26.466167137Z",
+        "started_at": "2026-12-21T16:00:26.812438094Z",
+        "ended_at": "2026-12-21T16:01:02.848194828Z",
+        "usage": {
+          "type": "point",
+          "frozen": 0,
+          "consume": 710000
+        },
+        "is_using_private_pool": false
+      },
+      "detail": null,
+      "logs": [
+        "The `ratio` parameter is not valid. Please use a supported ratio and retry."
+      ],
+      "error": {
+        "code": 0,
+        "message": "",
+        "detail": null
+      }
+    },
+    "balance_after": {
+      "http_status": 200,
+      "equivalent_in_usd": 5.374,
+      "available_credits": 3080,
+      "used_credits": 700,
+      "total_credits": 3780,
+      "frozen_credits": 0,
+      "point_remain": 8740000,
+      "point_used": 1260000
+    },
+    "actual_cost_usd": 0.071,
+    "cost_delta_credits": 0,
+    "usage_meta": {
+      "type": "point",
+      "frozen": 0,
+      "consume": 710000
+    }
+  }
+]

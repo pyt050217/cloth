@@ -1,0 +1,191 @@
+{
+  "captured_at": "2026-12-22 (WSL local evening)",
+  "sources": [
+    "https://piapi.ai/docs/gemini-api/gemini-25-flash-image",
+    "https://piapi.ai/docs/gemini-api/nano-banana-2",
+    "https://piapi.ai/docs/gemini-api/nano-banana-pro",
+    "https://piapi.ai/docs/qwen-image-api/image-edit",
+    "https://piapi.ai/docs/seedream-api/seedream-5",
+    "https://piapi.ai/docs/flux-api/kontext",
+    "https://piapi.ai/docs/gpt-image/gpt-image-api",
+    "https://piapi.ai/pricing"
+  ],
+  "account": {
+    "plan": "hobbyist",
+    "type": "ppu"
+  },
+  "pricing_excerpts": {
+    "Gemini API": "\"group\":\"Gemini API\",\"payg\":[{\"label\":\"gemini-2.5-flash-image\",\"price\":\"$$0.03 / image\"},{\"label\":\"nano-banana-pro\",\"price\":\"$$0.105 / image\"},{\"label\":\"nano-banana-2\",\"lines\":[\"$$0.06 / image (1K)\",\"$$0.08 / image (2K)\",\"$$0.12 / image (4K)\"]}],\"plans\":[{",
+    "Qwen API": "\"group\":\"Qwen API\",\"payg\":[{\"label\":\"Qwen Image 2.1 Turbo — Text-to-Image\",\"price\":\"$$0.015 / image\"},{\"label\":\"Qwen Image — Text-to-Image Generation\",\"price\":\"$$0.015 / image\"},{\"label\":\"Qwen Image — Image Editing\",\"price\":\"$$0.025 / image\"}],\"plans\":[{",
+    "Seedream API": "\"group\":\"Seedream API\",\"link\":\"https://piapi.ai/seedream-api\",\"payg\":[{\"matrix\":{\"title\":\"Image Generation\",\"columns\":[\"1K\",\"2K\",\"3K\"],\"unit\":\"per image\",\"rows\":[{\"label\":\"seedream-5-lite\",\"values\":[\"—\",\"$$0.052\",\"$$0.052\"]},{\"label\":\"seedream-5-lite-less-restriction\",\"values\":[\"—\",\"$$0.065\",\"$$0.065\"]},{\"label\":\"seedream-5-pro\",\"values\":[\"$$0.068\",\"$$0.136\",\"—\"]},{\"label\":\"seedream-5-pro-less-restriction\",\"values\":[\"$$0.085\",\"$$0.17\",\"—\"]}]}}],\"plans\":[{",
+    "Flux API": "\"group\":\"Flux API\",\"link\":\"https://piapi.ai/flux-api\",\"payg\":[{\"matrix\":{\"title\":\"\",\"columns\":[\"Schnell\",\"Dev\",\"Dev-advanced\"],\"unit\":\"per image\",\"rows\":[{\"label\":\"Image Generation (txt2img / img2img)\",\"values\":[\"$$0.0015\",\"$$0.015\",\"$$0.02\"]},{\"label\":\"Superresolution (txt2img-sr / img2img-sr)\",\"values\":[\"$$0.0015\",\"—\",\"$$0.02\"]},{\"label\":\"Advanced (LoRA / fill / redux / kontext)\",\"values\":[\"—\",\"—\",\"$$0.02\"]}]}}],\"plans\":[{"
+  },
+  "models": [
+    {
+      "id": "gemini-2.5-flash-image",
+      "model": "gemini",
+      "task_type": "gemini-2.5-flash-image",
+      "multi_ref": "yes: image_urls list",
+      "edit": "yes",
+      "mask": "not documented",
+      "body_prompt": "yes (prompt)",
+      "price_usd": "0.03/image",
+      "payg_ok": "yes (pricing page Image Generation free:true)",
+      "input": "public image URLs in image_urls, prompt",
+      "output": "format png/jpeg; aspect follows input if omitted; resolution not separately selectable (model native)",
+      "selected": true
+    },
+    {
+      "id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "multi_ref": "yes: up to 14 image_urls",
+      "edit": "yes",
+      "mask": "not documented",
+      "body_prompt": "yes",
+      "price_usd": "0.03/image (1K); 0.04 2K; 0.09 4K",
+      "payg_ok": "yes",
+      "input": "public image URLs in image_urls, prompt, output_format, aspect_ratio, resolution",
+      "output": "1K/2K/4K; follows reference aspect if aspect_ratio omitted",
+      "selected": true
+    },
+    {
+      "id": "nano-banana-2",
+      "model": "gemini",
+      "task_type": "nano-banana-2",
+      "multi_ref": "yes: up to 14 image_urls",
+      "edit": "yes",
+      "mask": "not documented",
+      "body_prompt": "yes",
+      "price_usd": "0.06/image 1K",
+      "payg_ok": "yes",
+      "selected": false,
+      "why": "same family as 2.1 but more expensive"
+    },
+    {
+      "id": "nano-banana-pro",
+      "model": "gemini",
+      "task_type": "nano-banana-pro",
+      "multi_ref": "yes",
+      "edit": "yes",
+      "price_usd": "0.105/image 1K-2K",
+      "selected": false,
+      "why": "above $0.10/image cap"
+    },
+    {
+      "id": "qwen-image-edit-2509",
+      "model": "Qubico/qwen-image",
+      "task_type": "image-edit",
+      "multi_ref": "yes: image1 required, image2/image3 optional refs",
+      "edit": "yes",
+      "mask": "not documented",
+      "body_prompt": "yes (prompt; negative_prompt inert CFG=1)",
+      "price_usd": "0.025/image (250000 points)",
+      "payg_ok": "yes (Qwen API Image Editing free:true)",
+      "input": "public image URLs image1/2/3 + prompt",
+      "output": "follows input image (no resolution param documented)",
+      "selected": true
+    },
+    {
+      "id": "seedream-5-lite",
+      "model": "seedream",
+      "task_type": "seedream-5-lite",
+      "multi_ref": "yes: up to 10 image_urls",
+      "edit": "yes",
+      "mask": "not documented",
+      "body_prompt": "yes",
+      "price_usd": "0.052/image 2K (no 1K)",
+      "payg_ok": "yes (Seedream Image Editing free:true)",
+      "input": "public image URLs image_urls + prompt, aspect_ratio, size, output_format",
+      "output": "2K/3K",
+      "selected": false,
+      "why": "chosen Pro 1K instead"
+    },
+    {
+      "id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "multi_ref": "yes: up to 10 image_urls (first free, extra +$0.003)",
+      "edit": "yes",
+      "mask": "not documented",
+      "body_prompt": "yes",
+      "price_usd": "0.068/image 1K + 0.003 second ref = ~0.071",
+      "payg_ok": "yes",
+      "input": "public image URLs image_urls + prompt, aspect_ratio, size, output_format",
+      "output": "1K/2K",
+      "selected": true
+    },
+    {
+      "id": "flux-kontext",
+      "model": "Qubico/flux1-dev-advanced",
+      "task_type": "kontext",
+      "multi_ref": "no: single image field",
+      "edit": "yes",
+      "mask": "no mask documented (fill/inpaint is separate flux task)",
+      "body_prompt": "yes",
+      "price_usd": "0.02/image",
+      "payg_ok": "no: pricing page lists kontext free:false (Creator/Pro/Enterprise only); account is hobbyist",
+      "input": "single image url or base64",
+      "output": "width/height params",
+      "selected": false,
+      "why": "single reference only and hobbyist plan excluded per pricing page"
+    },
+    {
+      "id": "gpt-image-2-edit",
+      "model": "gpt-image-2",
+      "multi_ref": "yes: multipart image[] up to 16",
+      "edit": "yes",
+      "mask": "yes (mask applies to first image)",
+      "body_prompt": "yes",
+      "price_usd": "token-based; estimated ~$0.048 at 1024x1536 medium",
+      "payg_ok": "yes per docs",
+      "selected": false,
+      "why": "token-based price is estimate, cannot hard-guarantee <=$0.10 cap before submission"
+    },
+    {
+      "id": "gpt-image-2-preview",
+      "model": "gpt-image-2-preview",
+      "multi_ref": "yes: multipart",
+      "edit": "yes",
+      "price_usd": "0.10/image flat",
+      "payg_ok": "yes per docs",
+      "selected": false,
+      "why": "exactly at cap, no safety margin"
+    },
+    {
+      "id": "minimax-image-01",
+      "model": "minimax",
+      "task_type": "image-01",
+      "multi_ref": "no",
+      "edit": "no (text-to-image only)",
+      "price_usd": "0.01/image",
+      "selected": false,
+      "why": "does not accept reference images"
+    },
+    {
+      "id": "z-image",
+      "model": "Qubico/z-image",
+      "task_type": "txt2img",
+      "multi_ref": "no",
+      "edit": "no",
+      "price_usd": "0.002/image",
+      "selected": false,
+      "why": "text-to-image only"
+    },
+    {
+      "id": "kling-ai_try_on",
+      "model": "kling",
+      "task_type": "ai_try_on",
+      "selected": false,
+      "why": "paused after two documented PiAPI upstream failures; no third retry"
+    }
+  ],
+  "selected_for_round1": [
+    "gemini-2.5-flash-image",
+    "nano-banana-2.1",
+    "qwen-image-edit-2509",
+    "seedream-5-pro"
+  ],
+  "estimated_total_usd": 0.156,
+  "budget_cap_usd": 0.5
+}

@@ -1,0 +1,40 @@
+{
+  "phase_a2_person.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_person.jpg",
+    "http_status": 200,
+    "redirected": false,
+    "content_type": "image/jpeg",
+    "bytes": 40839,
+    "sha256_remote": "9f98f071c8cb3395f205213085b79e2c88bdc63b19f262aabc955e3b965a276f",
+    "sha256_local": "9f98f071c8cb3395f205213085b79e2c88bdc63b19f262aabc955e3b965a276f",
+    "sha256_match": true,
+    "set_cookie": null,
+    "cache_control": null,
+    "decodable": true,
+    "format": "JPEG",
+    "mode": "RGB",
+    "size": [
+      480,
+      720
+    ]
+  },
+  "phase_a2_jeans.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/phase_a2_jeans.jpg",
+    "http_status": 200,
+    "redirected": false,
+    "content_type": "image/jpeg",
+    "bytes": 138616,
+    "sha256_remote": "3e3523ebc8c94d90a02a116a15fac3daee4d1eef221aac1a019e9dd0e95d3f12",
+    "sha256_local": "3e3523ebc8c94d90a02a116a15fac3daee4d1eef221aac1a019e9dd0e95d3f12",
+    "sha256_match": true,
+    "set_cookie": null,
+    "cache_control": null,
+    "decodable": true,
+    "format": "JPEG",
+    "mode": "RGB",
+    "size": [
+      435,
+      650
+    ]
+  }
+}
