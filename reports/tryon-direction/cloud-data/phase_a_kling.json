@@ -1,0 +1,22 @@
+{
+  "kling": {
+    "platform": "kling",
+    "phase": "A",
+    "create_http_status": 429,
+    "create_elapsed_s": 0.84,
+    "code": 1102,
+    "message": "Account balance not enough",
+    "request_id": "8e1efb49-dcdb-4188-907b-80e3eff96941",
+    "task_id": null,
+    "external_task_id": "aiw-v11-phaseA-1797852250",
+    "create_body_sanitized": {
+      "http_status": 429,
+      "elapsed_s": 0.84,
+      "body": {
+        "code": 1102,
+        "message": "Account balance not enough",
+        "request_id": "8e1efb49-dcdb-4188-907b-80e3eff96941"
+      }
+    }
+  }
+}

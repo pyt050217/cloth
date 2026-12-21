@@ -1,0 +1,386 @@
+{
+ "E1_slim_tee": {
+  "actual": "E1_slim_tee",
+  "person_key": "slim_front",
+  "input": {
+   "height_px": 657,
+   "top": 53,
+   "bot": 709,
+   "shoulder": 0.183,
+   "bust": 0.17,
+   "waist": 0.076,
+   "hip": 0.213,
+   "thigh": 0.096
+  },
+  "output": {
+   "height_px": 1152,
+   "top": 94,
+   "bot": 1245,
+   "shoulder": 0.127,
+   "bust": 0.262,
+   "waist": 0.189,
+   "hip": 0.221,
+   "thigh": 0.13
+  }
+ },
+ "E1_slim_jeans": {
+  "actual": "E1_slim_jeans",
+  "person_key": "slim_front",
+  "input": {
+   "height_px": 657,
+   "top": 53,
+   "bot": 709,
+   "shoulder": 0.183,
+   "bust": 0.17,
+   "waist": 0.076,
+   "hip": 0.213,
+   "thigh": 0.096
+  },
+  "output": {
+   "height_px": 1141,
+   "top": 92,
+   "bot": 1232,
+   "shoulder": 0.22,
+   "bust": 0.168,
+   "waist": 0.106,
+   "hip": 0.22,
+   "thigh": 0.099
+  }
+ },
+ "E1_slim_dress": {
+  "actual": "E1_slim_dress",
+  "person_key": "slim_front",
+  "input": {
+   "height_px": 657,
+   "top": 53,
+   "bot": 709,
+   "shoulder": 0.183,
+   "bust": 0.17,
+   "waist": 0.076,
+   "hip": 0.213,
+   "thigh": 0.096
+  },
+  "output": {
+   "height_px": 1115,
+   "top": 93,
+   "bot": 1207,
+   "shoulder": 0.264,
+   "bust": 0.161,
+   "waist": 0.202,
+   "hip": 0.196,
+   "thigh": 0.161
+  }
+ },
+ "E1_pear_tee": {
+  "actual": "E1_pear_tee",
+  "person_key": "pear_front",
+  "input": {
+   "height_px": 659,
+   "top": 52,
+   "bot": 710,
+   "shoulder": 0.178,
+   "bust": 0.167,
+   "waist": 0.12,
+   "hip": 0.237,
+   "thigh": 0.097
+  },
+  "output": {
+   "height_px": 1143,
+   "top": 90,
+   "bot": 1232,
+   "shoulder": 0.287,
+   "bust": 0.167,
+   "waist": 0.19,
+   "hip": 0.231,
+   "thigh": 0.097
+  }
+ },
+ "E1_pear_jeans": {
+  "actual": "E1_pear_jeans",
+  "person_key": "pear_front",
+  "input": {
+   "height_px": 659,
+   "top": 52,
+   "bot": 710,
+   "shoulder": 0.178,
+   "bust": 0.167,
+   "waist": 0.12,
+   "hip": 0.237,
+   "thigh": 0.097
+  },
+  "output": {
+   "height_px": 1137,
+   "top": 95,
+   "bot": 1231,
+   "shoulder": 0.271,
+   "bust": 0.162,
+   "waist": 0.193,
+   "hip": 0.258,
+   "thigh": 0.106
+  }
+ },
+ "E1_pear_dress": {
+  "actual": "E1_pear_dress",
+  "person_key": "pear_front",
+  "input": {
+   "height_px": 659,
+   "top": 52,
+   "bot": 710,
+   "shoulder": 0.178,
+   "bust": 0.167,
+   "waist": 0.12,
+   "hip": 0.237,
+   "thigh": 0.097
+  },
+  "output": {
+   "height_px": 1142,
+   "top": 90,
+   "bot": 1231,
+   "shoulder": 0.267,
+   "bust": 0.174,
+   "waist": 0.072,
+   "hip": 0.062,
+   "thigh": 0.094
+  }
+ },
+ "E1_full_tee": {
+  "actual": "E1_full_tee",
+  "person_key": "full_front",
+  "input": {
+   "height_px": 657,
+   "top": 53,
+   "bot": 709,
+   "shoulder": 0.236,
+   "bust": 0.183,
+   "waist": 0.084,
+   "hip": 0.222,
+   "thigh": 0.097
+  },
+  "output": {
+   "height_px": 1143,
+   "top": 91,
+   "bot": 1233,
+   "shoulder": 0.28,
+   "bust": 0.223,
+   "waist": 0.203,
+   "hip": 0.224,
+   "thigh": 0.1
+  }
+ },
+ "E1_full_jeans": {
+  "actual": "E1_full_jeans_retry1",
+  "person_key": "full_front",
+  "input": {
+   "height_px": 657,
+   "top": 53,
+   "bot": 709,
+   "shoulder": 0.236,
+   "bust": 0.183,
+   "waist": 0.084,
+   "hip": 0.222,
+   "thigh": 0.097
+  },
+  "output": {
+   "height_px": 1130,
+   "top": 92,
+   "bot": 1221,
+   "shoulder": 0.231,
+   "bust": 0.173,
+   "waist": 0.196,
+   "hip": 0.227,
+   "thigh": 0.112
+  }
+ },
+ "E1_full_dress": {
+  "actual": "E1_full_dress",
+  "person_key": "full_front",
+  "input": {
+   "height_px": 657,
+   "top": 53,
+   "bot": 709,
+   "shoulder": 0.236,
+   "bust": 0.183,
+   "waist": 0.084,
+   "hip": 0.222,
+   "thigh": 0.097
+  },
+  "output": {
+   "height_px": 1134,
+   "top": 91,
+   "bot": 1224,
+   "shoulder": 0.276,
+   "bust": 0.176,
+   "waist": 0.036,
+   "hip": 0.049,
+   "thigh": 0.162
+  }
+ },
+ "E2_slim_tee": {
+  "actual": "E2_slim_tee",
+  "person_key": "slim_front",
+  "input": {
+   "height_px": 657,
+   "top": 53,
+   "bot": 709,
+   "shoulder": 0.183,
+   "bust": 0.17,
+   "waist": 0.076,
+   "hip": 0.213,
+   "thigh": 0.096
+  },
+  "output": {
+   "height_px": 1139,
+   "top": 92,
+   "bot": 1230,
+   "shoulder": 0.138,
+   "bust": 0.185,
+   "waist": 0.196,
+   "hip": 0.212,
+   "thigh": 0.097
+  }
+ },
+ "E2_bust_up_tee": {
+  "actual": "E2_bust_up_tee_retry1",
+  "person_key": "bust_up_front",
+  "input": {
+   "height_px": 656,
+   "top": 54,
+   "bot": 709,
+   "shoulder": 0.279,
+   "bust": 0.18,
+   "waist": 0.101,
+   "hip": 0.213,
+   "thigh": 0.096
+  },
+  "output": {
+   "height_px": 1136,
+   "top": 94,
+   "bot": 1229,
+   "shoulder": 0.259,
+   "bust": 0.172,
+   "waist": 0.19,
+   "hip": 0.218,
+   "thigh": 0.098
+  }
+ },
+ "E2_waist_up_tee": {
+  "actual": "E2_waist_up_tee",
+  "person_key": "waist_up_front",
+  "input": {
+   "height_px": 657,
+   "top": 53,
+   "bot": 709,
+   "shoulder": 0.183,
+   "bust": 0.177,
+   "waist": 0.079,
+   "hip": 0.213,
+   "thigh": 0.096
+  },
+  "output": {
+   "height_px": 1139,
+   "top": 92,
+   "bot": 1230,
+   "shoulder": 0.284,
+   "bust": 0.185,
+   "waist": 0.193,
+   "hip": 0.213,
+   "thigh": 0.097
+  }
+ },
+ "E2_hip_up_tee": {
+  "actual": "E2_hip_up_tee",
+  "person_key": "hip_up_front",
+  "input": {
+   "height_px": 659,
+   "top": 52,
+   "bot": 710,
+   "shoulder": 0.184,
+   "bust": 0.17,
+   "waist": 0.106,
+   "hip": 0.231,
+   "thigh": 0.097
+  },
+  "output": {
+   "height_px": 1142,
+   "top": 91,
+   "bot": 1232,
+   "shoulder": 0.289,
+   "bust": 0.17,
+   "waist": 0.209,
+   "hip": 0.231,
+   "thigh": 0.098
+  }
+ },
+ "E3_front_tee": {
+  "actual": "E3_front_tee",
+  "person_key": "slim_front",
+  "input": {
+   "height_px": 657,
+   "top": 53,
+   "bot": 709,
+   "shoulder": 0.183,
+   "bust": 0.17,
+   "waist": 0.076,
+   "hip": 0.213,
+   "thigh": 0.096
+  },
+  "output": {
+   "height_px": 1151,
+   "top": 88,
+   "bot": 1238,
+   "shoulder": 0.149,
+   "bust": 0.169,
+   "waist": 0.189,
+   "hip": 0.213,
+   "thigh": 0.103
+  }
+ },
+ "E3_side_tee": {
+  "actual": "E3_side_tee_retry1",
+  "person_key": "slim_side",
+  "input": {
+   "height_px": 649,
+   "top": 60,
+   "bot": 708,
+   "shoulder": 0.137,
+   "bust": 0.129,
+   "waist": 0.049,
+   "hip": 0.052,
+   "thigh": 0.097
+  },
+  "output": {
+   "height_px": 1117,
+   "top": 106,
+   "bot": 1222,
+   "shoulder": 0.181,
+   "bust": 0.178,
+   "waist": 0.134,
+   "hip": 0.037,
+   "thigh": 0.128
+  }
+ },
+ "E3_back_tee": {
+  "actual": "E3_back_tee",
+  "person_key": "slim_back",
+  "input": {
+   "height_px": 622,
+   "top": 64,
+   "bot": 685,
+   "shoulder": 0.286,
+   "bust": 0.169,
+   "waist": 0.186,
+   "hip": 0.212,
+   "thigh": 0.1
+  },
+  "output": {
+   "height_px": 1079,
+   "top": 110,
+   "bot": 1188,
+   "shoulder": 0.268,
+   "bust": 0.175,
+   "waist": 0.229,
+   "hip": 0.239,
+   "thigh": 0.103
+  }
+ }
+}

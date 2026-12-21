@@ -1,0 +1,56 @@
+{
+ "rectangle": {
+  "height_cm": 165.4,
+  "mass_kg": 59.6,
+  "bmi": 19.8,
+  "bust_cm": 88.1,
+  "waist_cm": 73.6,
+  "hip_cm": 90.1,
+  "shoulder_width_cm": 38.8
+ },
+ "hourglass": {
+  "height_cm": 165.4,
+  "mass_kg": 61.5,
+  "bmi": 20.1,
+  "bust_cm": 93.2,
+  "waist_cm": 67.1,
+  "hip_cm": 97.7,
+  "shoulder_width_cm": 38.8
+ },
+ "inverted": {
+  "height_cm": 165.4,
+  "mass_kg": 62.4,
+  "bmi": 20.8,
+  "bust_cm": 97.3,
+  "waist_cm": 76.4,
+  "hip_cm": 85.9,
+  "shoulder_width_cm": 41.2
+ },
+ "slim_a": {
+  "height_cm": 165.4,
+  "mass_kg": 57.5,
+  "bmi": 18.9,
+  "bust_cm": 84.2,
+  "waist_cm": 70.6,
+  "hip_cm": 85.9,
+  "shoulder_width_cm": 38.8
+ },
+ "slim_b": {
+  "height_cm": 165.4,
+  "mass_kg": 56.4,
+  "bmi": 18.5,
+  "bust_cm": 81.8,
+  "waist_cm": 68.7,
+  "hip_cm": 84.5,
+  "shoulder_width_cm": 38.8
+ },
+ "full_a": {
+  "height_cm": 165.4,
+  "mass_kg": 65.1,
+  "bmi": 21.9,
+  "bust_cm": 96.9,
+  "waist_cm": 80.7,
+  "hip_cm": 97.7,
+  "shoulder_width_cm": 38.8
+ }
+}

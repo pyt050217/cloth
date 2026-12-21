@@ -1,0 +1,41 @@
+{
+  "aliyun": {
+    "platform": "aliyun",
+    "phase": "A",
+    "kind": "result",
+    "http_status": 200,
+    "ok": true,
+    "elapsed_s": 14.55,
+    "code": "success",
+    "message": "Success",
+    "request_id": "01A29855-6F4C-5BC7-AF07-E66473D68F1A",
+    "usage_map": {
+      "ProcessedImageCount": 1,
+      "Resolution": "1K"
+    },
+    "image_width": "832",
+    "image_height": "1248",
+    "image_saved": {
+      "path": "/home/pyt/workspace/ai-wardrobe/research/v11-cloud-tryon/out/phase_a/aliyun_phaseA.jpg",
+      "bytes": 637656,
+      "elapsed_s": 0.35,
+      "content_type": "image/png"
+    },
+    "image_url_path": "https://dashscope-a717.oss-accelerate.aliyuncs.com/1d/ef/20261221/4d8e5f57/8ca781ba-b890-9bc8-b7be-c9bcd399056f_qwen_image3_serving_output_0.png",
+    "raw_sanitized": {
+      "Data": {
+        "ImageUrl": "https://dashscope-a717.oss-accelerate.aliyuncs.com/1d/ef/20261221/4d8e5f57/8ca781ba-b890-9bc8-b7be-c9bcd399056f_qwen_image3_serving_output_0.png",
+        "UsageMap": {
+          "ProcessedImageCount": 1,
+          "Resolution": "1K"
+        },
+        "ImageHeight": "1248",
+        "ImageWidth": "832"
+      },
+      "RequestId": "01A29855-6F4C-5BC7-AF07-E66473D68F1A",
+      "Message": "Success",
+      "Code": "success",
+      "Success": true
+    }
+  }
+}

@@ -513,3 +513,314 @@ Anny 的 `legacy.py` 给出等价替换 `'local-bone'` + `bone_orientation='blen
 - 无异常裸露、服装破洞或明显穿模；背面图后颈头皮外翻片已压入领内，后领处仍可见少量发丝贴图边缘。
 - 所有 9 组身材（默认、胸/腰/臀独立增加、苹果/梨/沙漏/矩形/倒三角）和三种版型均由同一离线脚本生成，纯 CPU，单张 480×720 渲染约 12–18 s。
 - 下一步（服装效果通过验收后再做）：二维试穿页面的资产生成、缓存和参数匹配机制，需要解决预渲染组合数量过多的问题；**本轮未恢复正式网站试穿入口**。
+
+---
+
+## 10. 云端 AI 虚拟试穿模型对照实验（2026-12-21）
+
+> 本轮目标：停止继续开发 Blender 服装适配算法，用已配置的**阿里云 Aidge 虚拟试穿**与**可灵 Kling 虚拟试穿**官方 API 做公平对照实验；所有图片来自真实 API 调用，不使用宣传图。
+> 预算约定：本轮付费预算 0 元；阿里云最多消耗 30 张免费额度；暂不调用 PiAPI；不安装本地大模型；不修改正式网站业务逻辑，保持前端 `TRYON_ENABLED = false`。
+> 实验代码与原始产物保留在 WSL 工作区 `~/workspace/ai-wardrobe/research/v11-cloud-tryon/`（`scripts/`、`out/`、`logs/`）；报告图片在 `reports/tryon-direction/img/cloud/`，并同步到 `project/frontend/public/tryon-report/img/cloud/`。
+
+### 10.1 结论先行
+
+| 项 | 阿里云 Aidge AiTryOn | 可灵 Kling Virtual Try-on |
+|---|---|---|
+| 接口连通性 | ✅ 通过（30 次同步调用全部 HTTP 200、`Success=true`） | ❌ Phase A 创建任务返回 HTTP 429 / code 1102 `Account balance not enough`，无 task_id |
+| 实际生成数量 | **30 张**（Phase A 1 张 + E1–E5 计划 24 张 + 重试 5 张） | **0 张** |
+| 免费额度消耗 | 每次响应 `UsageMap.ProcessedImageCount=1, Resolution=1K`，共 30/30，**剩余 0 张** | 0 张；账号无可用资源包/余额，未确认存在可用免费额度 |
+| 生成耗时（同步单张 1K） | 12.34–21.84 s，均值 15.35 s，中位数 13.85 s（30 次合计 460.44 s） | 无成功任务，无耗时数据 |
+| 人脸一致性 | Phase A 输出为背面，无法看脸；其余正面输出整体保留同一张脸与发型风格，但肤色更平滑、眼睛颜色/表情有轻微美化或漂移 | 无数据 |
+| 胸腰臀视觉保真 | **弱**：输出常向统一标准身材靠拢，输入三围差异只部分保留，不能作为物理尺寸保真 | 无数据 |
+| 服装贴合与材质 | 棉 T、牛仔、针织、印花裙、真实照片衣物总体贴合自然，牛仔纹理与针织纹理较好；存在版型/裙长/印花位置变化 | 无数据 |
+| 视图稳定性 | **不稳定**：25 次计划调用（Phase A 1 + E1–E5 24）中 **7 次**输出改变视角（Phase A 正面→背面；E1/E2/E3/E4 各 1 次正面/侧面→背面；E5_repeat3 正面→背面）；5 次重试中 3 次恢复目标视角，1 次仍为背面，1 次恢复正面但引入原图没有的黑色皮鞋；30 次总调用共 8 次视角错误 | 无数据 |
+| 最终推荐（仅基于真实结果） | **可进入人工确认候选**：视觉质量足以做产品原型评估，但身材保真、视图稳定性和衣物细节保真需要用户复核 | **本轮无法评估，不参与排序**；需补充可用的免费额度或确认付费策略后再测 |
+
+**必须如实说明**：可灵本轮一张图片都没有生成，因此本报告不包含可灵生成结果，也不做“阿里云优于可灵”的结论；两平台公平对照目前只完成了阿里云一侧。本报告不给任何模型宣称“胸腰臀尺寸完全准确”或“可以做真实尺码预测”——第 10.6 节只做了二维视觉轮廓观察，不等同于物理尺寸验证。
+
+### 10.2 两个平台的实际接口配置（不含密钥）
+
+#### 10.2.1 阿里云 Aidge AiTryOn
+
+| 项 | 核实结果（2026-12-21 官方文档 + 实测） |
+|---|---|
+| 产品 / 接口版本 | 电商经营助手 Aidge，OpenAPI 版本 `2026-04-28`，操作 `AiTryOn`（不是已计划下线的旧版 `VirtualTryOn`） |
+| Endpoint | 中国站 `https://aidge.cn-beijing.aliyuncs.com/`（region `cn-beijing`）；国际站 `https://aidge.ap-southeast-1.aliyuncs.com/`（region `ap-southeast-1`）。本轮使用中国站 |
+| 调用方式 | HTTP POST，RPC 风格，参数放在 URL query；`Action=AiTryOn&Version=2026-04-28&Format=json&Timestamp=<UTC ISO8601>&SignatureNonce=<uuid>` + 业务参数 |
+| 认证 | 环境变量 `ALIBABA_ACCESS_KEY_ID`、`ALIBABA_ACCESS_KEY_SECRET`。官方文档写明 RAM AccessKey AK/SK + SDK 签名；但现有 `ALIBABA_ACCESS_KEY_ID` 是 `SC` 前缀的 RAM API Key / ServiceCredential，官方 Python SDK 的 AK/SK 签名实测返回 `404 InvalidAccessKeyId.NotFound`。实测网关接受 `Authorization: Bearer <ALIBABA_ACCESS_KEY_SECRET>`，并在请求头附加 `x-iop-trial: true` 使用试用额度；鉴权探针（空参数）返回业务参数错误而非 401/403，随后 30 次真实生成均成功 |
+| 请求参数 | `ModelImageUrl`（模特图）、`ClothImageUrl`（商品图 URL 列表，逗号分隔；单件最多 2 张同商品视图图，多件最多 2 张图且最多 6 件）、`ClothType`（`tops` / `bottoms` / `dresses` 等）、`Mode`（`lite` / `plus`）、`Resolution`（同步仅 `1K`）、`TryonType`（`singletryon` / `multitryon`）、`Quality`（`high`）、`Ratio`（可选）、`ModelTemplateUrl` / `PoseTemplateUrl`（换模特/换姿势时用，本轮未用） |
+| 图片要求 | 必须是公网可达 HTTP/HTTPS URL；JPG/JPEG/PNG/BMP/WEBP；宽高均在 256–2049 px；单张 ≤ 10 MB；lite 建议输入 1K 附近、总像素 ≤ 230 万 |
+| 输出格式 | 同步响应直接返回 `Data.ImageUrl`（带签名的临时 OSS URL）+ `Data.ImageWidth` / `ImageHeight` + `Data.UsageMap.ProcessedImageCount` / `Resolution`；本轮全部 832×1248 PNG |
+| 异步任务 | 文档另列异步接口仅支持单件试穿，使用 `QueryAsyncTaskResult` 轮询；本轮 30 次均为同步接口，约 12–22 s 返回，实际可用。文档同时存在“仅支持异步调用”与“同步接口支持 1K”的矛盾说明，以实测同步结果为准 |
+| 免费额度适用范围 | 官方「免费额度与欠费」页：虚拟试穿 **30 张**，首次开通 SKU 发放，自开通起 90 天内有效；本账号已开通并有 30 张免费额度（本轮全部用完） |
+| 计费规则 | 官方计费页：1K ¥0.4/张（同步+异步），2K ¥0.5/张（仅异步）；仅成功调用计费；免费额度用尽后默认按量后付费，除非控制台开启「用完即停」。本轮全程带 `x-iop-trial: true`，未调用任何付费接口；**用完 30 张后不要再调用阿里云接口**，请先在控制台核实「用完即停」和余额状态 |
+
+#### 10.2.2 可灵 Kling Virtual Try-on
+
+| 项 | 核实结果（2026-12-21 官方文档 + 实测） |
+|---|---|
+| 接口路径 | 创建：`POST /solutions/virtual_try_on`；查询：`GET /solutions?task_ids=<task_id>`（或 `external_task_ids`）；批量查询：`POST /solutions` |
+| Endpoint | 官方认证文档注明域名由 `https://api.klingai.com` 改为 **`https://api-singapore.klingai.com`**（适用于中国境外服务器）；本轮按新域名调用，读接口在旧域名也返回相同 `code=0` |
+| 认证 | 使用新版 API Key：请求头 `Authorization: Bearer <KLING_API_KEY>`，`Content-Type: application/json`；未使用旧版 AK/SK + JWT 方式 |
+| 请求体 | `contents` 必须恰好包含 1 个 `type=product_image` 和 1 个 `type=person_image`，各带公网图片 `url`；`settings` 可选 `keep_face` / `keep_pose` / `keep_background`（默认均为 `true`）；`options` 可选 `callback_url` / `external_task_id` / `watermark.enabled`（默认 false）。**单次请求只支持 1 张商品图 + 1 张人物图**，没有阿里云 `multitryon` 式的单次多件搭配参数 |
+| 图片要求 | JPG/JPEG/PNG/WebP；最长边 ≤ 2048 px，最短边 > 300 px，单张 ≤ 10 MB；人物图建议单人、正面或 3/4 视角、目标区域完整可见；商品图支持上身图、模特图、平铺图、白底/干净背景图 |
+| 异步与输出 | 创建响应 `code=0` 时返回 `data.task_id`；查询返回 `data[].status`（`submitted`/`processing`/`succeed`/`failed`）、`data[].outputs[].url`（结果图，30 天后清理）、`data[].billing[]`（`charge_type=unit/cash`、`cash_type=balance/test_balance/reward_balance` 等） |
+| 账号额度读接口 | `GET /account/costs?start_time=<ms>&end_time=<ms>`（官方说明免费读、查询资源包列表与余量）；`POST /account/billing/balance`、`POST /account/billing/package` 查询扣费明细。本轮只读查询返回空资源包列表/空扣费明细 |
+| 免费额度范围 | 所查官方文档只给出按量/资源包计费说明（Virtual Try-On 1K **32 Units / $0.112 每张**），未见明确的“免费 API 额度”文档说明；账号实际查询无可用资源包，创建任务返回 `code=1102 Account balance not enough`，**无法确认存在可用免费额度，按预算 0 元不重试、不充值** |
+| 本轮实际结果 | 仅执行 1 次 Phase A 创建请求：HTTP 429，`code=1102`，`message=Account balance not enough`，`request_id=8e1efb49-dcdb-4188-907b-80e3eff96941`，无 `task_id`；其余 E1–E5 均未向可灵提交，避免产生任何费用 |
+
+### 10.3 Phase A：API 连通性测试
+
+使用现有合法公开测试资产：人物图 `https://ai-wardrobe.app.medscu.cn/tryon-report/img/v9/body_base_front.webp`（v9 默认 slim 正面），服装图 `https://ai-wardrobe.app.medscu.cn/tryon-test/jeans.jpg`（Wikimedia Commons 公共领域牛仔裤测试图，见 `project/frontend/public/tryon-test/ATTRIBUTION.md`）。
+
+| 平台 | 请求 | HTTP 状态 | 任务 ID / 请求 ID | 耗时 | 额度消耗 | 结果 |
+|---|---|---:|---|---:|---|---|
+| 阿里云 | AiTryOn 同步，`Mode=lite`、`Resolution=1K`、`ClothType=bottoms`、`TryonType=singletryon`、`x-iop-trial: true` | 200 | `RequestId=01A29855-6F4C-5BC7-AF07-E66473D68F1A` | 14.55 s | `ProcessedImageCount=1, Resolution=1K` | ✅ `Success=true`，`Data.ImageUrl` 返回 1 张 832×1248 PNG，已下载保存 |
+| 可灵 | `POST /solutions/virtual_try_on`，`contents=[product_image(jeans), person_image(slim)]`，`settings` 默认全 true，`watermark.enabled=false`，`external_task_id=aiw-v11-phaseA-1797852250` | 429 | `request_id=8e1efb49-dcdb-4188-907b-80e3eff96941`；无 task_id | 0.84 s | 0（未创建任务） | ❌ `code=1102 Account balance not enough` |
+
+**Phase A 阿里云输出（真实 API 返回，含输入人物与服装）：**
+
+![Phase A Aliyun compare](img/cloud/phase_a_compare.webp)
+
+> **重要**：Phase A 输入是正面人物，阿里云返回的结果却是**背面**（只能看到后脑勺、白色 T 恤背面和牛仔裤背面），说明视角翻转在第一次调用就出现。因此 Phase A 只能证明接口连通、能出图、牛仔裤换装贴合自然；它同时是一个视角稳定性失败案例（见 10.7）。该图也作为 30 张额度中的第 1 张记录在台账。
+
+### 10.4 Phase B：统一实验数据
+
+#### 10.4.1 三种基础模特（使用已验证的 Anny + Rocketbox 资产）
+
+三种模特均由 v9 已验证资产直接选用（相同 Rocketbox `rb01` 头、相同长发/马尾贴图、相同自然站姿、相同三点灯光与浅灰摄影棚背景、相同 480×720 相机参数）；基础人物本身都完整穿着白色短袖 T 恤 + 蓝色牛仔裤，避免裸露并便于观察换装后的轮廓。三围和身高为 clad-body 在对应 Anny 参数上的实测值（`mass_kg` 为体积/密度估算；身高用 clad-body 口径约 165.4 cm，与旧报告网格高度 168.6 cm 口径不同，约差 3 cm，已在报告中保留两套口径差异而不混用）：
+
+| 模特代号 | 使用 v9 资产 | 身高 (cm) | 估算体重 (kg) | BMI | 胸围 (cm) | 腰围 (cm) | 臀围 (cm) | 肩宽 (cm) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `slim`（偏瘦基准） | `base` | 165.4 | 59.8 | 20.0 | 88.1 | 76.5 | 88.2 | 38.8 |
+| `pear`（梨型） | `pear` | 165.4 | 61.0 | 20.2 | 84.2 | 71.9 | 102.4 | 38.8 |
+| `full`（丰满） | `apple` | 165.4 | 65.2 | 22.1 | 96.1 | 85.7 | 94.8 | 38.8 |
+
+E2 独立变化使用同一基准人体的 v9 资产（固定脸、姿态、灯光、相机、背景、服装）：
+
+| 变体 | v9 资产 | 身高 (cm) | 估算体重 (kg) | BMI | 胸围 (cm) | 腰围 (cm) | 臀围 (cm) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 基准 `slim` | `base` | 165.4 | 59.8 | 20.0 | 88.1 | 76.5 | 88.2 |
+| 胸围 +0.6 | `bust_up` | 165.4 | 63.0 | 21.0 | 98.6 | 76.5 | 88.2 |
+| 腰围 +0.6 | `waist_up` | 165.4 | 60.9 | 20.6 | 88.3 | 82.5 | 88.2 |
+| 臀围 +0.6 | `hip_up` | 165.4 | 62.1 | 20.7 | 88.1 | 76.7 | 99.6 |
+
+**原始人物图片（真实离线渲染资产，非本轮 API 生成）：**
+
+![input person slim front](img/cloud/input_person_slim_front.webp)
+![input person pear front](img/cloud/input_person_pear_front.webp)
+![input person full front](img/cloud/input_person_full_front.webp)
+![input person bust up](img/cloud/input_person_bust_up_front.webp)
+![input person waist up](img/cloud/input_person_waist_up_front.webp)
+![input person hip up](img/cloud/input_person_hip_up_front.webp)
+![input person side](img/cloud/input_person_slim_side.webp)
+![input person back](img/cloud/input_person_slim_back.webp)
+
+#### 10.4.2 三类服装（及 E4 真实/场景服装）
+
+均使用仓库已有合法实验资产（来源与许可见 `project/frontend/public/tryon-test/ATTRIBUTION.md`，均为 Wikimedia Commons 测试图；不是本轮新下载，也不是真实用户隐私照片）：
+
+| 类别 | 本轮使用的文件 | 说明 | ClothType |
+|---|---|---|---|
+| 白色紧身 T 恤（替代：白色印花短袖） | `tee-drop.jpg`（960×960，白色短袖 T 恤，胸前/袖口有灰色印花） | 仓库现有测试资产中白色 T 恤；并非纯白无印花紧身款，印花位置可能影响对照判断，如实标注 | `tops` |
+| 蓝色牛仔裤 | `jeans.jpg`（435×650，平铺在浅色地毯上的蓝色牛仔裤） | 非白底真实平铺照片 | `bottoms` |
+| 连衣裙 | `dress-floral.jpg`（960×960，白底彩色印花无袖连衣裙） | 白底商品图风格 | `dresses` |
+| E4 真实照片连衣裙 | `dress.jpg`（960×1280，红背景模特身上的黑色亮片吊带长裙） | 真实场景照片（含背景、首饰） | `dresses` |
+| E4 针织衫 | `sweater.jpg`（696×506，木地板上折叠的灰色针织衫） | 真实衣橱折叠照，非白底 | `tops` |
+| E4 街拍长裤 | `trousers.jpg`（960×1192，街头模特穿卡其色长裤的低角度街拍） | 复杂背景与穿着状态实拍 | `bottoms` |
+| E4 卡其长裤平铺 | `pants-khaki.jpg`（800×1200，白底卡其色工装阔腿裤平铺） | 平铺商品图 | `bottoms` |
+| E4 多件搭配 | `tee-drop.jpg` + `pants-khaki.jpg` | 阿里云 `TryonType=multitryon` 一次请求传 2 张商品图 | 不指定 `ClothType`（自动识别） |
+
+**原始服装图片：**
+
+![input garment tee](img/cloud/input_garment_tee.webp)
+![input garment jeans](img/cloud/input_garment_jeans.webp)
+![input garment dress](img/cloud/input_garment_dress.webp)
+![input garment real dress](img/cloud/input_garment_real_dress.webp)
+![input garment sweater](img/cloud/input_garment_sweater.webp)
+![input garment trousers](img/cloud/input_garment_trousers.webp)
+![input garment khaki](img/cloud/input_garment_khaki.webp)
+![input garment multi 1](img/cloud/input_garment_multi_tee_khaki.webp)
+![input garment multi 2](img/cloud/input_garment_multi_tee_khaki_1.webp)
+
+### 10.5 Phase C：两个平台公平对照（阿里云有结果，可灵无结果）
+
+> 以下所有输出图均来自阿里云 `AiTryOn` 真实 API 调用并已下载到 `out/aliyun/`；每个 `*_compare.webp` 从左到右为「输入人物 → 输入服装（多件时并列）→ 阿里云输出」。**可灵在所有组均无生成结果（Phase A 即被 1102 拒绝，未提交后续任务），本报告不伪造其图片。**
+
+#### E1：三种身材 × 三种服装（9 张）
+
+**总览（3 行 = slim / pear / full；3 列 = tee / jeans / dress）：**
+
+![E1 overview](img/cloud/e1_overview.webp)
+
+逐组「人物 + 服装 + 输出」对照：
+
+![E1 slim tee](img/cloud/e1_slim_tee_compare.webp)
+![E1 slim jeans](img/cloud/e1_slim_jeans_compare.webp)
+![E1 slim dress](img/cloud/e1_slim_dress_compare.webp)
+![E1 pear tee](img/cloud/e1_pear_tee_compare.webp)
+![E1 pear jeans](img/cloud/e1_pear_jeans_compare.webp)
+![E1 pear dress](img/cloud/e1_pear_dress_compare.webp)
+![E1 full tee](img/cloud/e1_full_tee_compare.webp)
+![E1 full jeans](img/cloud/e1_full_jeans_compare.webp)
+![E1 full dress](img/cloud/e1_full_dress_compare.webp)
+
+**逐项观察（只看真实输出）：**
+
+| 组合 | 输出 ID | 耗时 | 观察 |
+|---|---|---:|---|
+| slim + tee | `E1_slim_tee` | 15.26 s | 脸/发型保留；白色印花 T 恤贴合、有自然褶皱；身体较纤细，腰臀轮廓与 slim 基准接近 |
+| slim + jeans | `E1_slim_jeans` | 13.40 s | 输出为正面，牛仔裤腰头/门襟/水洗纹理自然；人物体型偏瘦，未见悬浮/破洞 |
+| slim + dress | `E1_slim_dress` | 14.06 s | 输出为长款及踝印花连衣裙，印花颜色保留；与输入白底商品图相比裙长被拉长、裙摆更宽大 |
+| pear + tee | `E1_pear_tee` | 20.34 s | 脸保留；上衣贴合，身体较基准略丰满但梨型“臀宽”在 T 恤下不够明显，视觉体型比输入 pear 更接近平均 |
+| pear + jeans | `E1_pear_jeans`（首次 21.84 s；重试 `_retry1` 13.92 s） | 21.84 / 13.92 s | **视角错误**：输入为正面，首次与重试输出均为背面；重试未纠正，报告主图保留首次背面结果，详见 10.7 失败案例 |
+| pear + dress | `E1_pear_dress` | 12.34 s | 印花与配色保留，长裙贴合；与 slim 同款输入相比裙长/裙围不同，说明模型会随身体重绘版型 |
+| full + tee | `E1_full_tee` | 21.15 s | 脸保留；但输入 apple 的较丰满腰腹在输出中被明显收窄，整体接近 slim/pear 的标准模特身材，**身材保真弱** |
+| full + jeans | selected `E1_full_jeans_retry1`（首次 14.28 s 为背面；重试 12.76 s） | 14.28 / 12.76 s | 重试恢复正面；牛仔裤纹理自然，臀围视觉上略宽于 slim 但仍被平均化；首次背面结果见失败案例 |
+| full + dress | `E1_full_dress` | 13.77 s | 输入印花裙在 full 输出中变成及膝短裙（slim/pear 输出为及踝长裙），**版型/裙长被改变**；颜色保留 |
+
+#### E2：固定其他参数，分别改变胸围 / 腰围 / 臀围（与基准对照，4 张）
+
+![E2 overview](img/cloud/e2_overview.webp)
+
+![E2 slim tee](img/cloud/e2_slim_tee_compare.webp)
+![E2 bust up tee](img/cloud/e2_bust_up_tee_compare.webp)
+![E2 waist up tee](img/cloud/e2_waist_up_tee_compare.webp)
+![E2 hip up tee](img/cloud/e2_hip_up_tee_compare.webp)
+
+| 变体 | 选用输出 | 耗时 | 观察 |
+|---|---|---:|---|
+| 基准 slim | `E2_slim_tee` | 13.65 s | 正面；胸腰臀轮廓偏纤细 |
+| 胸围 +0.6 | `E2_bust_up_tee_retry1`（首次 21.34 s 变背面；重试 12.42 s） | 21.34 / 12.42 s | 重试恢复正面；胸部视觉上仅有轻微起伏，与输入 98.6 cm 胸围相比差异被明显压缩，不能确认胸围参数被保留 |
+| 腰围 +0.6 | `E2_waist_up_tee` | 13.78 s | 正面；腰腹略显宽松/略宽，但与基准的差异较小，无法稳定区分 |
+| 臀围 +0.6 | `E2_hip_up_tee` | 12.71 s | 正面；臀腿略宽，但整体仍接近同一标准身材；视觉差异小于输入参数差异 |
+
+#### E3：同一人物、同一服装的正面 / 侧面 / 背面（3 张）
+
+![E3 overview](img/cloud/e3_overview.webp)
+
+![E3 front tee](img/cloud/e3_front_tee_compare.webp)
+![E3 side tee](img/cloud/e3_side_tee_compare.webp)
+![E3 back tee](img/cloud/e3_back_tee_compare.webp)
+
+| 视角 | 选用输出 | 耗时 | 观察 |
+|---|---|---:|---|
+| 正面 | `E3_front_tee` | 21.83 s | 正面，脸/服装正面印花正常，贴合自然 |
+| 侧面 | `E3_side_tee_retry1`（首次 13.20 s 变背面；重试 12.99 s） | 13.20 / 12.99 s | 重试恢复侧面；侧面轮廓与 T 恤贴合并无悬浮，但脸部与姿势有轻微重绘；首次输出为背面，见失败案例 |
+| 背面 | `E3_back_tee` | 12.87 s | 背面，马尾/后颈正常；正面 T 恤印花被复制到后背上（输入商品图只有正面/袖口印花），属于**衣物图案保真问题** |
+
+#### E4：真实衣橱照片及多件服装搭配（5 张）
+
+![E4 overview](img/cloud/e4_overview.webp)
+
+![E4 real dress](img/cloud/e4_real_dress_compare.webp)
+![E4 sweater](img/cloud/e4_sweater_compare.webp)
+![E4 trousers](img/cloud/e4_trousers_compare.webp)
+![E4 khaki](img/cloud/e4_khaki_compare.webp)
+![E4 multi tee khaki](img/cloud/e4_multi_tee_khaki_compare.webp)
+
+| 用例 | 选用输出 | 耗时 | 观察 |
+|---|---|---:|---|
+| 真实照片黑色亮片吊带裙 (`dress.jpg`) | `E4_real_dress` | 17.26 s | 复杂红背景/首饰图仍能提取出黑色亮片长裙并贴合身体；吊带、亮片纹理保留较好，背景被替换为干净摄影棚，未见异常裸露/穿模 |
+| 折叠灰色针织衫 (`sweater.jpg`) | `E4_sweater` | 13.10 s | 折叠衣物的针织纹理/领口被还原，宽松长袖贴合自然；裤子自动变成更紧、更干净的蓝色牛仔裤（输入人物原有牛仔裤纹理被改变） |
+| 街拍卡其长裤 (`trousers.jpg`) | `E4_trousers`（首次 12.74 s，背面）；重试 `_retry1` 20.87 s，正面 | 12.74 / 20.87 s | **失败/不稳定**：首次输出正面输入却变成背面；重试恢复正面但凭空生成黑色皮鞋（原输入人物赤脚），裤型/裤腰细节也被重绘。该用例不满足“不得改变衣物版型/凭空添加物品”的要求 |
+| 卡其工装阔腿裤平铺 (`pants-khaki.jpg`) | `E4_khaki` | 14.23 s | 卡其色、腰带袢、褶、侧袋等细节保留较好，高腰阔腿版型贴合自然；未见明显悬浮 |
+| 多件搭配：白色印花 T 恤 + 卡其阔腿裤 | `E4_multi_tee_khaki`（`TryonType=multitryon`，两张商品图） | 18.64 s | 单次请求成功同时换上 T 恤和卡其裤，整体自然；袖子印花位置/大小略有变化。验证了阿里云同步多件搭配接口可用（文档称标准版最多 2 张商品图、最多 6 件，本轮实际用 2 张图 2 件服装） |
+
+#### E5：相同输入重复生成，检查稳定性（3 张）
+
+![E5 compare](img/cloud/e5_compare.webp)
+
+输入均为 `slim_front` + `tee-drop.jpg`，与 E1/E2/E3 正面使用完全相同的公共 URL。
+
+| 重复 | 输出 ID | 耗时 | 输出视角 | 与 repeat1 的平均绝对像素差（RGB，/255） |
+|---|---|---:|---|---|
+| 第 1 次 | `E5_repeat1` | 13.10 s | 正面 | — |
+| 第 2 次 | `E5_repeat2` | 12.73 s | 正面 | 5.34 / 4.32 / 3.93 |
+| 第 3 次 | `E5_repeat3` | 15.31 s | **背面（视角改变）** | 5.37 / 5.07 / 5.04 |
+
+- 3 次重复中 2 次正面、1 次背面，**相同输入并不能保证相同视角**；即便同为正面（repeat1 vs repeat2），脸型、T 恤褶皱、身体轮廓仍有可见差异（平均绝对像素差约 4–5/255）。
+- 同一输入 `slim_front` + `tee-drop.jpg` 在 E1/E2/E3/E5 共生成 6 次（`E1_slim_tee`、`E2_slim_tee`、`E3_front_tee`、`E5_repeat1–3`），输出之间的平均绝对像素差约 2.5–10.6/255，说明结果存在明显的随机重绘，不是确定性输出。
+
+### 10.6 核心验收指标对照（仅阿里云有图；可灵无图不评分）
+
+| 验收指标 | 阿里云实测观察 | 证据/说明 |
+|---|---|---|
+| 人脸是否保持一致 | ⚠️ Phase A 输出为背面，无法判断；其余正面输出基本保留（同一张 Rocketbox rb01 脸、金发、马尾/发髻大致一致）；但眼睛颜色从输入偏琥珀色变成偏灰，皮肤更光滑、脸型略有美化，不同调用之间发髻/马尾和表情会有小变化 | 见所有对比图；E5 三次正/背面输出；Phase A 为背面 |
+| 胸腰臀变化是否被保留 | ❌ 弱。输入 slim/pear/full 的围度差在输出中被压缩，full 腰腹被收窄，E2 的胸/腰/臀 +0.6 变化在视觉上很难稳定区分 | E1 九图、E2 四图；第 10.5 节逐项说明 |
+| 是否擅自将不同人物改成统一标准身材 | ⚠️ 有明显向统一标准身材靠拢的趋势，尤其在 full/apple 与 E2 的三个变体上；脸保持同一人但身体轮廓部分被平均化 | E1_full_tee、E2 四图；不排除模型内部先验导致 |
+| 衣服是否真正贴合 | ✅ 多数成功输出贴合自然，尤其是 T 恤、牛仔裤、针织衫、连衣裙、真实黑裙；衣领、袖口、裤腰无悬浮 | E1_slim_tee/jeans、E4_real_dress/sweater/khaki/multi |
+| 是否存在悬浮、破洞、异常裸露或穿模 | ✅ 成功输出未见明显悬浮/破洞/异常裸露/穿模；但 E4_trousers_retry1 凭空生成黑色皮鞋，属于衣物配件幻觉 | 见 10.7 失败案例 |
+| 衣服颜色、图案、版型是否被改变 | ❌ 有改变：同款印花连衣裙在 slim/pear 输出为及踝长裙、full 输出为及膝短裙；背面 T 恤被复制正面印花；牛仔裤腰头/版型与输入平铺图不完全一致；卡其裤细节保留较好；毛衣纹理保留较好 | E1_slim_dress / E1_full_dress、E3_back_tee、E4_trousers_retry1 |
+| 棉布和牛仔材质是否自然 | ✅ 棉质 T 恤有自然褶皱与哑光；牛仔斜纹/车线/水洗纹理自然；针织衫有针织纹理；黑色亮片裙有亮片质感 | E1/E4 全分辨率输出 |
+| 是否支持真实衣橱照片 | ✅ 支持非白底、复杂背景、折叠/平铺/穿着照片；但输入街拍长裤时重试产生原图不存在的鞋 | E4 五图 |
+| 正面、侧面、背面是否一致 | ⚠️ 单次视图匹配时，同一人物/服装的正面、侧面、背面观感基本一致；但模型会随机翻转视角（25 次计划调用 7 次视角错误，含 Phase A；30 次总调用 8 次错误），需要多次生成/人工挑选 | E3 三图、E5、Phase A、10.7 |
+| 单张生成耗时及费用 | 阿里云同步 1K：12.34–21.84 s，均值 15.35 s（中位数 13.85 s）；免费额度内 0 元，30/30 用完；刊例价 1K ¥0.4/张 | 台账见 10.7；可灵无成功耗时，刊例价 32 Units/$0.112 每张 1K |
+
+#### 视觉身材保真 vs 真实物理尺寸保真（必须分开看）
+
+- 本报告只做了**二维图像视觉轮廓对照**：例如对输出图计算高归一化的肩/胸/腰/臀/大腿水平轮廓宽度（`out/silhouette_measurements.json`），该测量受衣服宽松度、手臂姿势、背景分割阈值影响，误差很大，**不是人体测量**。
+- 输入参数是 Anny 参数化模型 + clad-body 的**模型内测量值**（且体重为体积估算）；输出是扩散模型生成的 RGB 图片，没有三维几何和标尺。
+- 因此**不能**凭这些二维输出宣称“胸腰臀尺寸完全准确”，更**不能**据此做真实尺码预测；只能说“视觉上是否保留体型差异”。本轮观察是：视觉保真中等偏弱，存在向标准身材回归。
+- 同样，E1 的“三种身材”来自 v9 已验证资产（`base`/`pear`/`apple`），并非本轮重新生成人体；`full` 使用 apple 资产作为“丰满”代表，其 BMI 22.1 属于正常范围上限而非夸张肥胖，报告如实使用。
+
+### 10.7 失败案例、异常与重试（含 5 张预留额度）
+
+本轮阿里云计划 25 张（Phase A 1 + E1–E5 24），实际使用 **30 张**：24 张 E1–E5 全部执行成功，但其中 6 张出现视角翻转（含 Phase A 共 7 张），对其中的 5 张使用了预留的 5 张重试额度；最终 **30/30 用完，剩余免费额度 0**。
+
+| 用例 | 首次问题 | 是否重试 | 重试结果 | 是否计入结果 |
+|---|---|---|---|---|
+| `Phase A` | 输入正面，首次输出变成背面 | 未重试（保持每个平台 Phase A 最多 1 次真实生图） | — | 作为连通性结果保留，同时标注视角异常 |
+| `E2_bust_up_tee` | 输入正面，首次输出变成背面 | 1 次（12.42 s） | ✅ 恢复正面，输出正常 | 主报告采用 `_retry1` |
+| `E3_side_tee` | 输入右侧面，首次输出变成背面 | 1 次（12.99 s） | ✅ 恢复侧面，输出正常 | 主报告采用 `_retry1` |
+| `E1_full_jeans` | 输入正面，首次输出变成背面 | 1 次（12.76 s） | ✅ 恢复正面，输出正常 | 主报告采用 `_retry1` |
+| `E1_pear_jeans` | 输入正面，首次输出变成背面 | 1 次（13.92 s） | ❌ 重试仍然背面，未纠正 | 主报告保留首次背面结果并标注失败 |
+| `E4_trousers` | 输入正面，首次输出变成背面 | 1 次（20.87 s） | ⚠️ 恢复正面，但凭空生成黑色皮鞋、裤型细节改变 | 主报告保留首次结果，并展示重试失败证据 |
+| `E5_repeat3` | 与 repeat1/2 相同输入，第 3 次输出变成背面 | 未重试（额度已用尽 30/30） | — | 作为 E5 不稳定证据保留 |
+
+**失败记录补充**：Phase A 背面输出见 10.3 `phase_a_compare.webp`；E1_pear_jeans 首次与重试均为背面；E4_trousers 重试正面但凭空生成黑色皮鞋。
+
+**失败/异常图片（真实 API 输出，仅用于记录问题，不当作成功结果）：**
+
+![failed E2 bust first](img/cloud/failed_e2_bust_up_first_attempt.webp)
+![failed E3 side first](img/cloud/failed_e3_side_first_attempt.webp)
+![failed E1 full jeans first](img/cloud/failed_e1_full_jeans_first_attempt.webp)
+![failed E1 pear jeans first](img/cloud/failed_e1_pear_jeans_first_attempt.webp)
+![failed E1 pear jeans retry still back](img/cloud/failed_e1_pear_jeans_retry1_still_back.webp)
+![failed E4 trousers first](img/cloud/failed_e4_trousers_first_attempt.webp)
+![failed E4 trousers retry shoes](img/cloud/failed_e4_trousers_retry1_invented_shoes.webp)
+![failed E5 repeat3 view flip](img/cloud/failed_e5_repeat3_view_flip.webp)
+
+其它异常/限制：
+- **可灵 Phase A 失败**：HTTP 429 / `code=1102 Account balance not enough`；未创建任务，无输出图，未扣费。按“付费预算 0、不得自动充值”的要求停止，不重试。
+- **阿里云免费额度已用尽**：30 张全部消耗（每次响应 `ProcessedImageCount=1`）。官方说明用完默认会转按量付费（除非控制台开启「用完即停」）；本轮调用均带 `x-iop-trial: true` 且未购买付费包，**后续任何重试前请先在 Aidge 控制台检查额度与「用完即停」开关**。
+- **图片 URL 临时性**：阿里云返回的 `ImageUrl` 是带签名的 OSS 临时链接（`Expires` 参数），可灵输出图也会 30 天清理；本报告所有结果已在本轮立即下载保存为本地 PNG/WebP，未把临时 URL 当长期资源。
+- **可灵多件限制**：可灵文档的创建请求要求 `contents` 恰好 1 张 `product_image` + 1 张 `person_image`，不支持阿里云 `multitryon` 同等的单次多件服装搭配；即使有额度，E4_multi 也需拆成多次或换接口，不能直接与阿里云单次结果等同比较。
+- **真实衣橱照片范围**：本轮 E4 使用的是仓库已有的公开 Wikimedia Commons 测试图（含复杂背景/平铺/街拍/折叠图），不是用户私密照片；真实用户隐私照片未上传任何外部服务。
+
+### 10.8 调用额度台账（防重复扣费）
+
+台账文件：工作区 `out/call_ledger.jsonl`（每次提交与结果都记录时间、平台、实验 ID、HTTP 状态、耗时、`UsageMap`；不记录密钥），脱敏副本与原始结果 JSON 随报告保存在 `reports/tryon-direction/cloud-data/`（`call_ledger.jsonl`、`results.jsonl`、`phase_a_aliyun.json`、`phase_a_kling.json`、`silhouette_measurements.json`）。汇总：
+
+| 平台 | 阶段 | 提交次数 | 成功生成 | 失败/无图 | 免费额度消耗 | 备注 |
+|---|---|---:|---:|---:|---|---|
+| 阿里云 | Phase A | 1 | 1 | 0 | 1 张 | `RequestId=01A29855-6F4C-5BC7-AF07-E66473D68F1A` |
+| 阿里云 | E1 | 9（+1 重试） | 9 | 0 | 9 张 | 其中 `E1_full_jeans` 重试选用；`E1_pear_jeans` 重试不采用 |
+| 阿里云 | E2 | 4（+1 重试） | 4 | 0 | 4 张 | `E2_bust_up_tee` 重试后采用 |
+| 阿里云 | E3 | 3（+1 重试） | 3 | 0 | 3 张 | `E3_side_tee` 重试后采用 |
+| 阿里云 | E4 | 5（+1 重试） | 5 | 0 | 5 张 | `E4_trousers` 重试有鞋幻觉，不采用 |
+| 阿里云 | E5 | 3 | 3 | 0 | 3 张 | `E5_repeat3` 视角翻转，未重试 |
+| **阿里云合计** | — | **30**（含 5 重试） | **30** | 0 | **30/30，剩余 0** | 全部 `Mode=lite, Resolution=1K, Quality=high, x-iop-trial=true`；总耗时 460.44 s |
+| 可灵 | Phase A | 1（创建） | 0 | 1（429/1102） | 0 | 未产生 task_id；未提交 E1–E5；只读查询 `/account/costs`、`/account/billing/balance`、`/account/billing/package` 均返回空/无资源包 |
+| **可灵合计** | — | **1** | **0** | **1** | **0** | 按 0 元预算停止 |
+
+> 说明：阿里云 24 张 E1–E5 计划调用全部成功，但其中 6 张计划结果出现视角翻转，加上 Phase A 1 张共 7 张；5 张预留额度全部用于修复视角/异常（3 张修复为正确视角，1 张仍背面，1 张正面但出现鞋幻觉）。实际为对照挑选后采用的结果与首次失败记录均保留在报告和 `out/aliyun/results.jsonl`，无删除原始失败输出。
+
+### 10.9 最终模型推荐（待用户看图确认后再进入产品集成）
+
+1. **阿里云 Aidge AiTryOn（唯一有真实结果的平台）**：可以作为“云端 AI 虚拟试穿”的候选原型继续评估。优点是换装贴合与材质观感明显好于上一轮离线 Blender 方案，真实照片（黑色亮片裙、折叠针织衫、卡其裤）和单次多件搭配都跑通；缺点是**身材差异保留弱、输出视角会随机翻转（Phase A 首次调用即翻成背面，30 次调用共 8 次）、衣物版型/印花/配件存在幻觉**，且 30 张免费额度已用完。
+2. **可灵 Kling Virtual Try-on**：接口文档与认证方式已核实、读接口可通，但当前账号创建任务返回 `1102 Account balance not enough`，本轮 0 张图，**无法与阿里云做公平视觉对照**；不在本轮推荐排序中。若后续要测，需先确认可用的免费额度/测试额度或由用户另行决定是否使用付费额度（本轮不做）。
+3. **集成前置条件（按用户要求）**：
+   - 由用户查看本报告真实图片并确认选择哪个模型后，再开始正式产品集成；
+   - 目前仅完成独立实验脚本（`research/v11-cloud-tryon/scripts/`），**未修改正式网站后端业务逻辑、未接入用户功能、未恢复旧版实时三维试穿、`TRYON_ENABLED` 仍为 `false`**；
+   - 不做真实尺码预测宣传；如进入产品，需要把“视觉轮廓保真”和“实际尺寸”分开表述，并保留用户确认环节。
