@@ -1,0 +1,153 @@
+{
+  "note": "Controlled experiment matrix for future Anny/photo-based body modeling. Parameter increments are for geometric sensitivity testing only; not a claim of real population measurements.",
+  "target_range_hint": "Chinese/Japanese/Korean adult female height roughly 150-170 cm per public standards/survey summaries; body circumferences should be set per user/measured data rather than a synthetic average.",
+  "experiments": [
+    {
+      "id": "M1_same_height_weight_diff_whr",
+      "factor": "same height & weight, different bust/waist/hip ratio",
+      "cases": [
+        {
+          "id": "M1_a",
+          "height_cm": 160,
+          "weight_kg": 55,
+          "bust": "84",
+          "waist": "66",
+          "hip": "90",
+          "expected": "hourglass-like (WHR lower)"
+        },
+        {
+          "id": "M1_b",
+          "height_cm": 160,
+          "weight_kg": 55,
+          "bust": "84",
+          "waist": "76",
+          "hip": "90",
+          "expected": "rectangular/straight"
+        },
+        {
+          "id": "M1_c",
+          "height_cm": 160,
+          "weight_kg": 55,
+          "bust": "84",
+          "waist": "70",
+          "hip": "98",
+          "expected": "pear"
+        }
+      ]
+    },
+    {
+      "id": "M2_same_circs_diff_height",
+      "factor": "same bust/waist/hip, different height",
+      "cases": [
+        {
+          "height_cm": 152,
+          "bust": 84,
+          "waist": 70,
+          "hip": 90
+        },
+        {
+          "height_cm": 160,
+          "bust": 84,
+          "waist": 70,
+          "hip": 90
+        },
+        {
+          "height_cm": 168,
+          "bust": 84,
+          "waist": 70,
+          "hip": 90
+        }
+      ]
+    },
+    {
+      "id": "M3_same_height_diff_leg_torso",
+      "factor": "same height/circs, different leg vs torso proportion",
+      "cases": [
+        {
+          "height_cm": 160,
+          "leg_ratio": "short_torso_long_legs"
+        },
+        {
+          "height_cm": 160,
+          "leg_ratio": "mid"
+        },
+        {
+          "height_cm": 160,
+          "leg_ratio": "long_torso_short_legs"
+        }
+      ]
+    },
+    {
+      "id": "M4_same_waist_diff_shoulder_hip",
+      "factor": "same waist, different shoulder/hip width",
+      "cases": [
+        {
+          "waist": 72,
+          "shoulder": "narrow",
+          "hip": "narrow"
+        },
+        {
+          "waist": 72,
+          "shoulder": "wide",
+          "hip": "narrow"
+        },
+        {
+          "waist": 72,
+          "shoulder": "narrow",
+          "hip": "wide"
+        },
+        {
+          "waist": 72,
+          "shoulder": "wide",
+          "hip": "wide"
+        }
+      ]
+    },
+    {
+      "id": "M5_independent_bust_waist_hip",
+      "factor": "bust, waist, hip independently varied",
+      "cases": [
+        {
+          "id": "base"
+        },
+        {
+          "id": "bust+",
+          "bust_delta": "+6cm"
+        },
+        {
+          "id": "waist+",
+          "waist_delta": "+6cm"
+        },
+        {
+          "id": "hip+",
+          "hip_delta": "+6cm"
+        }
+      ]
+    },
+    {
+      "id": "M6_same_front_width_diff_depth",
+      "factor": "same front silhouette width, different anteroposterior thickness",
+      "cases": [
+        {
+          "id": "shallow",
+          "depth_factor": "-"
+        },
+        {
+          "id": "deep",
+          "depth_factor": "+"
+        }
+      ]
+    },
+    {
+      "id": "M7_five_body_types",
+      "factor": "apple/pear/hourglass/rectangle/inverted under fixed height/weight/clothing",
+      "cases": [
+        "apple",
+        "pear",
+        "hourglass",
+        "rectangle",
+        "inverted"
+      ]
+    }
+  ]
+}

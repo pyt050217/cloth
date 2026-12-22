@@ -1,0 +1,87 @@
+{
+  "gb_t_10000_2023": {
+    "title": "GB/T 10000-2023 中国成年人人体尺寸",
+    "status": "现行",
+    "issue": "2023-08-06",
+    "implement": "2024-03-01",
+    "replaced": "GB/T 10000-1988、GB/T 13547-1992",
+    "source": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p1=0&p.p2=GB%2FT%2010000&p.p90=circulation_date&p.p91=desc",
+    "note": "官方标准信息公共服务平台查询；标准正文未公开可下载，统计数值未在官方摘要页列出；商业使用需遵守标准版权与采购授权",
+    "sample": "官方摘要页未列样本量；标准正文受版权保护，未获取全文统计表；样本量与抽样方法需购买/查阅正式标准确认，不编造数值",
+    "drafting": "全国人类工效学标准化技术委员会（SAC/TC 7）归口，中国标准化与信息分类编码所主要起草"
+  },
+  "gb_t_1335_2_2008": {
+    "title": "GB/T 1335.2-2008 服装号型 女子",
+    "status": "现行",
+    "issue": "2008-12-31",
+    "implement": "2009-08-01",
+    "source": "https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p1=0&p.p2=GB%2FT%201335.2-2008&p.p90=circulation_date&p.p91=desc",
+    "note": "中国服装号型女子标准（用于号型标注，不等同于最新人体测量分布数据库）"
+  },
+  "size_korea": {
+    "title": "Size Korea 第8次韩国人人体尺寸调查（2020–2024）",
+    "period": "2020-09-07 ~ 2024-11-15 (分5年度；1~2年度20-69岁，3年度70-84岁，4年度7-19岁，5年度轮椅使用者)",
+    "sample": "1~2年度男2,319 + 女2,773 = 5,092人；3年度1,015人；5年度338人",
+    "measurements": "直接测量137项（1~2年度），3D全身体型扫描",
+    "data": "8次3D标准人体形状 OBJ/PLY/STL 可从官网下载；需登录/同意使用条款；允许研发和产品设计，禁止转售给其他机构、个人",
+    "source": "https://sizekorea.kr/",
+    "license": "官网数据使用同意条款：必须注明来源；不得向其他法人/团体/个人出售；允许盈利/非盈利/研究/开发用途；接受主管部门调查"
+  },
+  "aist_1991_92": {
+    "title": "AIST 人体寸法データベース 1991-92（日本产业技术综合研究所）",
+    "year": "1991-1992",
+    "sample": "青年层18-29岁 男217名、女204名；高龄层60岁以上 男50名、女50名；合计521名",
+    "data": "人体寸法、姿势等；1997-98另有后续版本",
+    "download": "统计量网页公开免申请；含个人数据Excel需向AIST公开数据负责人邮件申请，提交姓名/所属/用途等并签署使用同意书",
+    "source": "https://www.airc.aist.go.jp/dhrt/91-92/index.html",
+    "license": "申请制使用同意书；未核实商业条款",
+    "measurements": "男性251项、女性254项，含头/高/长/宽/矢状径/周径/皮脂厚/坐高/手/足/体重等",
+    "age": "青年18-29岁，高龄60岁以上",
+    "region": "日本（青年为东京都某专门学校学生，高龄为茨城筑波周边）",
+    "method": "Martin式人体计测；男性1991年7-8月、女性1992年7-8月；左右项目测右侧",
+    "commercial_ok": "未确认（不得预设）"
+  },
+  "sizechina": {
+    "title": "SizeChina 3D head/face anthropometric database (PolyU)",
+    "year": "2004-2008 研究项目",
+    "sample": "约2,000名中国成人头面部高分辨率3D扫描（六省：广州/杭州/兰州/重庆/北京/沈阳）；WDO项目页称3D档案含1,700+个人扫描",
+    "coverage": "头面部为主，不是全身人体测量",
+    "source": "https://wdo.org/site-project/sizechina/",
+    "license": "PolyU/SizeChina 许可，非开源；商业使用需向PolyU申请授权；仅作头部参考，不能替代全身体型"
+  },
+  "ansur_ii": {
+    "title": "ANSUR II (Anthropometric Survey of US Army Personnel, 2010-2012)",
+    "year": "2012 published; publicly available 2017",
+    "sample": "6,068名美国军人（男4,082、女1,986）",
+    "measurements": "93项",
+    "license": "Penn State OPEN Design Lab 公开发布；具体再分发/商用条款需查其页面；仅作欧美/军事人群国际对照，不适用于亚洲女性",
+    "source": "https://www.openlab.psu.edu/ansur2/"
+  },
+  "caesar": {
+    "title": "CAESAR (Civilian American and European Surface Anthropometry Resource, 1998-2000)",
+    "year": "1998-2000",
+    "sample": "约2,400名北美与欧洲平民成人；3D全身扫描+测量",
+    "data": "3D scans; commercial dataset",
+    "license": "SAE International J3087/CAESAR license (commercial paid); not open/public domain; Western populations only",
+    "source": "https://www.sae.org/standards/content/j3087/"
+  },
+  "aist_1997_98": {
+    "title": "AIST人体寸法データベース 1997-98",
+    "year": "1997-05-06 ~ 1998-04-28",
+    "sample": "青年19-29岁 男110、女107；60岁以上 男51、女50；合计318名",
+    "measurements": "49项人体尺寸+9项属性",
+    "download": "统计量网页公开免申请；个人数据Excel需申请",
+    "source": "https://www.airc.aist.go.jp/dhrt/97-98/index.html",
+    "license": "申请制",
+    "commercial_ok": "未确认"
+  },
+  "aist_hql_2003": {
+    "title": "AIST/HQL人体寸法・形状データベース2003",
+    "sample": "97名（男49、女48）",
+    "measurements": "91项人体尺寸；点群数据、21个标志点坐标、体表面多边形、躯干部同源模型",
+    "download": "需向AIST申请",
+    "source": "https://www.airc.aist.go.jp/dhrt/dhdb.html",
+    "license": "申请制",
+    "commercial_ok": "未确认"
+  }
+}

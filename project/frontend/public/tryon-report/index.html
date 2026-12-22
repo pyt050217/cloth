@@ -1017,6 +1017,161 @@
 <li>未宣称二维轮廓或文字参数为精确三围测量；未宣称 Nano Banana 支持遮罩或严格局部编辑。</li>
 <li>下一步：由负责人审阅本条无需付费的调研与本地预处理结果，批准后再按 15.8 的 4 次最小矩阵执行（或不批准、调整方案/预算）。</li>
 </ul>
+
+<h2 id="section16">16. 面向亚洲女性的照片驱动参数化三维人体建模技术调研（2026-12-22）</h2>
+<blockquote>本轮为<strong>技术调研与无需付费的本地验证</strong>阶段，不批准上一轮拟议的 A/A/B/B 四次付费生图实验。最终产品继续采用 <strong>Nano Banana 2.1</strong> 做二维虚拟试穿；三维人体建模仅用于：用用户身体参数建立人体几何、从日常照片估计人体形态、支持用户用真实身体参数修正、生成同一人体正面/侧面/背面几何参考、辅助写实个人形象重建、为二维试穿提供身材约束。<strong>不恢复旧版实时三维服装贴合，不继续研究 Cloth Lab、服装网格变形或布料物理仿真。</strong><br />本轮新增付费 API 调用 <strong>0 次</strong>；PiAPI 余额保持 <strong>$3.171</strong>，剩余集成预算保持 <strong>$0.12</strong>；未安装大型依赖、未下载大型模型权重；未修改生产数据库、未修改正式网站业务逻辑、未推送 main、保持 <code>TRYON_ENABLED = false</code>。工作区：<code>~/workspace/ai-wardrobe/research/v15-asia-body/</code>。</blockquote>
+
+<h3>16.1 结论先行</h3>
+<div class="table-wrap"><table><thead><tr><th>问题</th><th>本轮核实结论</th></tr></thead><tbody>
+<tr><td>现有 Anny 是否适合作为亚洲女性底层几何？</td><td><strong>有条件保留，需重新标定。</strong>Anny 0.6.2 代码 Apache-2.0、内置 MPFB2 数据 CC0-1.0，可商用；有 11 个 phenotype + 254 个 local-change（含 20 个 <code>measure-*</code>），可独立控制身高、胸围、腰围、臀围、肩宽、大腿围、躯干纵横深度、腿部高度等，且 Anny 是 PyTorch 可微模型，本地演示用 autograd 拟合目标身高/腰围 30 步 CPU 约 14 s。但<strong>现有 v9 代码只启用了默认 6 个 phenotype（gender/age/muscle/weight/height/proportions），未用 asian/caucasian/african、cupsize、firmness 等 5 个已支持参数；且 v9 的“五身材”只是手工 local-change 系数组合，不是亚洲人体测量标定。</strong></td></tr>
+<tr><td>最合适的参数化人体模型？</td><td>从<strong>产品商用授权</strong>看，SMPL-X 明确禁止商用（需 Meshcapade 商业授权）；SMPL-Model 学术非商用、SMPL-Body 为 CC BY 4.0（需单独核实模型/软件边界）；STAR 需注册且商用条款未核实；MakeHuman/MPFB 源码 GPL/AGPL 仅适合离线资产；<strong>Anny 是当前唯一代码/核心数据均允许商用且可微、参数可解释的候选</strong>。因此推荐路线 A（用亚洲人体数据重新标定 Anny）为主；路线 B（SMPL/SMPL-X + 亚洲数据）受授权与亚洲标定成本限制，不作为首选。</td></tr>
+<tr><td>照片估计人体形态是否可直接用？</td><td>SHAPY/HMR/SMPLer-X 可估计 SMPL(‑X) 形态参数但依赖非商用模型权重，且宽松衣物、遮挡、拍摄角度和透视会显著影响估计；PIFuHD/ICON/ECON 主要恢复“穿衣后的外部表面”，<strong>不是</strong>裸体形态或真实人体尺寸。此类方法更适合作为“待用户确认的初始估计 + 用身高/体重/三围修正”，不能直接当精确测量。</td></tr>
+<tr><td>亚洲人体测量数据可用性？</td><td>GB/T 10000-2023 现行（2023-08-06 发布，2024-03-01 实施，代替 GB/T 10000-1988 与 GB/T 13547-1992），但标准正文受版权保护，官方摘要页未列样本量；Size Korea 第8次（2020–24）公开 8 次 3D 标准人体 OBJ/PLY/STL 与测量数据，使用条款允许研发/产品设计但禁止转售，需注册同意并署名；AIST 1991-92（青年女204、男217；老年女50、男50）与 1997-98（女107/50等，共318人）提供统计量与申请制个体数据，商用条款未确认；SizeChina 仅头面部扫描、商业授权需向 PolyU 申请；ANSUR II（6,068 美军，93 项）与 CAESAR（欧美平民 3D）仅作国际对照，不能当亚洲女性数据。</td></tr>
+<tr><td>亚洲女性测试素材</td><td>Wikimedia Commons 找到可用的成年亚洲女性照片候选（韩国全身棚拍/户外 2 张、上海街头模特群像 1 张、香港半身 1 张），但<strong>没有找到同一人物正面+侧面+背面的合规全身多视角照片集</strong>；不拼接不同人物、不使用未经授权社交媒体照片。缺口如实记录，见 16.7。</td></tr>
+<tr><td>推荐路线</td><td><strong>路线 A：亚洲人体数据重新标定 Anny</strong>（保留唯一人物资产与可微拟合，先实现参数映射/约束优化）；<strong>路线 C：真实照片估计人体形态 + 用户实测参数修正</strong>作为交互式初始化（但须去掉对外部非商用权重的依赖或仅用本地可商用估计器，暂未找到完全合规的现成估计器，需进一步评估）；路线 B/D 暂不推荐做主路线。</td></tr>
+<tr><td>本轮付费调用</td><td><strong>0 次，$0.00</strong>；未自动重试、未充值、未调用其他付费模型。</td></tr>
+</tbody></table></div>
+
+<h3>16.2 亚洲人体测量数据来源调研</h3>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>年份 / 状态</th><th>样本</th><th>年龄 / 地区 / 人群</th><th>测量方法与项目</th><th>3D 网格</th><th>公开下载</th><th>授权 / 商业使用</th></tr></thead><tbody>
+<tr><td><strong>GB/T 10000-2023 中国成年人人体尺寸</strong><br /><a href="https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p1=0&amp;p.p2=GB%2FT%2010000&amp;p.p90=circulation_date&amp;p.p91=desc">官方标准信息</a></td><td>现行；2023-08-06 发布，2024-03-01 实施；代替 GB/T 10000-1988、GB/T 13547-1992（TC7 归口）</td><td>官方摘要页未列样本量（正文未公开下载，不编造）</td><td>中国成年人</td><td>人体尺寸国家标准（测量项目/百分位）</td><td>不提供公开 3D 网格</td><td>仅标准信息与在线预览；正文需购买/授权</td><td>标准正文受版权保护；产品中引用统计值需遵循标准使用规则，不能直接把标准表当成可自由再分发数据</td></tr>
+<tr><td><strong>GB/T 1335.2-2008 服装号型 女子</strong>（<a href="https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p1=0&amp;p.p2=GB%2FT%201335.2-2008&amp;p.p90=circulation_date&amp;p.p91=desc">官方</a>）</td><td>现行；2008-12-31 发布，2009-08-01 实施</td><td>参见标准正文</td><td>中国成年女性服装号型</td><td>服装号型（非三维人体数据库）</td><td>无</td><td>正文需购买</td><td>作为号型编码参考，不等同于全量测量数据库</td></tr>
+<tr><td><strong>Size Korea 第8次韩国人人体尺寸调查</strong><br /><a href="https://sizekorea.kr/">sizekorea.kr</a></td><td>2020–09 至 2024–11（分年度）</td><td>20–69 岁 5,092 人（男2,319、女2,773）；70–84 岁 1,015 人；轮椅使用者 338 人</td><td>韩国 20–69 岁成人为主；分3地区</td><td>直接测量137项（1–2年度）；3D 全身扫描</td><td><strong>8次 3D 标准人体形态 OBJ/PLY/STL 可下载</strong></td><td>官网注册并同意使用条款后可下载结果报告/测量数据/3D标准形态</td><td>同意条款：须注明国家技术标准院来源；<strong>不得向其他法人/团体/个人出售</strong>；允许盈利/非盈利/研究/开发用途；主管部门可调查使用情况。<strong>不能直接用于训练再分发数据本身，但可用于我们内部/产品研发参考与统计校核</strong></td></tr>
+<tr><td><strong>AIST 人体寸法データベース 1991-92</strong><br /><a href="https://www.airc.aist.go.jp/dhrt/91-92/index.html">AIST 官方</a></td><td>1991–1992 测量</td><td>青年 18–29 岁 男217、女204；高龄 60+ 男50、女50（合计521）</td><td>日本：青年为东京都某专门学校学生；高龄为茨城筑波周边成人</td><td>Martin 式计测；男性251项/女性254项；左右测右侧</td><td>无全身3D网格（1997-98无；2003 HQL 有97人表面网格）</td><td>统计量网页免费查看；<strong>含个体值的 Excel 需向 AIST 公开数据负责人邮件申请</strong>（姓名/所属/用途/使用同意书）</td><td>申请制；商业使用条款未确认，需向 AIST 确认，不能预设可商用</td></tr>
+<tr><td><strong>AIST 人体寸法データベース 1997-98 / 2003 HQL</strong><br /><a href="https://www.airc.aist.go.jp/dhrt/dhdb.html">AIST 公开数据列表</a></td><td>1997–98 测量；2003 版 97 名</td><td>1997-98：青年 男110/女107，60+ 男51/女50，共318；2003：男49/女48</td><td>日本成人</td><td>1997-98 49项；2003 91项+点群/标志点/体表多边形/躯干同源模型</td><td>2003 HQL 有体表多边形/躯干同源模型</td><td>统计量公开；个体数据/网格需向 AIST 申请</td><td>申请制；商用条款未确认</td></tr>
+<tr><td><strong>SizeChina</strong>（香港理工大学，Roger Ball）</td><td>2004–2008 项目；WDO 页面称 3D 数字档案 1,700+ 个人扫描</td><td>约 2,000 名中国成人（六省市：广州/杭州/兰州/重庆/北京/沈阳）</td><td>中国成人<strong>头面部</strong>为主</td><td>高分辨率 3D 头/脸扫描与头面部测量</td><td>头面部扫描，不是全身</td><td>非开放数据；商业许可需向 PolyU 申请</td><td>研究/商业均需授权；<strong>不能作为全身人体体型数据</strong></td></tr>
+<tr><td><strong>ANSUR II</strong>（国际对照）<br /><a href="https://www.openlab.psu.edu/ansur2/">Penn State OPEN Design Lab</a></td><td>2010–2012 调查，2017 公开</td><td>6,068 名美军（男4,082、女1,986）</td><td>美国军人，非亚洲女性</td><td>93项人体测量</td><td>无3D扫描（测量数据）</td><td>公开数据（具体条款以官网/文件为准）</td><td>仅作国际/方法对照；不能代表亚洲女性，不能直接拼接均值</td></tr>
+<tr><td><strong>CAESAR</strong>（国际对照）</td><td>1998–2000</td><td>约 2,400 名美国/欧洲平民</td><td>欧美平民</td><td>3D 全身扫描+大量测量</td><td>全身3D扫描</td><td>商业数据集（SAE J3087/CAESAR 许可，付费）</td><td>付费商业授权；不能免费用于本项目；且为欧美人群</td></tr>
+</tbody></table></div>
+<blockquote><strong>数据使用纪律</strong>：不得把不同数据集中的均值直接拼接成一个“虚构标准亚洲女性人体”；不得把群体统计差异当作每位用户的固定特征。Size Korea 3D 标准人体形态只能作为统计校核/坐标参考，若进入训练/再分发需另行核实条款；中国标准 GB/T 10000-2023 正文需合法获取后再引用具体百分位数值。本轮仅核实公开摘要信息，未复制标准正文或数据集内容。</blockquote>
+
+<h3>16.3 参数化人体模型重新筛选</h3>
+<div class="table-wrap"><table><thead><tr><th>模型</th><th>技术原理</th><th>形态参数与控制</th><th>能否用亚洲数据重标定 / 连续拟合</th><th>三视角 / Python·浏览器</th><th>授权（产品使用）</th><th>算力 / 磁盘</th><th>结论</th></tr></thead><tbody>
+<tr><td><strong>Anny</strong>（NAVER，0.6.2；<a href="https://github.com/naver/anny">GitHub</a>；<a href="https://arxiv.org/abs/2511.03589">arXiv:2511.03589</a>）</td><td>基于 MakeHuman/MPFB2 拓扑的 PyTorch 可微人体模型；phenotype 插值 + linear blend shapes + 254 local changes；有 <code>AnnyInverter</code> 从目标网格拟合参数、<code>ShapeDistribution</code></td><td>11 个 phenotype：gender/age/muscle/weight/height/proportions/cupsize/firmness/african/asian/caucasian（默认只启用前 6 个）；254 local changes，含 measure-bust/waist/hips/shoulder/underbust/thigh/calf/upperarm/knee/neck circ、measure-napetowaist/waisttohip/upperleg-height、torso-scale-horiz/depth/vert、hip-scale-horiz/depth、shoulder-dist、torso-vshape 等</td><td>✅ 原生可微，autograd/AnnyInverter 可直接拟合身高+围度；可自定义亚洲人体测量目标损失；无需 retrain 即可用参数约束，也可用数据重新标定 phenotype prior</td><td>同一网格可任意渲染正/侧/背；Python PyTorch CPU 可跑，浏览器需导出 GLB/预渲染或服务端生成</td><td><strong>代码 Apache-2.0；MPFB2 数据 CC0-1.0</strong>（<code>smplx</code> 拓扑与 smpl extras 为非商用，本项目不使用）</td><td>本机实测加载 4.65 s、峰值 RSS 约 383 MB；包 108 MB；CPU 可跑</td><td><strong>✅ 首选底层模型</strong></td></tr>
+<tr><td><strong>SMPL</strong>（Max Planck）</td><td>线性 blend skinning；shape β（通常10维）+ pose θ；关节骨架</td><td>全局体型主成分，无直接“肩宽/胸围/腰围/臀围”语义参数，需从网格测量回归；不能独立指定每个围度</td><td>可用扫描数据拟合并重标定；但需 CAESAR 等西方扫描或自采亚洲 3D 数据，重授权成本高</td><td>可导出多视角；Python 可用，浏览器需转 GLB/后端</td><td>SMPL-Body CC BY 4.0（页面说明）；SMPL-Model 学术非商用、商业需 Meshcapade；有 Max Planck 专利声明；需核实具体组件</td><td>模型小、CPU 可跑；官方模型下载需注册</td><td>⚠️ 授权可谈但有成本；不优先</td></tr>
+<tr><td><strong>SMPL-X</strong></td><td>SMPL 扩展：身体+手+表情</td><td>shape+pose+expression+hand pose；体型同样低维主成分，不直接语义控制三围</td><td>可拟合；亚洲重标定工作量同 SMPL</td><td>同上</td><td><strong>严格非商用科研许可</strong>（“Software Copyright License for non-commercial scientific research purposes”）；商用必须 Meshcapade 授权</td><td>中小；CPU/GPU 视应用</td><td>❌ 未经商业授权不可用于产品</td></tr>
+<tr><td><strong>STAR</strong>（MPI，ECCV 2022）</td><td>SMPL 替代；稀疏/局部 pose-corrective blendshapes；shape-dependent BMI correctives；约 SMPL 20% 参数；增加 10,000 男/女扫描训练；有 gender-neutral</td><td>shape 空间 + pose + BMI 依赖形变；同样未直接暴露中文围度语义</td><td>可拟合；需获得模型和许可并验证亚洲泛化</td><td>支持多视角；Python 可用</td><td>官网要求注册同意许可；商业条款未核实，<strong>不能默认可商用</strong></td><td>模型较 SMPL 更紧凑；权重需下载</td><td>⚠️ 研究候选，待核实授权</td></tr>
+<tr><td><strong>MakeHuman / MPFB</strong></td><td>MakeHuman 资产生态 + MPFB Blender 插件；Anny 的拓扑与数据来源</td><td>MakeHuman targets/local changes 与 Anny 同源；Blender 内可手工调参</td><td>可离线生成参考网格；缺少 Anny 的原生 PyTorch 梯度，自动拟合不如 Anny 方便</td><td>Blender 离线可三视角；运行时建议导出网格，不在浏览器跑 Blender</td><td>MPFB 源码 GPLv3、MakeHuman AGPL；<strong>捆绑资产 CC0</strong>（Anny 已以 CC0 方式打包其 mpfb2 数据）</td><td>Blender 需 CPU/GPU，较重；离线可用</td><td>⚠️ 仅作离线资产/备用，不作运行时产品库</td></tr>
+<tr><td><strong>SCAPE / 其他</strong></td><td>早期身体形状模型（非开源/商业限制）</td><td>—</td><td>—</td><td>—</td><td>不适用</td><td>—</td><td>不选</td></tr>
+</tbody></table></div>
+<figure><img src="img/cloud/s16_anny_official.webp" alt="official Anny teaser" loading="lazy" /></figure>
+<p>官方示例（NAVER Anny <code>docs/figures/anny_teaser.jpg</code>）：展示从婴儿到成人、不同年龄/体型/姿态的连续形态变化，说明 Anny 不是固定标准人体，而是可解释 phenotype/local-change 参数空间。</p>
+<figure><img src="img/cloud/s16_star_official.webp" alt="official STAR teaser" loading="lazy" /></figure>
+<p>官方示例（STAR 项目页 <code>star.is.tue.mpg.de</code>）：稀疏/局部 pose-corrective blendshapes 示意；评价时应区分其“骨架姿态校正”与“真实围度控制”。</p>
+
+<h3>16.4 现有 Anny 模型检查：可改进性（无需重训的本地验证）</h3>
+<p>检查对象：本机已安装 <code>anny 0.6.2</code> + <code>clad-body 0.6.1</code> + 既有 v9 渲染脚本，不安装新依赖。以下为真实本地实测结果（非付费、非模型训练）：</p>
+<div class="table-wrap"><table><thead><tr><th>检查项</th><th>实测结果</th><th>判断 / 可改进点</th></tr></thead><tbody>
+<tr><td>模型来源与授权</td><td>Anny 基于 MakeHuman/MPFB2；代码 Apache-2.0，<code>data/mpfb2</code> CC0-1.0，FaceUnits CC0-1.0；本机未使用 SMPL-X 拓扑</td><td>可商用；保留 Anny 作为底层几何合法</td></tr>
+<tr><td>当前 v9 默认形态怎么来</td><td>v9 <code>DEFAULT_PHENO</code>：gender=0, age=0.5, muscle=0.5, weight=0.5, height=0.5, proportions=0.5, cupsize=0.35, firmness=0.5, african=0, asian=0.5, caucasian=0.5。但构造 <code>anny.Anny(phenotypes='default')</code> 时默认只暴露 6 个 phenotype（gender/age/muscle/weight/height/proportions），<strong>asian/caucasian/african/cupsize/firmness 被默认排除</strong>；即使传入这些值也不会生效（实测 default 与 all(default .35) 最大顶点差 18.95 mm 来自开启全部 phenotype 后默认值 0.5 的差异；all .5 与 all cupsize .35 差 0.0，说明 cupsize 在 all 模式下生效需检查 CUPSIZE 参数？结果见下注）</td><td><strong>重大发现</strong>：现有 v9 的“五身材 + 三围独立变化”仅靠 <code>local_changes</code> 手工系数，未利用已支持的 race/asian、cupsize、firmness 等 phenotype；且旧 v9 的“偏瘦=base、丰满=apple”只是局部形变标签，<strong>不是亚洲人体测量标定</strong>。不能继续把 apple 当丰满真实照片的几何参考。</td></tr>
+<tr><td>身高 phenotype 可控性</td><td><code>height=0.5→0.7</code> 实测：165.4→185.8 cm（同 weight/其他不变）</td><td>身高可强控制；但身高 phenotype 同时影响胸腰臀/肩/腿围（165.4→185.8 时 bust 88.1→94.8、waist 76.5→82.1），需联合其他参数解耦</td></tr>
+<tr><td>体重 phenotype 可控性</td><td><code>weight=0.2/0.5/0.8</code>：waist 73.6→76.5→80.8 cm，hip 86.0→88.2→91.0，bust 87.8→88.1→89.7，thigh 47.1→49.6→50.2</td><td>体重主要改变围度，可作基础连续控制；对目标人群仍需重新标定先验</td></tr>
+<tr><td>三围独立 local changes</td><td><code>measure-bust-circ-incr=0.5</code>：bust 88.1→96.8（其余不变）；<code>measure-waist-circ-incr=0.3</code>：waist 76.5→79.5；<code>hip-scale-horiz-incr=0.3</code>：hip 88.2→92.0（腰也 79.1）；<code>hip-scale-depth-incr=0.3</code>：hip 88.2→91.4、thigh 49.6→51.6</td><td>✅ 三围有独立控制；但 hip 参数会连带腰/大腿，需要多参数联合优化或正交化重标定</td></tr>
+<tr><td>肩宽 / 腿长 / 躯干长度</td><td><code>measure-shoulder-dist-incr=0.3</code>：肩宽 38.8→40.2（bust 88.9）；<code>measure-upperleg-height-incr=0.3</code>：身高 165.4→168.5（thigh 49.4）；<code>measure-napetowaist-dist-incr=0.5</code>：身高 165.4→169.3；<code>torso-scale-horiz-incr=0.3</code>：bust 91.0、shoulder 40.7；<code>torso-scale-depth-incr=0.3</code>：bust 90.9、waist 77.2、mass 61.3</td><td>✅ 肩宽、腿长、躯干长度、侧面厚度都存在对应 local changes，但部分参数改变总身高，需要在目标函数中同时约束身高不变</td></tr>
+<tr><td>race/asian phenotype</td><td>base (asian .5/cauc .5) 165.4/88.1/76.5/88.2/38.8；asian=1/cauc=0：<strong>161.4/85.9/74.7/86.1/37.8；mass 59.8→55.6</strong>；cauc=1/asian=0：169.4/90.5/78.3/90.3/39.8</td><td>✅ race 是一个连续可调 phenotype，会影响身高与整体比例；适合作为亚洲人群先验修正，但仍不能替代逐人测量，也不能把“asian=1”当所有中国女性固定值</td></tr>
+<tr><td>cupsize/firmness 是否生效</td><td>注：在 <code>phenotypes='all'</code> 下直接改 <code>cupsize 0.35 vs 0.5</code> 顶点差 0.0（见下注）；需要进一步检查是该参数被模型/版本忽略还是依赖 specific mesh</td><td>暂不能假定 cupsize/firmness 有效；胸部形态优先用 local changes（breast/measure-bust）控制，需进一步本地测试</td></tr>
+<tr><td>能否连续参数拟合</td><td>本地演示：以 Anny 三角拓扑 + <code>Anthropometry.height/waist_circumference</code> 为损失，用 Adam 30 步同时优化 <code>height/weight</code> phenotype 和 <code>measure-waist-circ-incr</code> local change：目标 160 cm/62 cm，从 (156.3 cm, 72.8 cm) 收敛到 <strong>(160.7 cm, 61.7 cm)</strong>，CPU 约 14.3 s（模型加载 6.15 s 后约 8 s 迭代）</td><td>✅ 已验证可微连续拟合可行；后续可扩展为 身高/体重/三围/肩宽 多目标 + 正则（保持先验）优化</td></tr>
+<tr><td>未利用的参数</td><td>254 个 local changes 中大量可用：<code>torso-scale-horiz/depth/vert</code>、<code>hip-scale-horiz/depth/vert</code>、<code>measure-upperleg-height</code>、<code>measure-napetowaist-dist</code>、<code>measure-waisttohip-dist</code>、<code>torso-vshape</code>、<code>measure-underbust/frontchest/thigh/calf/upperarm/knee-circ</code>、<code>stomach-tone</code>、<code>buttocks-volume</code>、<code>breast-volume/point/dist</code> 等；v9 仅用了 bust/waist/hip/shoulder 少数</td><td>✅ 可保留 Anny 作为底层几何，通过重新标定 + 参数优化提高对亚洲女性适用性</td></tr>
+</tbody></table></div>
+<p><strong>本地实测附表（clad-body 测量，单位 cm / kg；同一 base 其余参数固定）：</strong></p>
+<div class="table-wrap"><table><thead><tr><th>参数变化</th><th>身高</th><th>胸围</th><th>腰围</th><th>臀围</th><th>肩宽</th><th>大腿围</th><th>体重估算</th></tr></thead><tbody>
+<tr><td>base（v9 默认）</td><td>165.4</td><td>88.1</td><td>76.5</td><td>88.2</td><td>38.8</td><td>49.6</td><td>59.8</td></tr>
+<tr><td>asian=1, cauc=0</td><td>161.4</td><td>85.9</td><td>74.7</td><td>86.1</td><td>37.8</td><td>48.5</td><td>55.6</td></tr>
+<tr><td>caucasian=1, asian=0</td><td>169.4</td><td>90.5</td><td>78.3</td><td>90.3</td><td>39.8</td><td>50.7</td><td>未测</td></tr>
+<tr><td>measure-bust-circ-incr=0.5</td><td>165.4</td><td><strong>96.8</strong></td><td>76.5</td><td>88.2</td><td>38.8</td><td>49.6</td><td>62.4</td></tr>
+<tr><td>measure-waist-circ-incr=0.3</td><td>165.4</td><td>88.2</td><td><strong>79.5</strong></td><td>88.2</td><td>38.8</td><td>49.6</td><td>60.3</td></tr>
+<tr><td>hip-scale-horiz-incr=0.3</td><td>165.4</td><td>88.1</td><td>79.1</td><td><strong>92.0</strong></td><td>38.8</td><td>50.5</td><td>60.6</td></tr>
+<tr><td>hip-scale-depth-incr=0.3</td><td>165.4</td><td>88.1</td><td>78.7</td><td>91.4</td><td>38.8</td><td>51.6</td><td>61.4</td></tr>
+<tr><td>measure-shoulder-dist-incr=0.3</td><td>165.4</td><td>88.9</td><td>76.5</td><td>88.2</td><td><strong>40.2</strong></td><td>49.6</td><td>60.2</td></tr>
+<tr><td>measure-upperleg-height-incr=0.3</td><td><strong>168.5</strong></td><td>88.1</td><td>76.5</td><td>88.2</td><td>38.8</td><td>49.4</td><td>61.1</td></tr>
+<tr><td>torso-scale-horiz-incr=0.3</td><td>165.4</td><td>91.0</td><td>76.5</td><td>88.2</td><td>40.7</td><td>49.6</td><td>60.9</td></tr>
+<tr><td>torso-scale-depth-incr=0.3</td><td>165.4</td><td>90.9</td><td>77.2</td><td>88.2</td><td>39.0</td><td>49.6</td><td>61.3</td></tr>
+<tr><td>weight phenotype 0.2 / 0.8</td><td>165.4</td><td>87.8 / 89.7</td><td>73.6 / 80.8</td><td>86.0 / 91.0</td><td>36.4 / 38.9</td><td>47.1 / 50.2</td><td>57.3 / 62.0</td></tr>
+<tr><td>height phenotype 0.7</td><td><strong>185.8</strong></td><td>94.8</td><td>82.1</td><td>95.4</td><td>41.6</td><td>52.5</td><td>77.7</td></tr>
+</tbody></table></div>
+<p><strong>注</strong>：上表为 Anny 几何敏感度测试，不是真实人体测量；cupsize/firmness 在默认构造下未生效（已在本地核实默认 phenotype 集不包含它们；<code>phenotypes='all'</code> 下 cupsize 改动顶点差为 0，需后续排查模型版本对该 phenotype 的定义）。</p>
+<figure><img src="img/cloud/s16_anny_five_local.webp" alt="Anny local five shapes" loading="lazy" /></figure>
+<figure><img src="img/cloud/s16_anny_independent_local.webp" alt="Anny local independent changes" loading="lazy" /></figure>
+<p>既有本地 Anny + Rocketbox 结果（真实离线渲染）：五种身材与胸/腰/臀独立变化可看出形态差异，但它们是手工 local-change 组合、并非亚洲测量标定；不能再用“偏瘦=base、丰满=apple”直接当真实照片的几何参考。</p>
+
+<h3>16.5 从真实照片估计人体形态：方法分类与核实</h3>
+<div class="table-wrap"><table><thead><tr><th>方法 / 系列</th><th>输出类别（A–D）</th><th>输入与原理</th><th>论文 / 官方代码</th><th>优点</th><th>限制 / 风险</th><th>授权</th></tr></thead><tbody>
+<tr><td><strong>SHAPY</strong>（CVPR 2022）</td><td>A 骨架/身体形态参数（+C姿态）</td><td>单张 RGB 图像回归 SMPL 体型与世界尺度，结合稀疏测量和语义属性（瘦腰/长腿等）</td><td><a href="https://shapy.is.tue.mpg.de/">项目页</a>；<a href="https://github.com/muelea/shapy">GitHub</a></td><td>明确面向 metric body shape；支持语义属性约束；可用用户三围修正</td><td>依赖 SMPL 权重与训练数据；宽松衣物/遮挡/角度误差大；单图有透视偏差</td><td>研究许可，商用需 MPI；依赖 SMPL 非商用许可（产品不可直接用）</td></tr>
+<tr><td><strong>HMR 系列 / HMR2 / 4DHumans</strong></td><td>A（SMPL shape+pose）+ Cpose</td><td>单帧 Transformer/CNN 回归 SMPL 参数；4DHumans 处理视频跟踪</td><td><a href="https://github.com/shubham-goel/4D-Humans">4D-Humans</a>（MIT 代码，SMPL 模型限制）</td><td>成熟、速度快、可多帧平均减小抖动</td><td>shape 对衣物/体型差异不敏感，常输出平均体型；尺寸无绝对尺度（需身高先验）</td><td>代码 MIT，但使用 SMPL 模型仍受非商用/商业许可约束</td></tr>
+<tr><td><strong>SMPLer-X</strong>（NeurIPS 2023）</td><td>A（SMPL/SMPL-X 参数）+C姿态</td><td>大规模预训练人体姿态/形状估计，支持多数据集</td><td><a href="https://github.com/MotrixLab/SMPLer-X">MotrixLab/SMPLer-X</a></td><td>推定 shape 精度优于单数据集方法；支持 SMPL-X</td><td>权重体积/GPU 需求高；同样依赖 SMPL(-X) 非商用；输出 shape 低维难以对应三围</td><td>仓库声明使用 SMPL(-X) 须遵守其非商用许可；权重许可需核实</td></tr>
+<tr><td><strong>PIFuHD</strong>（CVPR 2020）</td><td>B 穿衣后外部表面（+法线）</td><td>多级像素对齐隐式函数从单图重建高分辨率穿衣人体表面</td><td><a href="https://github.com/facebookresearch/pifuhd">GitHub</a></td><td>穿衣表面细节好（可含衣服轮廓）</td><td><strong>不是裸体形态或真实三围估计</strong>；无绝对尺度；宽松衣物只恢复外表；无法直接得到身体参数</td><td>代码 CC BY-NC 4.0（非商用）</td></tr>
+<tr><td><strong>ICON</strong>（CVPR 2022）</td><td>B 穿衣表面 + A SMPL(-X) 引导</td><td>先预测前后法线，再用 occupancy 隐式表面重建穿衣人体；需要 SMPL(-X) 估计</td><td><a href="https://icon.is.tue.mpg.de/">项目页</a></td><td>比 PIFuHD 更贴合人体+衣物；可用多帧</td><td>输入衣物宽松/遮挡仍只重建外表面；依赖 SMPL(-X) 非商用；研究许可</td><td>MPI 研究许可；商用联系 MPI；SMPL(-X) 限制</td></tr>
+<tr><td><strong>ECON</strong>（CVPR 2023）</td><td>B 穿衣闭合表面 + SMPL-X 几何</td><td>前后法线预测 + 可见 2.5D 表面 + 隐式补全，支持宽松衣物和复杂姿态</td><td><a href="https://econ.is.tue.mpg.de/">项目页</a></td><td>对宽松衣物比 ICON 更完整；可输出闭合网格</td><td>输出是衣服外表面，不能直接测量皮肤下人体围度；SMPL-X 非商用；需要 GPU</td><td>MPI 研究许可，商用需联系</td></tr>
+<tr><td><strong>Anny 自带的 mesh→params 拟合</strong></td><td>A（Anny phenotype/local changes）+C pose（若给姿态）</td><td>AnnyInverter 通过有限差分 Jacobian + 关节刚性配准从目标网格拟合 phenotype 与姿态</td><td>Anny 包内 <code>examples/mesh_to_params.py</code>、<code>anny_inverter.py</code></td><td><strong>Apache-2.0/CC0，可商用</strong>；直接输出可解释参数；可与 clad-body 测量闭环</td><td>需要先有目标人体网格；从单张照片生成该网格仍需可商用照片重建管线（本项未解决）</td><td>✅ Apache-2.0 + CC0</td></tr>
+</tbody></table></div>
+<figure><img src="img/cloud/s16_shapy_official.webp" alt="official SHAPY teaser" loading="lazy" /></figure>
+<p>官方 SHAPY 示例（项目页）：输入单张真实照片回归带尺度的体型，比较 slim waist/long legs/small 等属性。注意展示的宣传图不代表本项目亚洲女性场景的实际精度，且授权为非商用研究。</p>
+<figure><img src="img/cloud/s16_icon_official.webp" alt="official ICON teaser" loading="lazy" /></figure>
+<p>官方 ICON 示例（项目页）：RGB+人体先验重建<strong>穿衣后</strong>高细节表面（类别 B），不是裸体围度测量。</p>
+<figure><img src="img/cloud/s16_pifuhd_official.webp" alt="official PIFuHD overview" loading="lazy" /></figure>
+<p>官方 PIFuHD 概览（项目页）：单图高分辨率穿衣人体数字化（类别 B，代码 CC BY-NC 4.0）。</p>
+<p><strong>四类任务的明确区分</strong>：A 骨架与身体形态参数（SHAPY/HMR/SMPLer-X/AnnyInverter）→ 可返回可编辑参数但依赖训练模型与许可；B 穿衣后的外部表面（PIFuHD/ICON/ECON）→ 可看穿衣外形但不是人体围度；C 姿态（各 HMR 系列）→ 可恢复关节点和姿态；D 真实人体尺寸（三围等）→ 照片单目本身不能精确给出，必须有用户输入/标尺/多视角或测量工具辅助。宽松衣物会让 B 偏离身体，遮挡会造成缺失，拍摄角度和透视会造成比例偏差；任何自动估计都必须显示为“初步估计，待用户用身高/体重/三围确认”。</p>
+
+<h3>16.6 重新设计的人体实验矩阵（本轮只设计，不运行付费/生图矩阵）</h3>
+<div class="table-wrap"><table><thead><tr><th>实验组</th><th>受控因子</th><th>具体案例</th><th>观察指标</th><th>参数取值依据</th></tr></thead><tbody>
+<tr><td><strong>M1 同身高体重、不同胸腰臀比例</strong></td><td>固定 height=160 cm、weight=55 kg；变 bust/waist/hip</td><td>M1-a 沙漏倾向(84/66/90)；M1-b 矩形倾向(84/76/90)；M1-c 梨型倾向(84/70/98)</td><td>三围能否独立变化；腰臀差、胸腰差在正/侧面保持比例；是否被平均化</td><td>以用户输入目标三围为约束；身高/体重取常见中国成年女性范围（需以合法标准/用户数据确认，不直接拼接均值）</td></tr>
+<tr><td><strong>M2 同三围、不同身高</strong></td><td>固定 bust=84、waist=70、hip=90；变 height</td><td>152 cm / 160 cm / 168 cm</td><td>头身比、腿长比例、肩宽随身高变化；围度不因身高变化而漂移</td><td>身高范围参考亚洲成人女性常见 150–170 cm 区间，具体基准由用户/合法统计确认</td></tr>
+<tr><td><strong>M3 同身高、不同腿长/躯干比例</strong></td><td>固定 height=160 与三围；变腿长 vs 躯干长</td><td>短躯干长腿 / 中等 / 长躯干短腿（Anny <code>measure-upperleg-height-incr</code>、<code>measure-napetowaist-dist-incr</code>、<code>measure-waisttohip-dist-incr</code> 组合）</td><td>腿长/躯干比可辨；总身高保持不变；正面侧面比例一致</td><td>Anny 已有参数灵敏度（见 16.4）</td></tr>
+<tr><td><strong>M4 同腰围、不同肩宽与臀宽</strong></td><td>固定 waist=72；变 shoulder / hip</td><td>窄肩窄臀 / 宽肩窄臀(倒三角) / 窄肩宽臀(梨型) / 宽肩宽臀</td><td>肩宽与臀宽独立控制；不误改腰围</td><td>Anny <code>measure-shoulder-dist-incr</code>、<code>hip-scale-horiz-incr</code> 实测灵敏度</td></tr>
+<tr><td><strong>M5 胸/腰/臀分别独立变化</strong></td><td>固定基准，各单项 +6 cm</td><td>base / bust+6 / waist+6 / hip+6</td><td>三围变化方向与幅度；其他围度变化 ≤ 合理容差</td><td>沿用旧 E2 设计，但用多参数联合优化（含身高约束）而非单 local-change</td></tr>
+<tr><td><strong>M6 同正面宽度、不同侧面厚度</strong></td><td>固定正面投影宽度；变前后径</td><td>浅身/标准/厚身（<code>torso-scale-depth-incr</code>、<code>hip-scale-depth-incr</code>）</td><td>侧视图厚度/腰腹凸出变化；正面轮廓尽量不变</td><td>Anny <code>torso-scale-depth</code> 实测会使胸围+2.8 cm，需要与横向参数联调补偿</td></tr>
+<tr><td><strong>M7 五种身材类型</strong></td><td>固定身高/体重/服装；覆盖苹果/梨/沙漏/矩形/倒三角</td><td>五种类型各 1 张（正/侧/背可选）</td><td>类型差异是否被保留；避免“偏瘦 base/丰满 apple”二元映射</td><td>但五种类型参数必须来自 Anny 参数组合/合法测量定义，不引用不同数据集拼接均值</td></tr>
+</tbody></table></div>
+<p>矩阵执行前需先完成：① 用 Size Korea/合法标准/用户测量设定代表案例范围；② 决定评估是先用 Anny 渲染 + clad-body 数值测量（零费用），再进入 Nano Banana 试穿验证（需预算审批）。本轮只设计矩阵，不运行完整矩阵。</p>
+
+<h3>16.7 亚洲成年女性测试素材及缺口</h3>
+<div class="table-wrap"><table><thead><tr><th>候选</th><th>Commons 文件</th><th>许可 / 作者</th><th>画面内容</th><th>可用于人体形态测试？</th></tr></thead><tbody>
+<tr><td>韩国成年女性全身（蓝气球背景）</td><td><code>File:0924 예인 r.jpg</code></td><td>CC BY-SA 4.0 / woolliment</td><td>户外/布景全身站姿，短裤背心，身材纤细；正面为主</td><td>⚠️ 仅单张正面全身；缺侧面/背面；许可允许改编需署名相同方式共享；不是棚拍标准视角</td></tr>
+<tr><td>上海街头三星手机促销模特群像</td><td><code>File:20090823 Promocja Samsunga na ulicy Szanghaju 0930 3933.jpg</code></td><td>CC BY-SA 4.0 / Jakub Hałun</td><td>3 名以上模特同框，全身但背景复杂/多人遮挡；非单人素材</td><td>❌ 多人同框，形态分割与身份一致性不适合，不采用</td></tr>
+<tr><td>香港女性</td><td><code>File:A Woman in Hong Kong.jpg</code></td><td>CC BY 2.0 / Pingz Man</td><td>半身坐姿/近景，非全身</td><td>❌ 非全身，不能用于人体比例/三围形态测试</td></tr>
+<tr><td>日本女照明设计师肖像</td><td><code>File:Akari-Lisa Ishii.jpg</code></td><td>CC BY-SA 4.0 / Audrey ICON</td><td>半身职业肖像</td><td>❌ 非全身</td></tr>
+</tbody></table></div>
+<figure><img src="img/cloud/s16_asia_candidates.webp" alt="Asia test candidates" loading="lazy" /></figure>
+<p>高清单图：<a href="img/cloud/s16_asia_test_candidates.jpg">亚洲女性候选素材</a>。</p>
+<p><strong>素材缺口结论（必须如实说明）</strong>：Wikimedia Commons 上未找到<strong>同一人物、明确许可、成年亚洲女性、正面+侧面（+背面）全身</strong>的多视角照片集；也缺少覆盖不同身高/身材类型/体重范围的成套合规素材。本轮<strong>不拼接不同人物</strong>、<strong>不使用未经授权社交媒体照片</strong>、不根据外貌自行推断民族/国籍（候选的人群归属仅依据 Commons 分类/文件描述“Women of South Korea / Women modelling in Shanghai / Women of Hong Kong”，并非独立族裔鉴定）。若后续需要多视角真实素材，建议由项目负责人组织志愿者签署知情同意书并按标准拍摄（正面/侧面/背面），或委托合法素材拍摄；在此之前只能使用单张正面照片并以“AI 推测侧面/背面”标注。</p>
+
+<h3>16.8 四条最终技术路线比较与推荐</h3>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>身材控制精度</th><th>人脸/身份保留</th><th>多视角一致性</th><th>部署难度</th><th>算力需求</th><th>开发成本</th><th>授权限制</th><th>与 Nano Banana 2D 试穿兼容性</th></tr></thead><tbody>
+<tr><td><strong>A：亚洲人体数据重新标定 Anny</strong></td><td>⭐ 高（可微、语义参数完整；需解决参数耦合与标定）</td><td>Anny 不含真实用户脸；身份由照片/Nano Banana 参考图承担</td><td>⭐ 同一网格任意视角天然一致</td><td>中（已有 v9 管线 + Anny + clad-body）</td><td>CPU 可跑，加载约 4.6 s/383 MB；多目标拟合秒级–分钟级</td><td>中（数据标定+参数映射+渲染管线）</td><td>✅ Apache-2.0/CC0（避开 SMPL-X 拓扑）</td><td>✅ 可输出正/侧/背规范几何参考图作为 Nano Banana 的第二参考/身材约束</td></tr>
+<tr><td><strong>B：SMPL/SMPL-X + 亚洲数据拟合</strong></td><td>高（但需重新标定且参数不可解释）</td><td>同样需照片参考</td><td>⭐ 同一网格一致</td><td>中高（需模型权重/注册/GPU 可选）</td><td>CPU/GPU；权重下载</td><td>高（许可、重标定、亚洲 3D 数据获取）</td><td>❌ SMPL-X 非商用；SMPL 部分/专利复杂；STAR 未核实</td><td>中（可渲染几何参考）</td><td>不推荐（授权风险+成本）</td></tr>
+<tr><td><strong>C：真实照片估计人体形态 + 用户实际测量参数修正</strong></td><td>中（依赖单目估计 + 用户修正；宽松衣物误差大）</td><td>⭐ 照片提供身份线索，但不能替代生成式人脸重建约束</td><td>⚠️ 单视角估计的侧/背为推测</td><td>高（需要可商用估计器；现有 SOTA 多有非商用权重）</td><td>需 GPU/大模型权重（若用 HMR/SMPLer-X/SHAPY）</td><td>高</td><td>⚠️ 多数依赖 SMPL(-X) 非商用；完全可商用的亚洲女性估计器尚未找到</td><td>可作为 A 的初始化输入；输出身体参数再用实测修正</td><td>⚠️ 暂作为长期方向，本轮不直接接入</td></tr>
+<tr><td><strong>D：真实照片直接三维重建 + 参数化拟合</strong></td><td>低–中（重建的是穿衣表面，不能直接反推裸体三围）</td><td>⭐ 保留照片外形但表面含衣物/遮挡</td><td>⚠️ 单视角背面/隐藏区域靠推断</td><td>高（PIFuHD/ICON/ECON 需要 GPU、依赖 SMPL-X）</td><td>GPU 明显（推理分钟级）</td><td>高</td><td>❌ PIFuHD 非商用；ICON/ECON MPI 研究许可</td><td>差（输出是表面网格/纹理，不是规范参数）</td><td>不推荐</td></tr>
+</tbody></table></div>
+<p><strong>推荐路线</strong>（基于现有证据，不提前锁定最终模型）：以<strong>路线 A（亚洲人体数据重新标定 Anny）</strong>为主线；<strong>路线 C 的“真实照片人体形态估计 + 用户输入三围修正”作为交互初始化</strong>的后续方向，但必须等找到授权允许商用的估计器或本地可自训组件后再落地；<strong>路线 B</strong> 仅在获得明确商业授权且 A 无法满足亚洲身材控制时再评估；<strong>路线 D</strong> 不推荐作为当前产品建模路线。Anny + Rocketbox 现有 v9 渲染保留为无照片备用入口与几何参考，不再把五种身材简化为“偏瘦=base/丰满=apple”。</p>
+
+<h3>16.9 后续最小验证实验计划（建议，待批准后执行）</h3>
+<div class="table-wrap"><table><thead><tr><th>步骤</th><th>内容</th><th>成本</th><th>预期产出 / 判断标准</th></tr></thead><tbody>
+<tr><td>V1（零费用，立即可做）</td><td>用本地 Anny 实现“目标参数 → phenotype/local-change 多目标优化”脚本：输入 身高/体重/胸围/腰围/臀围/肩宽/腿长比 等，输出优化后参数与前后/侧/背渲染；跑 16.6 的 M1–M7 矩阵的几何部分</td><td>$0（本地 CPU）</td><td>每个指标误差达到可接受范围（例如目标围度误差 ≤1–2 cm 仅作工程验收，不宣称真实测量）；输出参数耦合/局部过拟合报告</td></tr>
+<tr><td>V2（零费用，需合法数据）</td><td>用 Size Korea 8 次 3D 标准形态（按条款注册/署名使用）或合法测量的若干中国/日韩成人女性案例，与 Anny 同参数渲染做几何形态对照；不拼接多数据集均值</td><td>$0（需接受数据使用条款）</td><td>判断 Anny 默认参数能否覆盖目标人群；是否需要调整 <code>asian/caucasian</code> 先验和局部参数权重</td></tr>
+<tr><td>V3（零费用/小额付费）</td><td>Nano Banana 2.1 下游验证：用 V1 生成的同一个人体正/侧/背几何参考 + 同一真人照片参考，试穿上衣+裤子/连衣裙，验证身材约束与身份/画风一致性</td><td>按 Nano Banana 单张 $0.03；需先列明次数与预算（当前剩余 $0.12 仅够 4 次，须批准）</td><td>验证“Anny 几何参考能否被 Nano Banana 有效利用且不改变真实身份”</td></tr>
+<tr><td>V4（后续研究）</td><td>评估是否有可商用的单目照片人体形态估计器（或可用 Apache/CC0 数据自训轻量模型），并结合用户实测参数修正</td><td>需 GPU/模型权重与授权评估</td><td>落地路线 C；在此之前只用用户手动输入 + Anny 拟合</td></tr>
+</tbody></table></div>
+
+<h3>16.10 算力、磁盘、开发时间与费用估计</h3>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>本轮实测 / 估计</th><th>说明</th></tr></thead><tbody>
+<tr><td>本轮付费 API</td><td><strong>$0.00（0 次）</strong></td><td>未调用 PiAPI/Nano Banana；未调用其他付费模型</td></tr>
+<tr><td>PiAPI 余额 / 剩余集成预算</td><td>$3.171 / $0.12</td><td>均未变化</td></tr>
+<tr><td>本地已有依赖</td><td>Anny 108 MB；torch 827 MB；clad_body 816 KB；Python venv 已存在</td><td>本轮未安装新依赖、未下载大型模型权重</td></tr>
+<tr><td>Anny CPU 加载/运行</td><td>加载约 4.65 s；峰值内存约 383 MB；三角拓扑 13,717 顶点；autograd 30 步拟合演示约 14.3 s</td><td>纯 CPU；无 GPU（Warp 提示 CUDA 不可用）</td></tr>
+<tr><td>磁盘可用</td><td>工作区所在盘约 910 GB 可用</td><td>临时文件保留在 WSL 内部工作区</td></tr>
+<tr><td>后续本地开发（V1/V2）</td><td>约 2–4 个工作日，CPU 即可</td><td>参数映射/多目标优化/渲染对照；不含付费试穿</td></tr>
+<tr><td>后续付费验证（V3）</td><td>每张 $0.03；4 次 $0.12（Nano Banana 1K）</td><td>超过剩余 $0.12 需另行批准；若做更多案例需追加预算</td></tr>
+<tr><td>路线 C/D（若采用 SHAPY/HMR/SMPLer-X/ICON/ECON）</td><td>需外部模型权重（通常数百 MB–数 GB）、GPU 推理（分钟级/张）、研究或商业授权</td><td>本轮未下载/安装，授权未解决前不进入产品</td></tr>
+</tbody></table></div>
+
+<h3>16.11 本轮边界声明与数据留档</h3>
+<ul>
+<li>未批准/未执行上一轮 A/A/B/B 付费实验；未进行任何付费生图调用；未自动充值、未购买会员、未调用其他付费模型。</li>
+<li>保留 Anny、clad-body、Rocketbox 及全部已有实验资产；不恢复旧版实时三维服装贴合，不继续研究 Cloth Lab、服装网格变形或布料物理仿真。</li>
+<li>未修改生产数据库、未修改正式网站业务逻辑、未推送 main、保持 <code>TRYON_ENABLED = false</code>。</li>
+<li>不把不同数据集均值拼接成“标准亚洲女性”；不把群体统计差异当个人固定特征；不把照片外观推断民族/国籍。</li>
+<li>调研数据副本：<code>reports/tryon-direction/cloud-data/asia_anthropometry_sources.json</code>、<code>asia_models_and_methods_research.json</code>、<code>anny_parameter_inventory.json</code>、<code>anny_param_sensitivity.json</code>、<code>asia_body_experiment_matrix.json</code>。工作区 <code>~/workspace/ai-wardrobe/research/v15-asia-body/</code>。</li>
+</ul>
 </div>
 </body>
 </html>

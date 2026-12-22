@@ -1,0 +1,101 @@
+{
+  "Anny": {
+    "repo": "https://github.com/naver/anny",
+    "paper": "arXiv:2511.03589",
+    "license_code": "Apache-2.0",
+    "license_data": "MPFB2 adapted data CC0-1.0; FaceUnits CC0; SOMA-X Apache-2.0; smplx topology non-commercial only",
+    "version_installed": "0.6.2",
+    "phenotypes_all": [
+      "gender",
+      "age",
+      "muscle",
+      "weight",
+      "height",
+      "proportions",
+      "cupsize",
+      "firmness",
+      "african",
+      "asian",
+      "caucasian"
+    ],
+    "default_excludes": [
+      "cupsize",
+      "firmness",
+      "african",
+      "asian",
+      "caucasian"
+    ],
+    "local_changes": 254,
+    "measure_local_changes": 20,
+    "mesh_vertices": 13717,
+    "mesh_faces": null,
+    "cpu_load_s": 4.65,
+    "peak_rss_mb": 382,
+    "package_mb": 108,
+    "family": "MakeHuman topology / PyTorch differentiable"
+  },
+  "SMPL": {
+    "site": "https://smpl.is.tue.mpg.de/",
+    "license_body": "SMPL-Body CC BY 4.0; SMPL-Model software/license academic non-commercial, commercial via Meshcapade",
+    "commercial_ok": "SMPL-Body yes (CC BY 4.0); SMPL-Model requires commercial license",
+    "notes": "linear shape+pose blend skins; 10 shape components? standard SMPL has 10 betas; trained on CAESAR scans (Western) - Asian calibration requires refit; patents by Max Planck"
+  },
+  "SMPL-X": {
+    "site": "https://smpl-x.is.tue.mpg.de/",
+    "license": "Software Copyright License for non-commercial scientific research purposes only; commercial licensing via Meshcapade/MPI",
+    "commercial_ok": "No (unless commercial license)",
+    "notes": "shape+pose+expression+hands; expression/face not needed for body geometry; non-commercial restriction blocks product use"
+  },
+  "STAR": {
+    "site": "https://star.is.tue.mpg.de/",
+    "paper": "STAR: Sparse Training-based Human Body Model (ECCV 2022)",
+    "license": "license on site (signup); need verify commercial terms",
+    "commercial_ok": "unverified; likely academic; must not assume commercial",
+    "notes": "sparse pose correctives, shape-dependent BMI correctives, gender neutral; trained with ~10k extra scans; drop-in SMPL replacement"
+  },
+  "MakeHuman/MPFB": {
+    "site": "https://github.com/makehumancommunity/mpfb2",
+    "license_code": "GPLv3 (MPFB2 source) vs MakeHuman AGPL; bundled assets CC0",
+    "commercial_ok": "code GPL affects distribution; assets CC0; Anny reuses MPFB2 assets under CC0",
+    "notes": "asset source for Anny; matching landmarks/measurements; less differentiable pipeline than Anny"
+  },
+  "Photo_estimation": {
+    "SHAPY": {
+      "url": "https://shapy.is.tue.mpg.de/",
+      "repo": "https://github.com/muelea/shapy",
+      "task": "metric/semantic 3D body shape regression from single RGB",
+      "datasets": "HBW, Model Agency Dataset, sparse measurements + semantic attributes",
+      "commercial": "research license; commercial inquiries MPI; depends on SMPL body model non-commercial"
+    },
+    "HMR_series_HMR2_4DHumans": {
+      "repo": "https://github.com/shubham-goel/4D-Humans",
+      "license": "MIT code, uses SMPL model non-commercial",
+      "task": "pose+shape SMPL from image/video",
+      "notes": "single-frame shape is weak, perspective/clothing/occlusion bias"
+    },
+    "SMPLer-X": {
+      "repo": "https://github.com/MotrixLab/SMPLer-X",
+      "license": "NOASSERTION/uses SMPL(-X) non-commercial",
+      "task": "scaled pose+shape estimation, expression/hands",
+      "notes": "large foundation model; weights/licensing GPU requirement"
+    },
+    "PIFuHD": {
+      "repo": "https://github.com/facebookresearch/pifuhd",
+      "license": "CC BY-NC 4.0 (non-commercial)",
+      "task": "high-res clothed human digitization from single image (geometry, not metric body proportions)",
+      "notes": "clothed surface not body shape; no measurements"
+    },
+    "ICON": {
+      "url": "https://icon.is.tue.mpg.de/",
+      "license": "MPI research license; commercial contact",
+      "task": "clothed human surface from RGB + estimated SMPL(-X) normals",
+      "notes": "needs SMPL(-X) pose/shape; clothing visible surface; no metric measurements"
+    },
+    "ECON": {
+      "url": "https://econ.is.tue.mpg.de/",
+      "license": "MPI research license",
+      "task": "explicit clothed humans from RGB + SMPL-X",
+      "notes": "handles loose garments; output surface not underlying body; research only"
+    }
+  }
+}

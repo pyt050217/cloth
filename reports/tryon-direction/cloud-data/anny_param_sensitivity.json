@@ -1,0 +1,128 @@
+{
+ "base": {
+  "height_cm": 165.4,
+  "bust_cm": 88.1,
+  "waist_cm": 76.5,
+  "hip_cm": 88.2,
+  "shoulder_width_cm": 38.8,
+  "thigh_cm": 49.6,
+  "mass_kg": 59.8
+ },
+ "waist_up0.3": {
+  "height_cm": 165.4,
+  "bust_cm": 88.2,
+  "waist_cm": 79.5,
+  "hip_cm": 88.2,
+  "shoulder_width_cm": 38.8,
+  "thigh_cm": 49.6,
+  "mass_kg": 60.3
+ },
+ "torso_horiz+0.3": {
+  "height_cm": 165.4,
+  "bust_cm": 91.0,
+  "waist_cm": 76.5,
+  "hip_cm": 88.2,
+  "shoulder_width_cm": 40.7,
+  "thigh_cm": 49.6,
+  "mass_kg": 60.9
+ },
+ "torso_depth+0.3": {
+  "height_cm": 165.4,
+  "bust_cm": 90.9,
+  "waist_cm": 77.2,
+  "hip_cm": 88.2,
+  "shoulder_width_cm": 39.0,
+  "thigh_cm": 49.6,
+  "mass_kg": 61.3
+ },
+ "hip_horiz+0.3": {
+  "height_cm": 165.4,
+  "bust_cm": 88.1,
+  "waist_cm": 79.1,
+  "hip_cm": 92.0,
+  "shoulder_width_cm": 38.8,
+  "thigh_cm": 50.5,
+  "mass_kg": 60.6
+ },
+ "hip_depth+0.3": {
+  "height_cm": 165.4,
+  "bust_cm": 88.1,
+  "waist_cm": 78.7,
+  "hip_cm": 91.4,
+  "shoulder_width_cm": 38.8,
+  "thigh_cm": 51.6,
+  "mass_kg": 61.4
+ },
+ "shoulder+0.3": {
+  "height_cm": 165.4,
+  "bust_cm": 88.9,
+  "waist_cm": 76.5,
+  "hip_cm": 88.2,
+  "shoulder_width_cm": 40.2,
+  "thigh_cm": 49.6,
+  "mass_kg": 60.2
+ },
+ "thighcirc+0.3": {
+  "height_cm": 165.4,
+  "bust_cm": 88.1,
+  "waist_cm": 76.5,
+  "hip_cm": 88.4,
+  "shoulder_width_cm": 38.8,
+  "thigh_cm": 53.1,
+  "mass_kg": 60.7
+ },
+ "upperleg_horiz+0.3": {
+  "height_cm": 165.4,
+  "bust_cm": 88.1,
+  "waist_cm": 76.5,
+  "hip_cm": 89.2,
+  "shoulder_width_cm": 38.8,
+  "thigh_cm": 51.1,
+  "mass_kg": 60.4
+ },
+ "upperleg_length+0.3": {
+  "height_cm": 168.5,
+  "bust_cm": 88.1,
+  "waist_cm": 76.5,
+  "hip_cm": 88.2,
+  "shoulder_width_cm": 38.8,
+  "thigh_cm": 49.4,
+  "mass_kg": 61.1
+ },
+ "torso_vshape+0.3": {
+  "height_cm": 165.4,
+  "bust_cm": 89.8,
+  "waist_cm": 76.4,
+  "hip_cm": 88.2,
+  "shoulder_width_cm": 40.3,
+  "thigh_cm": 49.6,
+  "mass_kg": 60.4
+ },
+ "height_ph0.7": {
+  "height_cm": 185.8,
+  "bust_cm": 94.8,
+  "waist_cm": 82.1,
+  "hip_cm": 95.4,
+  "shoulder_width_cm": 41.6,
+  "thigh_cm": 52.5,
+  "mass_kg": 77.7
+ },
+ "weight_ph0.7": {
+  "height_cm": 165.4,
+  "bust_cm": 89.1,
+  "waist_cm": 79.3,
+  "hip_cm": 90.1,
+  "shoulder_width_cm": 38.8,
+  "thigh_cm": 50.0,
+  "mass_kg": 61.2
+ },
+ "proportions_ph0.7": {
+  "height_cm": 165.4,
+  "bust_cm": 86.7,
+  "waist_cm": 77.6,
+  "hip_cm": 89.1,
+  "shoulder_width_cm": 36.8,
+  "thigh_cm": 49.8,
+  "mass_kg": 59.1
+ }
+}
