@@ -18,5 +18,6 @@
 | `tee-banfu2.jpg` / `tee-banfu5.jpg` | File:T-shirts Banfu2/Banfu5.jpg | 见原页面 |
 | `tee-drop.jpg` | File:T-shirts DROP 002.jpg | 见原页面 |
 | `tee-fiorucci.jpg` | File:T-shirts Coniglio-fiorucci.jpg | 见原页面 |
+| `piapi/r3/garment_outerwear.jpg`（来源 `blue_tailored_jacket.jpg`） | File:Blue tailored jacket.jpg | CC BY-SA 4.0（作者 サフィル） |
 
 若要把这些图用于展示或再分发，请回到对应 Commons 页面核对作者与许可原文。
