@@ -38,7 +38,7 @@
     "site": "https://smpl.is.tue.mpg.de/",
     "license_body": "SMPL-Body CC BY 4.0; SMPL-Model software/license academic non-commercial, commercial via Meshcapade",
     "commercial_ok": "SMPL-Body yes (CC BY 4.0); SMPL-Model requires commercial license",
-    "notes": "linear shape+pose blend skins; 10 shape components? standard SMPL has 10 betas; trained on CAESAR scans (Western) - Asian calibration requires refit; patents by Max Planck"
+    "notes": "linear shape+pose blend skins; shape space is low-dimensional and lacks direct semantic circumference parameters; standard SMPL was trained on Western scans (CAESAR/other); Asian calibration requires refit; Max Planck patent statement on site"
   },
   "SMPL-X": {
     "site": "https://smpl-x.is.tue.mpg.de/",
