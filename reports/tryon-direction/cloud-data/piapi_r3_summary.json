@@ -1,0 +1,316 @@
+{
+  "calls": [
+    {
+      "id": "full_sweater",
+      "kind": "outfit",
+      "person_key": "full",
+      "image_keys": [
+        "full",
+        "sweater"
+      ],
+      "image_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_apple_front.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_sweater.jpg"
+      ],
+      "task_id": "19cbf597-6a06-42c3-b8a5-2a53410063b6",
+      "final_status": "completed",
+      "total_elapsed_s": 45.88,
+      "actual_cost_usd": 0.03,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/105b4f7b-829a-4732-b60b-e4984bada617.png"
+      ],
+      "balance_before": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.351,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 8510000,
+        "point_used": 21490000
+      },
+      "balance_after": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.321,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 8210000,
+        "point_used": 21790000
+      },
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v13-consistency/out/r3/full_sweater_0.png",
+        "bytes": 1025702,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "full_dress_floral",
+      "kind": "outfit",
+      "person_key": "full",
+      "image_keys": [
+        "full",
+        "dress_floral"
+      ],
+      "image_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_apple_front.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_dress_floral.jpg"
+      ],
+      "task_id": "d999390b-9021-428b-b7c4-9c5b88f42e3b",
+      "final_status": "completed",
+      "total_elapsed_s": 26.65,
+      "actual_cost_usd": 0.03,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/f69fce94-7796-486e-b8da-008c1172f4dc.png"
+      ],
+      "balance_before": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.321,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 8210000,
+        "point_used": 21790000
+      },
+      "balance_after": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.291,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 7910000,
+        "point_used": 22090000
+      },
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v13-consistency/out/r3/full_dress_floral_0.png",
+        "bytes": 1193346,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "slim_outerwear_combo",
+      "kind": "outfit",
+      "person_key": "slim",
+      "image_keys": [
+        "slim",
+        "outerwear",
+        "tee",
+        "jeans"
+      ],
+      "image_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r3/garment_outerwear.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_tee.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "task_id": "f8968201-6676-4407-bdcb-f4fc3a6a30af",
+      "final_status": "completed",
+      "total_elapsed_s": 44.94,
+      "actual_cost_usd": 0.03,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/7dcaaa18-0b31-4b96-bd5e-7b4d767534de.png"
+      ],
+      "balance_before": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.291,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 7910000,
+        "point_used": 22090000
+      },
+      "balance_after": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.261,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 7610000,
+        "point_used": 22390000
+      },
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v13-consistency/out/r3/slim_outerwear_combo_0.png",
+        "bytes": 1284078,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "full_outerwear_combo",
+      "kind": "outfit",
+      "person_key": "full",
+      "image_keys": [
+        "full",
+        "outerwear",
+        "tee",
+        "jeans"
+      ],
+      "image_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_apple_front.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r3/garment_outerwear.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_tee.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "task_id": "271ca811-b0af-4706-9e31-793766280913",
+      "final_status": "completed",
+      "total_elapsed_s": 49.01,
+      "actual_cost_usd": 0.03,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/878540b3-c534-4e63-bf18-dd29fd8d8ae0.png"
+      ],
+      "balance_before": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.261,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 7610000,
+        "point_used": 22390000
+      },
+      "balance_after": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.231,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 7310000,
+        "point_used": 22690000
+      },
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v13-consistency/out/r3/full_outerwear_combo_0.png",
+        "bytes": 1176526,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "avatar_candidate_slim",
+      "kind": "avatar_candidate",
+      "person_key": "slim",
+      "image_keys": [
+        "slim"
+      ],
+      "image_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg"
+      ],
+      "task_id": "9ea297a0-8d85-4d99-ad4c-d3bf833b3338",
+      "final_status": "completed",
+      "total_elapsed_s": 35.69,
+      "actual_cost_usd": 0.03,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/ff1a23a2-316b-4cf5-ba79-032a35570d57.png"
+      ],
+      "balance_before": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.231,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 7310000,
+        "point_used": 22690000
+      },
+      "balance_after": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.201,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 7010000,
+        "point_used": 22990000
+      },
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v13-consistency/out/r3/avatar_candidate_slim_0.png",
+        "bytes": 1389930,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "avatar_candidate_full",
+      "kind": "avatar_candidate",
+      "person_key": "full",
+      "image_keys": [
+        "full"
+      ],
+      "image_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_apple_front.jpg"
+      ],
+      "task_id": "5737eddf-d437-41bc-a9b5-5a379db43476",
+      "final_status": "completed",
+      "total_elapsed_s": 35.68,
+      "actual_cost_usd": 0.03,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/416102d4-043f-4328-8209-59b5abfa833b.png"
+      ],
+      "balance_before": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.201,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 7010000,
+        "point_used": 22990000
+      },
+      "balance_after": {
+        "http_status": 200,
+        "equivalent_in_usd": 3.171,
+        "available_credits": 1680,
+        "used_credits": 2100,
+        "point_remain": 6710000,
+        "point_used": 23290000
+      },
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v13-consistency/out/r3/avatar_candidate_full_0.png",
+        "bytes": 1352385,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    }
+  ],
+  "total_cost_usd": 0.18,
+  "budget_cap_usd": 0.24
+}

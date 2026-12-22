@@ -1155,3 +1155,69 @@ API 任务 0 次失败（40/40 completed，失败扣费 $0）；以下为输出�
 - **Nano Banana 2.1**：优点：$0.03/张最低；20/20 成功；服装版型/领口/袖长/裙长/印花/材质和组合搭配保持好；视角 100% 正确；人脸/发型一致；重复稳定（2.63/255）；画面干净无异常裸露/多余鞋配饰。缺点：身材保真中等偏弱（E1 压缩、倒三角窄臀改宽、E2 胸腰独立变化不可辨）；输出直筒裤不保留人物原紧身裤版型；背面后袋为推断；背面画幅偶尔不同。
 - **Seedream 5 Pro**：优点：20/20 成功；梨型臀宽/倒三角肩胸略更明显；真实照片还原自然；单件 T恤/卡其裤/印花裙自然；速度相近（34.23 s vs 35.14 s）。缺点：约 2.4 倍价格（$0.071–0.074）；组合搭配把 T 恤改成露腰短上衣；重复稳定差（8.88/255，裤型漂移）；人脸/脸型略有变化；E2 同样不可辨，倒三角窄臀同样改宽。
 - **最终推荐**：建议采用 **Nano Banana 2.1** 作为 AI Wardrobe 最终采用的云端虚拟试穿模型（用户看图验收后进入集成）；**Seedream 5 Pro** 作为次选/备用，仅在后续修复组合露腰与重复漂移后再考虑。两个模型均不能宣称真实胸腰臀尺寸精度或尺码预测，产品中只能表述为视觉试穿参考。若最核心卖点是精细身材差异，建议集成前追加 E1/E2 提示词/工作流改进实验（本轮不擅自增加）。保持 `TRYON_ENABLED = false`，未修改正式网站业务逻辑、生产数据库或试穿入口，未推送 main。
+
+## 14. 同一人物多套服装视觉一致性验收（2026-12-22）
+
+最高优先级约束：虚拟形象与虚拟试穿必须是同一个人，而不是两个长相相似的独立人物。每个用户只维护一套当前生效的个人虚拟形象；「我的形象」「虚拟试穿」「每日穿搭推荐上身展示」必须共享同一个人物资产及版本；Nano Banana 每次换装必须以用户当前版本的标准个人形象为第一张人物参考图，禁止以上一次试穿结果作为下次默认输入。正式集成方案见 `project/docs/cloud-tryon-integration-plan.md`，需求变更记录见 `project/docs/brief.md`。
+
+本轮新增 6 次 Nano Banana（上限 8 次 / $0.24），全部成功，实际 **$0.18**，余额 $3.351 → **$3.171**。
+
+### 14.1 结论先行
+
+| 验收项 | 观察 | 结论 |
+|---|---|---|
+| 同一身材四套试穿是否可识别为同一人 | 脸型、五官、肤色、发型、身高头身比例、站姿、灰底棚拍背景与灯光基本一致，换装后可辨认为同一人 | ✅ 四套试穿内部一致 |
+| Anny + Rocketbox 渲染 vs Nano Banana 画风 | 原始为 3D 虚拟人物风（光滑略 CG），试穿为照片写实质感 | ⚠️ 存在明显画风差异 |
+| 偏瘦 vs 丰满身材差异 | 仍可区分，但差异幅度被压缩、向平均体型靠拢 | ⚠️ 中等偏弱 |
+| 一次性写实个人形象候选 | 偏瘦候选腰/臀/腿变宽、脸变窄；丰满候选肩/胸/腰收窄、脸变瘦且金色马尾变深色束发；与试穿使用的标准人物图不是同一张脸 | ❌ 不采用 |
+| 是否可直接上线 | 四套试穿内部一致，但与虚拟形象页 3D 渲染有明显画风差异；一次性写实化牺牲脸和身材保真 | ❌ 暂不上线，先提修正方案 |
+
+### 14.2 偏瘦（v9 slim / base）横向验收
+
+从左到右：默认个人虚拟形象 → T恤 + 牛仔裤（复用 `E2_base_jeans`）→ 针织衫 + 长裤（复用 `E5_sweater`）→ 连衣裙（复用 `E4_dress_floral`）→ 外套 + 内搭 + 裤子（新增 `slim_outerwear_combo`）。
+
+- 验收横排图：`img/cloud/s14_acceptance_slim.webp`；人脸局部：`img/cloud/s14_faces_slim.webp`
+- 高清单图：`s14_full_slim_v9.jpg`、`s14_full_slim_tee_jeans.png`、`s14_full_slim_sweater.png`、`s14_full_slim_dress.png`、`s14_full_slim_outerwear.png`
+
+### 14.3 丰满（v9 full / apple）横向验收
+
+从左到右：默认个人虚拟形象 → T恤 + 牛仔裤（复用 `E1_apple_jeans`）→ 针织衫 + 长裤（新增 `full_sweater`）→ 连衣裙（新增 `full_dress_floral`）→ 外套 + 内搭 + 裤子（新增 `full_outerwear_combo`）。所有新增调用第一参考图均为 `person_apple_front.jpg`，未使用上一次试穿图。
+
+- 验收横排图：`img/cloud/s14_acceptance_full.webp`；人脸局部：`img/cloud/s14_faces_full.webp`
+- 高清单图：`s14_full_full_v9.jpg`、`s14_full_full_tee_jeans.png`、`s14_full_full_sweater.png`、`s14_full_full_dress.png`、`s14_full_full_outerwear.png`
+
+### 14.4 一次性标准个人形象候选（不采用）
+
+候选对比图：`img/cloud/s14_candidate_compare.webp`；高清单图：`s14_full_slim_candidate.png`、`s14_full_full_candidate.png`。
+
+| 候选 | 人脸/发型 | 身体轮廓 | 与标准人物一致性 | 结论 |
+|---|---|---|---|---|
+| `avatar_candidate_slim` | 脸型变窄、五官更真实、肤色变深，发际/发色变化 | 腰/臀/腿明显变宽，体型被标准化 | 与试穿标准图不是同一张脸 | ❌ 不采用 |
+| `avatar_candidate_full` | 脸明显变瘦变尖，金色马尾变深色后束发，肤色变深 | 肩/胸/腰明显收窄 | 与试穿标准图不是同一张脸 | ❌ 不采用 |
+
+一次性生成方案明显改变脸型和身体轮廓，违反“不得以牺牲身材保真为代价”，本轮否决。
+
+### 14.5 调用台账与费用
+
+| ID | 类型 | 人物参考 | 其余参考图 | 任务 ID | 状态 | 耗时 | 费用 | 输出 |
+|---|---|---|---|---|---|---|---|---|
+| `full_sweater` | 试穿：丰满针织衫 | `person_apple_front.jpg` | `garment_sweater.jpg` | `19cbf597-6a06-42c3-b8a5-2a53410063b6` | completed | 45.88 s | $0.03 | 843×1264 PNG |
+| `full_dress_floral` | 试穿：丰满连衣裙 | `person_apple_front.jpg` | `garment_dress_floral.jpg` | `d999390b-9021-428b-b7c4-9c5b88f42e3b` | completed | 26.65 s | $0.03 | 843×1264 PNG |
+| `slim_outerwear_combo` | 试穿：偏瘦外套组合 | `person_base_front.jpg` | 外套+tee+jeans | `f8968201-6676-4407-bdcb-f4fc3a6a30af` | completed | 44.94 s | $0.03 | 843×1264 PNG |
+| `full_outerwear_combo` | 试穿：丰满外套组合 | `person_apple_front.jpg` | 外套+tee+jeans | `271ca811-b0af-4706-9e31-793766280913` | completed | 49.01 s | $0.03 | 843×1264 PNG |
+| `avatar_candidate_slim` | 一次性形象候选 | `person_base_front.jpg` | 无 | `9ea297a0-8d85-4d99-ad4c-d3bf833b3338` | completed | 35.69 s | $0.03 | 843×1264 PNG（不采用） |
+| `avatar_candidate_full` | 一次性形象候选 | `person_apple_front.jpg` | 无 | `5737eddf-d437-41bc-a9b5-5a379db43476` | completed | 35.68 s | $0.03 | 843×1264 PNG（不采用） |
+| **合计** | 6 次 | — | — | — | 6/6 成功 | — | **$0.180** | 预算 $0.24，剩 $0.06 |
+
+费用核对：PiAPI 余额 $3.351 → $3.171，差 $0.180，与每次 `usage.consume=300000`（$0.03）一致；无失败任务、无自动重试、未充值、未购会员、未调用其他付费模型。外套输入为 Wikimedia Commons `File:Blue tailored jacket.jpg`（作者 サフィル，CC BY-SA 4.0），转 RGB JPEG 后发布为 `/tryon-test/piapi/r3/garment_outerwear.jpg`（HTTP 200 image/jpeg，SHA256 一致）。脱敏记录：`reports/tryon-direction/cloud-data/piapi_r3_*`。
+
+### 14.6 视觉一致性判断与修正方案（先提出，不直接上线）
+
+- 可直观识别为同一个人（四套试穿之间）：偏瘦与丰满各自四套输出的人脸、发型、身形宽度、站姿、背景灯光和照片写实风格稳定；外套 + 内搭 + 裤子组合同时保留蓝色西装外套、白色印花T恤和牛仔裤。
+- 存在问题：①虚拟形象页 Anny + Rocketbox 为 3D 虚拟人物风，云端试穿为照片写实风，画风差异明显；②身材差异仍被压缩；③一次性写实标准形象会改变脸与身材轮廓，不能作为统一人物资产。
+- 修正方案（待负责人确认后开发）：
+  1. 坚持唯一人物资产：所有页面共享 `avatar_version` 的 Anny + Rocketbox 标准渲染图；试穿始终以当前版本标准图作为第一参考图，禁止使用上一张试穿图作为下次输入。
+  2. 在不改变脸型、发型、肩宽、胸腰臀轮廓和腿围前提下继续探索画风统一方案；任何候选写实化结果必须先通过同一人物跨四套服装视觉验收，否则不采用。
+  3. 若暂不接受画风差异，先用界面文案明确区分「我的形象（3D 预览）」与「云端 AI 试穿（照片效果）」，说明是同一人物形象的两种呈现，待负责人验收后再恢复 `TRYON_ENABLED`。
+  4. 缓存键绑定 `avatar_version`；参数修改后生成新版本并自动切换；历史结果保留并标注版本。
+- 边界：只判断二维视觉上是否像同一个人，不宣称精确三围或真实尺码预测精度。本轮未修改正式网站业务逻辑、数据库或试穿入口，`TRYON_ENABLED = false`，未推送 main。

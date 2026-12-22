@@ -1,0 +1,19 @@
+{
+  "src": "/home/pyt/workspace/ai-wardrobe/research/v13-consistency/out/inputs/blue_tailored_jacket.jpg",
+  "src_format": "JPEG",
+  "src_mode": "RGB",
+  "src_size": [
+    2304,
+    3072
+  ],
+  "src_bytes": 3454453,
+  "dst": "/home/pyt/workspace/ai-wardrobe/research/v13-consistency/out/inputs/garment_outerwear.jpg",
+  "dst_format": "JPEG",
+  "dst_mode": "RGB",
+  "dst_size": [
+    2304,
+    3072
+  ],
+  "dst_bytes": 3405689,
+  "dst_sha256": "f6834fdc136c272a5a3dfabdec15706dcb0459813f0381e4878833e0aa3ae84c"
+}

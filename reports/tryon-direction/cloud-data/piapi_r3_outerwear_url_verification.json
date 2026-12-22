@@ -1,0 +1,9 @@
+{
+ "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r3/garment_outerwear.jpg",
+ "status": 200,
+ "content_type": "image/jpeg",
+ "bytes": 3405689,
+ "sha_match": true,
+ "redirect": false,
+ "set_cookie": null
+}
