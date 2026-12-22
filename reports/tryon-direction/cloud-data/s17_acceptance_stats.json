@@ -1,0 +1,745 @@
+{
+ "A": {
+  "height_cm": {
+   "n": 32,
+   "pass_rate": 0.969,
+   "mean": 0.4,
+   "median": 0.06,
+   "max": 10.73,
+   "failures": [
+    [
+     "M9_absurd_height",
+     -10.73
+    ]
+   ]
+  },
+  "bust_cm": {
+   "n": 21,
+   "pass_rate": 0.524,
+   "mean": 3.83,
+   "median": 1.48,
+   "max": 32.47,
+   "failures": [
+    [
+     "M1_a_hourglass",
+     4.53
+    ],
+    [
+     "M1_b_rectangle",
+     -2.18
+    ],
+    [
+     "M1_c_pear",
+     -5.23
+    ],
+    [
+     "M2_h160",
+     2.59
+    ],
+    [
+     "M2_h168",
+     5.14
+    ],
+    [
+     "M7_inverted",
+     2.66
+    ],
+    [
+     "M8_base_bust_exact_unreachable",
+     -32.47
+    ],
+    [
+     "M9_absurd_height",
+     7.82
+    ],
+    [
+     "R_aist_mean_marginals",
+     3.13
+    ],
+    [
+     "R_aist_p25_p50_p75",
+     5.03
+    ]
+   ]
+  },
+  "waist_cm": {
+   "n": 26,
+   "pass_rate": 0.5,
+   "mean": 2.82,
+   "median": 1.54,
+   "max": 13.9,
+   "failures": [
+    [
+     "M2_h152",
+     3.18
+    ],
+    [
+     "M2_h160",
+     2.25
+    ],
+    [
+     "M2_h168",
+     4.36
+    ],
+    [
+     "M5_bust_plus6",
+     -5.65
+    ],
+    [
+     "M5_waist_plus6",
+     -1.7
+    ],
+    [
+     "M5_hip_plus6",
+     4.31
+    ],
+    [
+     "M7_apple",
+     2.73
+    ],
+    [
+     "M7_rectangle",
+     -2.7
+    ],
+    [
+     "M8_base_bust_exact_unreachable",
+     8.35
+    ],
+    [
+     "M9_absurd_height",
+     13.9
+    ],
+    [
+     "R_aist_mean_marginals",
+     4.24
+    ],
+    [
+     "R_aist_p25_p50_p75",
+     4.19
+    ],
+    [
+     "R_aist_tall_p75",
+     2.9
+    ]
+   ]
+  },
+  "hip_cm": {
+   "n": 24,
+   "pass_rate": 0.458,
+   "mean": 3.13,
+   "median": 1.54,
+   "max": 33.43,
+   "failures": [
+    [
+     "M1_a_hourglass",
+     2.57
+    ],
+    [
+     "M1_b_rectangle",
+     4.46
+    ],
+    [
+     "M1_d_inverted",
+     -1.78
+    ],
+    [
+     "M2_h152",
+     3.67
+    ],
+    [
+     "M2_h160",
+     -2.51
+    ],
+    [
+     "M4_wide_shoulder_wide_hip",
+     -1.54
+    ],
+    [
+     "M4_narrow_shoulder_wide_hip",
+     -1.54
+    ],
+    [
+     "M5_base",
+     -3.51
+    ],
+    [
+     "M5_bust_plus6",
+     3.57
+    ],
+    [
+     "M5_waist_plus6",
+     -4.78
+    ],
+    [
+     "M7_apple",
+     1.74
+    ],
+    [
+     "M8_base_bust_exact_unreachable",
+     -33.43
+    ],
+    [
+     "R_aist_tall_p75",
+     -2.63
+    ]
+   ]
+  },
+  "shoulder_width_cm": {
+   "n": 13,
+   "pass_rate": 0.385,
+   "mean": 2.33,
+   "median": 1.96,
+   "max": 5.96,
+   "failures": [
+    [
+     "M1_d_inverted",
+     -4.96
+    ],
+    [
+     "M4_narrow_shoulder_narrow_hip",
+     2.04
+    ],
+    [
+     "M4_wide_shoulder_wide_hip",
+     -5.96
+    ],
+    [
+     "M4_narrow_shoulder_wide_hip",
+     2.04
+    ],
+    [
+     "M4_wide_shoulder_narrow_hip",
+     -5.96
+    ],
+    [
+     "M7_apple",
+     -1.96
+    ],
+    [
+     "M7_pear",
+     1.02
+    ],
+    [
+     "M7_inverted",
+     -2.47
+    ]
+   ]
+  },
+  "thigh_cm": {
+   "n": 3,
+   "pass_rate": 0.0,
+   "mean": 4.07,
+   "median": 3.91,
+   "max": 4.88,
+   "failures": [
+    [
+     "R_aist_mean_marginals",
+     -3.41
+    ],
+    [
+     "R_aist_p25_p50_p75",
+     -3.91
+    ],
+    [
+     "R_aist_tall_p75",
+     -4.88
+    ]
+   ]
+  },
+  "leg_length_cm": {
+   "n": 3,
+   "pass_rate": 0.333,
+   "mean": 2.34,
+   "median": 1.97,
+   "max": 4.03,
+   "failures": [
+    [
+     "M3_short_torso_long_legs",
+     -4.03
+    ],
+    [
+     "M3_long_torso_short_legs",
+     1.97
+    ]
+   ]
+  },
+  "torso_length_cm": {
+   "n": 3,
+   "pass_rate": 0.333,
+   "mean": 2.26,
+   "median": 2.23,
+   "max": 3.77,
+   "failures": [
+    [
+     "M3_short_torso_long_legs",
+     2.23
+    ],
+    [
+     "M3_long_torso_short_legs",
+     -3.77
+    ]
+   ]
+  },
+  "bust_depth_cm": {
+   "n": 2,
+   "pass_rate": 0.0,
+   "mean": 3.5,
+   "median": 3.5,
+   "max": 4.24,
+   "failures": [
+    [
+     "M6_shallow",
+     2.76
+    ],
+    [
+     "M6_deep",
+     -4.24
+    ]
+   ]
+  },
+  "waist_depth_cm": {
+   "n": 2,
+   "pass_rate": 0.0,
+   "mean": 2.5,
+   "median": 2.5,
+   "max": 2.63,
+   "failures": [
+    [
+     "M6_shallow",
+     2.63
+    ],
+    [
+     "M6_deep",
+     -2.37
+    ]
+   ]
+  },
+  "hip_depth_cm": {
+   "n": 2,
+   "pass_rate": 0.5,
+   "mean": 4.56,
+   "median": 4.56,
+   "max": 7.81,
+   "failures": [
+    [
+     "M6_deep",
+     -7.81
+    ]
+   ]
+  },
+  "bust_width_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.87,
+   "median": 0.87,
+   "max": 0.87,
+   "failures": []
+  },
+  "waist_width_cm": {
+   "n": 2,
+   "pass_rate": 0.0,
+   "mean": 2.73,
+   "median": 2.73,
+   "max": 2.73,
+   "failures": [
+    [
+     "M6_shallow",
+     2.73
+    ],
+    [
+     "M6_deep",
+     2.73
+    ]
+   ]
+  },
+  "hip_width_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.61,
+   "median": 0.61,
+   "max": 0.61,
+   "failures": []
+  }
+ },
+ "B": {
+  "height_cm": {
+   "n": 32,
+   "pass_rate": 1.0,
+   "mean": 0.09,
+   "median": 0.07,
+   "max": 0.29,
+   "failures": []
+  },
+  "bust_cm": {
+   "n": 21,
+   "pass_rate": 0.571,
+   "mean": 1.35,
+   "median": 1.27,
+   "max": 3.05,
+   "failures": [
+    [
+     "M1_c_pear",
+     1.59
+    ],
+    [
+     "M1_d_inverted",
+     2.1
+    ],
+    [
+     "M7_apple",
+     1.66
+    ],
+    [
+     "M7_pear",
+     1.73
+    ],
+    [
+     "M7_hourglass",
+     1.84
+    ],
+    [
+     "M7_inverted",
+     2.1
+    ],
+    [
+     "M8_base_bust_exact_unreachable",
+     -3.05
+    ],
+    [
+     "M9_absurd_height",
+     1.9
+    ],
+    [
+     "R_aist_tall_p75",
+     1.86
+    ]
+   ]
+  },
+  "waist_cm": {
+   "n": 26,
+   "pass_rate": 0.962,
+   "mean": 0.61,
+   "median": 0.25,
+   "max": 8.19,
+   "failures": [
+    [
+     "M8_base_bust_exact_unreachable",
+     8.19
+    ]
+   ]
+  },
+  "hip_cm": {
+   "n": 25,
+   "pass_rate": 0.88,
+   "mean": 0.92,
+   "median": 0.53,
+   "max": 7.23,
+   "failures": [
+    [
+     "M4_wide_shoulder_wide_hip",
+     1.92
+    ],
+    [
+     "M7_inverted",
+     1.59
+    ],
+    [
+     "M8_base_bust_exact_unreachable",
+     -7.23
+    ]
+   ]
+  },
+  "shoulder_width_cm": {
+   "n": 13,
+   "pass_rate": 1.0,
+   "mean": 0.14,
+   "median": 0.15,
+   "max": 0.21,
+   "failures": []
+  },
+  "thigh_cm": {
+   "n": 3,
+   "pass_rate": 1.0,
+   "mean": 0.33,
+   "median": 0.44,
+   "max": 0.47,
+   "failures": []
+  },
+  "leg_length_cm": {
+   "n": 3,
+   "pass_rate": 1.0,
+   "mean": 0.47,
+   "median": 0.55,
+   "max": 0.72,
+   "failures": []
+  },
+  "torso_length_cm": {
+   "n": 3,
+   "pass_rate": 0.667,
+   "mean": 0.66,
+   "median": 0.25,
+   "max": 1.62,
+   "failures": [
+    [
+     "M3_long_torso_short_legs",
+     -1.62
+    ]
+   ]
+  },
+  "bust_depth_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.42,
+   "median": 0.42,
+   "max": 0.73,
+   "failures": []
+  },
+  "waist_depth_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.37,
+   "median": 0.37,
+   "max": 0.37,
+   "failures": []
+  },
+  "hip_depth_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.42,
+   "median": 0.42,
+   "max": 0.62,
+   "failures": []
+  },
+  "bust_width_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.28,
+   "median": 0.28,
+   "max": 0.39,
+   "failures": []
+  },
+  "waist_width_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.15,
+   "median": 0.15,
+   "max": 0.21,
+   "failures": []
+  },
+  "hip_width_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.56,
+   "median": 0.56,
+   "max": 0.75,
+   "failures": []
+  }
+ },
+ "C": {
+  "height_cm": {
+   "n": 32,
+   "pass_rate": 1.0,
+   "mean": 0.08,
+   "median": 0.06,
+   "max": 0.26,
+   "failures": []
+  },
+  "bust_cm": {
+   "n": 21,
+   "pass_rate": 0.857,
+   "mean": 0.9,
+   "median": 0.47,
+   "max": 5.24,
+   "failures": [
+    [
+     "M2_h168",
+     1.91
+    ],
+    [
+     "M8_base_bust_exact_unreachable",
+     -5.24
+    ],
+    [
+     "M9_absurd_height",
+     1.61
+    ]
+   ]
+  },
+  "waist_cm": {
+   "n": 26,
+   "pass_rate": 0.962,
+   "mean": 0.67,
+   "median": 0.44,
+   "max": 7.41,
+   "failures": [
+    [
+     "M8_base_bust_exact_unreachable",
+     7.41
+    ]
+   ]
+  },
+  "hip_cm": {
+   "n": 25,
+   "pass_rate": 0.92,
+   "mean": 0.68,
+   "median": 0.39,
+   "max": 6.73,
+   "failures": [
+    [
+     "M8_base_bust_exact_unreachable",
+     -6.73
+    ],
+    [
+     "M9_absurd_height",
+     -2.44
+    ]
+   ]
+  },
+  "shoulder_width_cm": {
+   "n": 13,
+   "pass_rate": 1.0,
+   "mean": 0.15,
+   "median": 0.12,
+   "max": 0.49,
+   "failures": []
+  },
+  "thigh_cm": {
+   "n": 3,
+   "pass_rate": 1.0,
+   "mean": 0.3,
+   "median": 0.27,
+   "max": 0.42,
+   "failures": []
+  },
+  "leg_length_cm": {
+   "n": 3,
+   "pass_rate": 1.0,
+   "mean": 0.19,
+   "median": 0.1,
+   "max": 0.39,
+   "failures": []
+  },
+  "torso_length_cm": {
+   "n": 3,
+   "pass_rate": 1.0,
+   "mean": 0.48,
+   "median": 0.28,
+   "max": 1.06,
+   "failures": []
+  },
+  "bust_depth_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.29,
+   "median": 0.29,
+   "max": 0.48,
+   "failures": []
+  },
+  "waist_depth_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.32,
+   "median": 0.32,
+   "max": 0.36,
+   "failures": []
+  },
+  "hip_depth_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.47,
+   "median": 0.47,
+   "max": 0.53,
+   "failures": []
+  },
+  "bust_width_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.17,
+   "median": 0.17,
+   "max": 0.25,
+   "failures": []
+  },
+  "waist_width_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.28,
+   "median": 0.28,
+   "max": 0.44,
+   "failures": []
+  },
+  "hip_width_cm": {
+   "n": 2,
+   "pass_rate": 1.0,
+   "mean": 0.32,
+   "median": 0.32,
+   "max": 0.37,
+   "failures": []
+  }
+ },
+ "C_direct": {
+  "height_cm": {
+   "n": 8,
+   "pass_rate": 1.0,
+   "mean": 0.14,
+   "median": 0.13,
+   "max": 0.24,
+   "failures": []
+  },
+  "bust_cm": {
+   "n": 6,
+   "pass_rate": 1.0,
+   "mean": 0.55,
+   "median": 0.53,
+   "max": 1.1,
+   "failures": []
+  },
+  "waist_cm": {
+   "n": 7,
+   "pass_rate": 1.0,
+   "mean": 0.35,
+   "median": 0.35,
+   "max": 0.47,
+   "failures": []
+  },
+  "hip_cm": {
+   "n": 6,
+   "pass_rate": 1.0,
+   "mean": 0.36,
+   "median": 0.27,
+   "max": 1.01,
+   "failures": []
+  },
+  "shoulder_width_cm": {
+   "n": 3,
+   "pass_rate": 1.0,
+   "mean": 0.11,
+   "median": 0.11,
+   "max": 0.13,
+   "failures": []
+  },
+  "thigh_cm": {
+   "n": 1,
+   "pass_rate": 1.0,
+   "mean": 0.1,
+   "median": 0.1,
+   "max": 0.1,
+   "failures": []
+  },
+  "leg_length_cm": {
+   "n": 1,
+   "pass_rate": 1.0,
+   "mean": 0.59,
+   "median": 0.59,
+   "max": 0.59,
+   "failures": []
+  },
+  "torso_length_cm": {
+   "n": 1,
+   "pass_rate": 1.0,
+   "mean": 1.21,
+   "median": 1.21,
+   "max": 1.21,
+   "failures": []
+  }
+ }
+}

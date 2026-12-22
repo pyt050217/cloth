@@ -1,0 +1,738 @@
+[
+ {
+  "label": "measure-hips-circ-incr",
+  "delta_at_plus0.3": {
+   "hip_cm": 5.29,
+   "thigh_cm": 3.57,
+   "hip_width_cm": 1.71,
+   "hip_depth_cm": 1.37,
+   "pelvis_width_cm": 1.71
+  },
+  "vertex_max_mm": 13.7,
+  "score": 13.64
+ },
+ {
+  "label": "hip-scale-horiz-incr",
+  "delta_at_plus0.3": {
+   "waist_cm": 1.73,
+   "hip_cm": 3.83,
+   "thigh_cm": 1.72,
+   "waist_width_cm": 0.96,
+   "waist_depth_cm": 0.14,
+   "hip_width_cm": 2.15,
+   "pelvis_width_cm": 2.15
+  },
+  "vertex_max_mm": 11.2,
+  "score": 12.66
+ },
+ {
+  "label": "upperlegs-height-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 3.11,
+   "bust_cm": -1.22,
+   "shoulder_width_cm": 1.47,
+   "thigh_cm": -1.43,
+   "leg_length_cm": 1.56,
+   "torso_length_cm": 1.56,
+   "bust_width_cm": -0.34,
+   "bust_depth_cm": -0.26,
+   "waist_depth_cm": 0.11,
+   "hip_width_cm": -0.06,
+   "pelvis_width_cm": -0.06
+  },
+  "vertex_max_mm": 32.1,
+  "score": 11.16
+ },
+ {
+  "label": "measure-upperleg-height-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 3.11,
+   "bust_cm": -1.22,
+   "shoulder_width_cm": 1.47,
+   "thigh_cm": -1.43,
+   "leg_length_cm": 1.56,
+   "torso_length_cm": 1.56,
+   "bust_width_cm": -0.34,
+   "bust_depth_cm": -0.26,
+   "waist_depth_cm": 0.11,
+   "hip_width_cm": -0.06,
+   "pelvis_width_cm": -0.06
+  },
+  "vertex_max_mm": 32.1,
+  "score": 11.16
+ },
+ {
+  "label": "hip-scale-depth-incr",
+  "delta_at_plus0.3": {
+   "waist_cm": 1.53,
+   "hip_cm": 2.99,
+   "thigh_cm": 3.24,
+   "waist_depth_cm": 1.19,
+   "hip_depth_cm": 1.89
+  },
+  "vertex_max_mm": 19.9,
+  "score": 10.85
+ },
+ {
+  "label": "torso-trans-up",
+  "delta_at_plus0.3": {
+   "height_cm": 3.0,
+   "bust_cm": -1.14,
+   "shoulder_width_cm": 1.42,
+   "thigh_cm": -0.14,
+   "torso_length_cm": 3.0,
+   "bust_width_cm": -0.33,
+   "bust_depth_cm": -0.24,
+   "hip_width_cm": 0.08,
+   "hip_depth_cm": -0.11,
+   "pelvis_width_cm": 0.08
+  },
+  "vertex_max_mm": 30.0,
+  "score": 9.54
+ },
+ {
+  "label": "torso-scale-vert-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 3.08,
+   "bust_cm": -0.73,
+   "waist_cm": -0.06,
+   "shoulder_width_cm": 1.46,
+   "leg_length_cm": 0.14,
+   "torso_length_cm": 2.94,
+   "bust_width_cm": -0.22,
+   "bust_depth_cm": -0.13,
+   "waist_depth_cm": 0.06,
+   "hip_width_cm": 0.07,
+   "hip_depth_cm": -0.09,
+   "pelvis_width_cm": 0.07
+  },
+  "vertex_max_mm": 30.8,
+  "score": 9.06
+ },
+ {
+  "label": "measure-bust-circ-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": 5.07,
+   "waist_cm": 0.3,
+   "bust_width_cm": 1.74,
+   "bust_depth_cm": 1.67,
+   "waist_width_cm": 0.09
+  },
+  "vertex_max_mm": 13.2,
+  "score": 8.87
+ },
+ {
+  "label": "torso-scale-horiz-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": 2.73,
+   "waist_cm": 1.21,
+   "shoulder_width_cm": 2.05,
+   "bust_width_cm": 1.62,
+   "waist_width_cm": 0.78,
+   "waist_depth_cm": -0.14
+  },
+  "vertex_max_mm": 10.3,
+  "score": 8.52
+ },
+ {
+  "label": "l-lowerleg-scale-vert-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 2.5,
+   "bust_cm": -0.86,
+   "shoulder_width_cm": 1.21,
+   "thigh_cm": -0.12,
+   "leg_length_cm": 2.5,
+   "bust_width_cm": -0.27,
+   "bust_depth_cm": -0.16,
+   "hip_width_cm": 0.09,
+   "hip_depth_cm": -0.13,
+   "pelvis_width_cm": 0.09
+  },
+  "vertex_max_mm": 26.6,
+  "score": 7.92
+ },
+ {
+  "label": "r-lowerleg-scale-vert-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 2.5,
+   "bust_cm": -0.86,
+   "shoulder_width_cm": 1.21,
+   "thigh_cm": -0.12,
+   "leg_length_cm": 2.5,
+   "bust_width_cm": -0.27,
+   "bust_depth_cm": -0.16,
+   "hip_width_cm": 0.09,
+   "hip_depth_cm": -0.13,
+   "pelvis_width_cm": 0.09
+  },
+  "vertex_max_mm": 26.6,
+  "score": 7.92
+ },
+ {
+  "label": "measure-waisttohip-dist-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 2.28,
+   "bust_cm": -0.76,
+   "shoulder_width_cm": 1.12,
+   "thigh_cm": 0.92,
+   "leg_length_cm": 1.14,
+   "torso_length_cm": 1.14,
+   "bust_width_cm": -0.24,
+   "bust_depth_cm": -0.13,
+   "hip_width_cm": -0.06,
+   "pelvis_width_cm": -0.06
+  },
+  "vertex_max_mm": 22.8,
+  "score": 7.87
+ },
+ {
+  "label": "neck-scale-vert-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 1.61,
+   "bust_cm": -0.75,
+   "shoulder_width_cm": -4.88,
+   "thigh_cm": -0.08,
+   "bust_width_cm": -0.24,
+   "bust_depth_cm": -0.13
+  },
+  "vertex_max_mm": 16.1,
+  "score": 7.69
+ },
+ {
+  "label": "measure-lowerleg-height-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 2.43,
+   "bust_cm": -0.83,
+   "shoulder_width_cm": 1.18,
+   "thigh_cm": -0.11,
+   "leg_length_cm": 2.43,
+   "bust_width_cm": -0.26,
+   "bust_depth_cm": -0.15,
+   "hip_width_cm": 0.08,
+   "hip_depth_cm": -0.12,
+   "pelvis_width_cm": 0.08
+  },
+  "vertex_max_mm": 24.3,
+  "score": 7.68
+ },
+ {
+  "label": "lowerlegs-height-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 2.43,
+   "bust_cm": -0.83,
+   "shoulder_width_cm": 1.18,
+   "thigh_cm": -0.11,
+   "leg_length_cm": 2.43,
+   "bust_width_cm": -0.26,
+   "bust_depth_cm": -0.15,
+   "hip_width_cm": 0.08,
+   "hip_depth_cm": -0.12,
+   "pelvis_width_cm": 0.08
+  },
+  "vertex_max_mm": 24.3,
+  "score": 7.68
+ },
+ {
+  "label": "torso-scale-depth-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": 2.94,
+   "waist_cm": 1.75,
+   "bust_depth_cm": 1.62,
+   "waist_depth_cm": 1.25
+  },
+  "vertex_max_mm": 10.1,
+  "score": 7.56
+ },
+ {
+  "label": "measure-underbust-circ-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": 2.3,
+   "waist_cm": 2.21,
+   "bust_width_cm": 0.81,
+   "bust_depth_cm": 0.65,
+   "waist_width_cm": 0.92,
+   "waist_depth_cm": 0.45
+  },
+  "vertex_max_mm": 7.8,
+  "score": 7.34
+ },
+ {
+  "label": "measure-waist-circ-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": -1.3,
+   "waist_cm": 2.86,
+   "bust_width_cm": -0.36,
+   "bust_depth_cm": -0.24,
+   "waist_width_cm": 0.45,
+   "waist_depth_cm": 1.54
+  },
+  "vertex_max_mm": 8.4,
+  "score": 6.74
+ },
+ {
+  "label": "measure-napetowaist-dist-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 2.34,
+   "bust_cm": -0.46,
+   "shoulder_width_cm": 1.15,
+   "leg_length_cm": 0.08,
+   "torso_length_cm": 2.24,
+   "bust_width_cm": -0.17,
+   "hip_width_cm": -0.07,
+   "pelvis_width_cm": -0.07
+  },
+  "vertex_max_mm": 24.0,
+  "score": 6.58
+ },
+ {
+  "label": "torso-vshape-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": 1.27,
+   "waist_cm": -0.66,
+   "shoulder_width_cm": 1.6,
+   "bust_width_cm": 1.15,
+   "waist_width_cm": -0.63
+  },
+  "vertex_max_mm": 8.0,
+  "score": 5.32
+ },
+ {
+  "label": "forehead-scale-vert-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 1.14,
+   "shoulder_width_cm": -3.15,
+   "thigh_cm": -0.05,
+   "waist_depth_cm": 0.11,
+   "hip_width_cm": 0.08,
+   "hip_depth_cm": -0.11,
+   "pelvis_width_cm": 0.08
+  },
+  "vertex_max_mm": 11.4,
+  "score": 4.73
+ },
+ {
+  "label": "stomach-pregnant-incr",
+  "delta_at_plus0.3": {
+   "waist_cm": 2.81,
+   "waist_depth_cm": 1.85
+  },
+  "vertex_max_mm": 29.4,
+  "score": 4.66
+ },
+ {
+  "label": "forehead-nubian-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 1.03,
+   "bust_cm": -0.1,
+   "shoulder_width_cm": -2.87,
+   "bust_width_cm": -0.05,
+   "waist_depth_cm": 0.1,
+   "hip_width_cm": 0.1,
+   "hip_depth_cm": -0.13,
+   "pelvis_width_cm": 0.1
+  },
+  "vertex_max_mm": 17.7,
+  "score": 4.48
+ },
+ {
+  "label": "head-trans-up",
+  "delta_at_plus0.3": {
+   "height_cm": 0.9,
+   "bust_cm": -0.21,
+   "shoulder_width_cm": -2.5,
+   "bust_width_cm": -0.09,
+   "waist_depth_cm": 0.09,
+   "hip_width_cm": 0.11,
+   "hip_depth_cm": -0.16,
+   "pelvis_width_cm": 0.11
+  },
+  "vertex_max_mm": 9.0,
+  "score": 4.17
+ },
+ {
+  "label": "measure-neck-height-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 0.9,
+   "bust_cm": -0.21,
+   "shoulder_width_cm": -2.5,
+   "bust_width_cm": -0.09,
+   "waist_depth_cm": 0.09,
+   "hip_width_cm": 0.11,
+   "hip_depth_cm": -0.16,
+   "pelvis_width_cm": 0.11
+  },
+  "vertex_max_mm": 9.0,
+  "score": 4.17
+ },
+ {
+  "label": "torso-muscle-dorsi-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": 2.22,
+   "waist_cm": 0.11,
+   "bust_width_cm": 1.31,
+   "bust_depth_cm": 0.3
+  },
+  "vertex_max_mm": 8.5,
+  "score": 3.95
+ },
+ {
+  "label": "measure-thigh-circ-incr",
+  "delta_at_plus0.3": {
+   "hip_cm": 0.6,
+   "thigh_cm": 0.21,
+   "hip_width_cm": 1.09,
+   "hip_depth_cm": -0.77,
+   "pelvis_width_cm": 1.09
+  },
+  "vertex_max_mm": 6.4,
+  "score": 3.76
+ },
+ {
+  "label": "buttocks-volume-incr",
+  "delta_at_plus0.3": {
+   "hip_cm": 1.47,
+   "thigh_cm": 0.94,
+   "leg_length_cm": 0.08,
+   "hip_width_cm": 0.39,
+   "hip_depth_cm": 0.45,
+   "pelvis_width_cm": 0.39
+  },
+  "vertex_max_mm": 5.9,
+  "score": 3.72
+ },
+ {
+  "label": "head-scale-vert-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 0.69,
+   "bust_cm": -0.4,
+   "shoulder_width_cm": -1.92,
+   "bust_width_cm": -0.15,
+   "waist_depth_cm": 0.07,
+   "hip_width_cm": -0.09,
+   "pelvis_width_cm": -0.09
+  },
+  "vertex_max_mm": 6.9,
+  "score": 3.41
+ },
+ {
+  "label": "hip-trans-up",
+  "delta_at_plus0.3": {
+   "thigh_cm": -0.33,
+   "leg_length_cm": 1.5,
+   "torso_length_cm": -0.3,
+   "waist_depth_cm": 0.07,
+   "hip_width_cm": 0.08,
+   "hip_depth_cm": -0.11,
+   "pelvis_width_cm": 0.08
+  },
+  "vertex_max_mm": 12.0,
+  "score": 2.47
+ },
+ {
+  "label": "measure-shoulder-dist-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": 0.39,
+   "shoulder_width_cm": 1.49,
+   "bust_width_cm": 0.35
+  },
+  "vertex_max_mm": 7.5,
+  "score": 2.23
+ },
+ {
+  "label": "head-back-scale-depth-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": -1.33,
+   "shoulder_width_cm": -0.07,
+   "bust_width_cm": -0.36,
+   "bust_depth_cm": -0.28
+  },
+  "vertex_max_mm": 9.0,
+  "score": 2.04
+ },
+ {
+  "label": "hip-scale-vert-incr",
+  "delta_at_plus0.3": {
+   "hip_cm": -0.1,
+   "thigh_cm": 0.66,
+   "leg_length_cm": 0.67,
+   "torso_length_cm": -0.42,
+   "hip_width_cm": -0.09,
+   "pelvis_width_cm": -0.09
+  },
+  "vertex_max_mm": 12.5,
+  "score": 2.02
+ },
+ {
+  "label": "pelvis-tone-incr",
+  "delta_at_plus0.3": {
+   "hip_cm": -0.73,
+   "thigh_cm": 0.18,
+   "leg_length_cm": 0.61,
+   "hip_width_cm": -0.19,
+   "hip_depth_cm": -0.1,
+   "pelvis_width_cm": -0.19
+  },
+  "vertex_max_mm": 6.7,
+  "score": 1.99
+ },
+ {
+  "label": "l-upperleg-scale-horiz-incr",
+  "delta_at_plus0.3": {
+   "hip_cm": 0.55,
+   "thigh_cm": 0.54,
+   "hip_width_cm": 0.42,
+   "pelvis_width_cm": 0.42
+  },
+  "vertex_max_mm": 8.5,
+  "score": 1.94
+ },
+ {
+  "label": "l-upperleg-fat-incr",
+  "delta_at_plus0.3": {
+   "hip_cm": 0.57,
+   "thigh_cm": 0.57,
+   "hip_width_cm": 0.28,
+   "hip_depth_cm": 0.1,
+   "pelvis_width_cm": 0.28
+  },
+  "vertex_max_mm": 9.9,
+  "score": 1.81
+ },
+ {
+  "label": "torso-muscle-pectoral-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": 1.26,
+   "bust_depth_cm": 0.54
+  },
+  "vertex_max_mm": 10.8,
+  "score": 1.8
+ },
+ {
+  "label": "r-upperleg-scale-horiz-incr",
+  "delta_at_plus0.3": {
+   "hip_cm": 0.55,
+   "hip_width_cm": 0.42,
+   "pelvis_width_cm": 0.42
+  },
+  "vertex_max_mm": 8.5,
+  "score": 1.4
+ },
+ {
+  "label": "breast-dist-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": -0.51,
+   "bust_width_cm": -0.37,
+   "bust_depth_cm": -0.47
+  },
+  "vertex_max_mm": 7.3,
+  "score": 1.34
+ },
+ {
+  "label": "r-upperleg-fat-incr",
+  "delta_at_plus0.3": {
+   "hip_cm": 0.57,
+   "hip_width_cm": 0.28,
+   "hip_depth_cm": 0.1,
+   "pelvis_width_cm": 0.28
+  },
+  "vertex_max_mm": 9.9,
+  "score": 1.24
+ },
+ {
+  "label": "measure-frontchest-dist-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": -0.71,
+   "bust_width_cm": -0.18,
+   "bust_depth_cm": -0.29
+  },
+  "vertex_max_mm": 6.8,
+  "score": 1.18
+ },
+ {
+  "label": "hip-trans-forward",
+  "delta_at_plus0.3": {
+   "waist_cm": 0.25,
+   "hip_cm": -0.28,
+   "thigh_cm": -0.25,
+   "waist_depth_cm": 0.15,
+   "hip_depth_cm": -0.08
+  },
+  "vertex_max_mm": 15.0,
+  "score": 1.02
+ },
+ {
+  "label": "l-upperleg-scale-vert-incr",
+  "delta_at_plus0.3": {
+   "thigh_cm": -0.34,
+   "leg_length_cm": -0.28,
+   "torso_length_cm": 0.28
+  },
+  "vertex_max_mm": 11.8,
+  "score": 0.9
+ },
+ {
+  "label": "r-upperleg-scale-vert-incr",
+  "delta_at_plus0.3": {
+   "thigh_cm": -0.34,
+   "leg_length_cm": -0.28,
+   "torso_length_cm": 0.28
+  },
+  "vertex_max_mm": 11.8,
+  "score": 0.9
+ },
+ {
+  "label": "hip-waist-up",
+  "delta_at_plus0.3": {
+   "thigh_cm": -0.07,
+   "leg_length_cm": 0.38,
+   "torso_length_cm": -0.38
+  },
+  "vertex_max_mm": 10.4,
+  "score": 0.83
+ },
+ {
+  "label": "breast-point-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": 0.17,
+   "bust_width_cm": -0.37,
+   "bust_depth_cm": 0.25
+  },
+  "vertex_max_mm": 7.1,
+  "score": 0.79
+ },
+ {
+  "label": "l-upperarm-shoulder-muscle-incr",
+  "delta_at_plus0.3": {
+   "shoulder_width_cm": 0.7
+  },
+  "vertex_max_mm": 4.9,
+  "score": 0.7
+ },
+ {
+  "label": "r-upperarm-shoulder-muscle-incr",
+  "delta_at_plus0.3": {
+   "shoulder_width_cm": 0.7
+  },
+  "vertex_max_mm": 4.9,
+  "score": 0.7
+ },
+ {
+  "label": "l-upperleg-muscle-incr",
+  "delta_at_plus0.3": {
+   "hip_cm": 0.16,
+   "thigh_cm": 0.14,
+   "hip_width_cm": 0.16,
+   "pelvis_width_cm": 0.16
+  },
+  "vertex_max_mm": 4.7,
+  "score": 0.62
+ },
+ {
+  "label": "l-foot-scale-vert-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 0.21,
+   "shoulder_width_cm": 0.13,
+   "leg_length_cm": 0.21
+  },
+  "vertex_max_mm": 8.9,
+  "score": 0.56
+ },
+ {
+  "label": "r-foot-scale-vert-incr",
+  "delta_at_plus0.3": {
+   "height_cm": 0.21,
+   "shoulder_width_cm": 0.13,
+   "leg_length_cm": 0.21
+  },
+  "vertex_max_mm": 8.9,
+  "score": 0.56
+ },
+ {
+  "label": "nipple-point-incr",
+  "delta_at_plus0.3": {
+   "bust_cm": 0.36,
+   "bust_depth_cm": 0.17
+  },
+  "vertex_max_mm": 2.1,
+  "score": 0.53
+ },
+ {
+  "label": "r-upperleg-muscle-incr",
+  "delta_at_plus0.3": {
+   "hip_cm": 0.16,
+   "hip_width_cm": 0.16,
+   "pelvis_width_cm": 0.16
+  },
+  "vertex_max_mm": 4.7,
+  "score": 0.48
+ },
+ {
+  "label": "l-upperarm-fat-incr",
+  "delta_at_plus0.3": {
+   "shoulder_width_cm": 0.38
+  },
+  "vertex_max_mm": 4.8,
+  "score": 0.38
+ },
+ {
+  "label": "r-upperarm-fat-incr",
+  "delta_at_plus0.3": {
+   "shoulder_width_cm": 0.38
+  },
+  "vertex_max_mm": 4.8,
+  "score": 0.38
+ },
+ {
+  "label": "torso-trans-forward",
+  "delta_at_plus0.3": {
+   "waist_cm": -0.18,
+   "waist_depth_cm": -0.19
+  },
+  "vertex_max_mm": 15.0,
+  "score": 0.37
+ },
+ {
+  "label": "breast-trans-up",
+  "delta_at_plus0.3": {
+   "bust_cm": -0.13,
+   "bust_width_cm": -0.06,
+   "bust_depth_cm": 0.07
+  },
+  "vertex_max_mm": 5.3,
+  "score": 0.27
+ },
+ {
+  "label": "head-angle-out",
+  "delta_at_plus0.3": {
+   "height_cm": -0.06,
+   "shoulder_width_cm": 0.17
+  },
+  "vertex_max_mm": 7.6,
+  "score": 0.24
+ },
+ {
+  "label": "stomach-navel-up",
+  "delta_at_plus0.3": {
+   "waist_cm": -0.1,
+   "waist_depth_cm": -0.1
+  },
+  "vertex_max_mm": 8.5,
+  "score": 0.2
+ },
+ {
+  "label": "bulge-incr",
+  "delta_at_plus0.3": {
+   "thigh_cm": 0.1
+  },
+  "vertex_max_mm": 3.9,
+  "score": 0.1
+ },
+ {
+  "label": "breast-volume-vert-up",
+  "delta_at_plus0.3": {
+   "bust_depth_cm": 0.09
+  },
+  "vertex_max_mm": 5.5,
+  "score": 0.09
+ }
+]

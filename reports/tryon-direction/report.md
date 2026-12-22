@@ -1446,3 +1446,217 @@ API 任务 0 次失败（40/40 completed，失败扣费 $0）；以下为输出�
 ### 16.11 边界与留档
 
 未执行付费调用；未安装大型依赖/下载大型权重；未改生产数据库/正式网站业务逻辑；未推 main；`TRYON_ENABLED = false`。数据副本：`reports/tryon-direction/cloud-data/asia_anthropometry_sources.json`、`asia_models_and_methods_research.json`、`anny_parameter_inventory.json`、`anny_param_sensitivity.json`、`asia_body_experiment_matrix.json`。
+
+## 17. 亚洲女性参数化人体标定与个性化三维人体建模验证（2026-12-23）
+
+> 本轮建立可运行、可测量、可重复的个性化三维人体建模系统。新增付费 API 调用 0 次；未修改生产数据库/正式网站业务逻辑；TRYON_ENABLED=false；未推送 main。所有结论为 Anny 合成网格的工程验证，非医学级人体测量承诺。
+
+### 17.1 基线
+
+- Git HEAD `75524016f04f` 分支 `mvp/two-day` 干净；Anny 0.6.2 / clad-body 0.6.1 / torch 2.16.0+cpu；v9 资产 61 文件哈希见 `s17_baseline_record.json`；工作区 `~/workspace/ai-wardrobe/research/v16-asia-body-fitting/`。
+
+### 17.2 数据与字段字典
+
+实际取得 AIST 1991-92 女性 18–29 岁边际统计（GIF 表 123 张）。未取得 GB/T 10000-2023 / Size Korea（401 未登录）等。
+
+| 指标 | 统一字段 | AIST ID | N | 均值 | SD | P5 | P50 | P95 | Min–Max |
+|---|---|---|---|---|---|---|---|---|---|
+| 身高 | `height_cm` | B1 | 203 | 159.13 | 5.30 | 151.12 | 158.80 | 169.51 | 144.6–173.5 |
+| 体重 | `weight_kg` | N1 | 203 | 52.60 | 6.22 | 44.70 | 51.60 | 63.00 | 40.1–87.8 |
+| 胸围（静时，女性无胸罩） | `bust_cm` | F5-2 | 203 | 83.30 | 4.98 | 76.01 | 83.10 | 91.99 | 74.5–106.2 |
+| 腰围（肋弓下缘-髂嵴中点） | `waist_cm` | F10 | 202 | 65.79 | 5.06 | 58.90 | 64.90 | 74.90 | 54.1–88.0 |
+| 最小腰围（最小幅位） | `min_waist_cm` | F11 | 202 | 64.22 | 4.73 | 58.11 | 63.05 | 71.78 | 53.9–84.5 |
+| 臀围（臀部最突出） | `hip_cm` | F14 | 203 | 89.84 | 4.27 | 84.02 | 89.20 | 96.48 | 79.0–104.6 |
+| 肩峰幅（肩宽，卡尺） | `shoulder_breadth_cm` | D7 | 202 | 35.88 | 1.42 | 33.50 | 35.80 | 38.20 | 31.9–40.2 |
+| 臀幅（髋最大宽） | `hip_breadth_cm` | D6 | 201 | 33.07 | 1.62 | 30.60 | 33.10 | 35.90 | 28.6–37.3 |
+| 腰幅 | `waist_breadth_cm` | D8 | 201 | 23.55 | 1.59 | 21.40 | 23.20 | 26.20 | 18.0–28.0 |
+| 腰厚（前後径） | `waist_depth_cm` | E3 | 202 | 16.62 | 1.62 | 14.51 | 16.40 | 19.70 | 13.1–22.2 |
+| 大腿围 | `thigh_cm` | F17 | 202 | 52.79 | 3.63 | 47.22 | 52.80 | 59.09 | 44.3–67.9 |
+| 膝围 | `knee_cm` | F19 | 201 | 34.54 | 1.66 | 32.20 | 34.50 | 37.70 | 31.1–40.0 |
+| 小腿最大围 | `calf_cm` | F20 | 203 | 33.81 | 2.14 | 30.71 | 33.60 | 37.00 | 29.3–42.5 |
+| 踝最小围 | `ankle_cm` | F21 | 203 | 20.44 | 1.17 | 19.00 | 20.50 | 22.30 | 17.7–24.0 |
+
+| 统一字段 | 定义 | 单位 | 来源字段（AIST） |
+|---|---|---|---|
+| `height_cm` | stature / 身長; floor to vertex (B1) | cm | AIST B1 (mm/10) |
+| `weight_kg` | body weight (N1) | kg | AIST N1 |
+| `bust_cm` | chest circumference at nipple height, quiet respiration, female measured without bra (F5-2) | cm | AIST F5-2 (mm/10) |
+| `waist_cm` | torso waist circumference at midpoint between lowest rib and iliac crest (F10) | cm | AIST F10 (mm/10) |
+| `min_waist_cm` | minimum abdominal circumference (F11) | cm | AIST F11 |
+| `hip_cm` | buttock circumference at most posterior protrusion (F14) | cm | AIST F14 (mm/10) |
+| `shoulder_breadth_cm` | biacromial breadth between acromion points, caliper (D7) | cm | AIST D7 (mm/10) |
+| `hip_breadth_cm` | hip breadth at widest point (D6) | cm | AIST D6 |
+| `waist_breadth_cm` | waist breadth at minimum waist (D8) | cm | AIST D8 |
+| `waist_depth_cm` | waist depth (front-back) at minimum waist (E3) | cm | AIST E3 |
+| `thigh_cm` | thigh circumference at maximum bulge perpendicular to long axis (F17) | cm | AIST F17 (mm/10) |
+| `knee_cm` | knee circumference at patella centre (F19) | cm | AIST F19 |
+| `calf_cm` | maximum calf circumference (F20) | cm | AIST F20 |
+| `ankle_cm` | minimum ankle circumference (F21) | cm | AIST F21 |
+| `leg_length_cm` | NOT directly published in acquired tables; inseam/crotch height not in AIST F-groups used; missing | cm | missing |
+| `torso_length_cm` | NOT directly published in acquired tables; missing | cm | missing |
+
+| 来源 | 链接 | 实际访问结果 | 本轮处理 |
+|---|---|---|---|
+| GB/T 10000-2023 中国成年人人体尺寸 | `https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB%2FT%2010000` | abstract only; standard text copyrighted/not publicly downloadable; no numeric tables on official abstract; not purchased | no numeric values acquired |
+| GB/T 1335.2-2008 服装号型 女子 | `https://openstd.samr.gov.cn/bzgk/gb/std_list?p.p2=GB%2FT%201335.2-2008` | metadata only; no numeric tables acquired | no numeric values acquired |
+| Size Korea 8th survey report/data | `https://sizekorea.kr/human-info/meas-report?measDegree=8 ; https://sizekorea.kr/human-info/meas-report/download` | public pages accessible over HTTPS with relaxed CA verification; report/data download endpoint returns HTTP 401 Unauthorized without login; 3D shape download requires login/terms acceptance | NOT acquired; registration not performed (report to owner before registering) |
+| AIST 1991-92 Anthropometric Database public statistics | `https://www.airc.aist.go.jp/dhrt/91-92/index.html ; https://www.airc.aist.go.jp/dhrt/91-92/data/list.html` | public web pages and GIF statistics tables downloaded without application (123 tables in out/data/aist_gif/) | young adult female marginal summary statistics used for Method C partial prior |
+| AIST individual data package | `https://www.airc.aist.go.jp/dhrt/91-92/index.html#section4` | free but requires email application, questionnaire and consent form | NOT requested (requires owner approval to submit application) |
+| SizeChina | `https://www.sizechina.com/` | commercial license (PolyU); not acquired | head/face only; not relevant to body geometry |
+| AIST 1997-98 / 2003 HQL | `https://www.airc.aist.go.jp/dhrt/97-98/index.html` | individual data application; 2003 HQL page unreachable (HTTP 500) during probe; not acquired | no numeric values acquired |
+
+### 17.3 Anny 参数能力
+
+- gender: 0=male 1=female（实测）。旧 v9 DEFAULT_PHENO gender=0 实际为男性端。
+- race 为归一化权重；旧 default 模型等价 1/3 each。cupsize/firmness 仅在 gender=1 生效（0→1 胸围 68.5→87.2 cm）。
+- local changes +0.3 时 221/254 顶点位移>1 mm；尺寸主控见下表。
+
+| local change（+0.3） | 最大顶点位移 mm | 主要尺寸变化 cm |
+|---|---|---|
+| `measure-hips-circ-incr` | 13.7 | hip +5.29; thigh +3.57; hip_width +1.71; hip_depth +1.37; pelvis_width +1.71 |
+| `hip-scale-horiz-incr` | 11.2 | waist +1.73; hip +3.83; thigh +1.72; waist_width +0.96; waist_depth +0.14; hip_width +2.15; pelvis_width +2.15 |
+| `upperlegs-height-incr` | 32.1 | height +3.11; bust -1.22; shoulder_width +1.47; thigh -1.43; leg_length +1.56; torso_length +1.56; bust_width -0.34; bust_depth -0.26; waist_depth +0.11; hip_width -0.06; pelvis_width -0.06 |
+| `measure-upperleg-height-incr` | 32.1 | height +3.11; bust -1.22; shoulder_width +1.47; thigh -1.43; leg_length +1.56; torso_length +1.56; bust_width -0.34; bust_depth -0.26; waist_depth +0.11; hip_width -0.06; pelvis_width -0.06 |
+| `hip-scale-depth-incr` | 19.9 | waist +1.53; hip +2.99; thigh +3.24; waist_depth +1.19; hip_depth +1.89 |
+| `torso-trans-up` | 30.0 | height +3.00; bust -1.14; shoulder_width +1.42; thigh -0.14; torso_length +3.00; bust_width -0.33; bust_depth -0.24; hip_width +0.08; hip_depth -0.11; pelvis_width +0.08 |
+| `torso-scale-vert-incr` | 30.8 | height +3.08; bust -0.73; waist -0.06; shoulder_width +1.46; leg_length +0.14; torso_length +2.94; bust_width -0.22; bust_depth -0.13; waist_depth +0.06; hip_width +0.07; hip_depth -0.09; pelvis_width +0.07 |
+| `measure-bust-circ-incr` | 13.2 | bust +5.07; waist +0.30; bust_width +1.74; bust_depth +1.67; waist_width +0.09 |
+| `torso-scale-horiz-incr` | 10.3 | bust +2.73; waist +1.21; shoulder_width +2.05; bust_width +1.62; waist_width +0.78; waist_depth -0.14 |
+| `l-lowerleg-scale-vert-incr` | 26.6 | height +2.50; bust -0.86; shoulder_width +1.21; thigh -0.12; leg_length +2.50; bust_width -0.27; bust_depth -0.16; hip_width +0.09; hip_depth -0.13; pelvis_width +0.09 |
+| `r-lowerleg-scale-vert-incr` | 26.6 | height +2.50; bust -0.86; shoulder_width +1.21; thigh -0.12; leg_length +2.50; bust_width -0.27; bust_depth -0.16; hip_width +0.09; hip_depth -0.13; pelvis_width +0.09 |
+| `measure-waisttohip-dist-incr` | 22.8 | height +2.28; bust -0.76; shoulder_width +1.12; thigh +0.92; leg_length +1.14; torso_length +1.14; bust_width -0.24; bust_depth -0.13; hip_width -0.06; pelvis_width -0.06 |
+| `neck-scale-vert-incr` | 16.1 | height +1.61; bust -0.75; shoulder_width -4.88; thigh -0.08; bust_width -0.24; bust_depth -0.13 |
+| `measure-lowerleg-height-incr` | 24.3 | height +2.43; bust -0.83; shoulder_width +1.18; thigh -0.11; leg_length +2.43; bust_width -0.26; bust_depth -0.15; hip_width +0.08; hip_depth -0.12; pelvis_width +0.08 |
+| `lowerlegs-height-incr` | 24.3 | height +2.43; bust -0.83; shoulder_width +1.18; thigh -0.11; leg_length +2.43; bust_width -0.26; bust_depth -0.15; hip_width +0.08; hip_depth -0.12; pelvis_width +0.08 |
+| `torso-scale-depth-incr` | 10.1 | bust +2.94; waist +1.75; bust_depth +1.62; waist_depth +1.25 |
+| `measure-underbust-circ-incr` | 7.8 | bust +2.30; waist +2.21; bust_width +0.81; bust_depth +0.65; waist_width +0.92; waist_depth +0.45 |
+| `measure-waist-circ-incr` | 8.4 | bust -1.30; waist +2.86; bust_width -0.36; bust_depth -0.24; waist_width +0.45; waist_depth +1.54 |
+| `measure-napetowaist-dist-incr` | 24.0 | height +2.34; bust -0.46; shoulder_width +1.15; leg_length +0.08; torso_length +2.24; bust_width -0.17; hip_width -0.07; pelvis_width -0.07 |
+| `torso-vshape-incr` | 8.0 | bust +1.27; waist -0.66; shoulder_width +1.60; bust_width +1.15; waist_width -0.63 |
+| `forehead-scale-vert-incr` | 11.4 | height +1.14; shoulder_width -3.15; thigh -0.05; waist_depth +0.11; hip_width +0.08; hip_depth -0.11; pelvis_width +0.08 |
+| `stomach-pregnant-incr` | 29.4 | waist +2.81; waist_depth +1.85 |
+| `forehead-nubian-incr` | 17.7 | height +1.03; bust -0.10; shoulder_width -2.87; bust_width -0.05; waist_depth +0.10; hip_width +0.10; hip_depth -0.13; pelvis_width +0.10 |
+| `head-trans-up` | 9.0 | height +0.90; bust -0.21; shoulder_width -2.50; bust_width -0.09; waist_depth +0.09; hip_width +0.11; hip_depth -0.16; pelvis_width +0.11 |
+| `measure-neck-height-incr` | 9.0 | height +0.90; bust -0.21; shoulder_width -2.50; bust_width -0.09; waist_depth +0.09; hip_width +0.11; hip_depth -0.16; pelvis_width +0.11 |
+
+| measure-* local change（+0.3） | 最大顶点位移 mm | 已测尺寸变化 cm |
+|---|---|---|
+| `measure-upperarm-length-incr` | 20.9 | 对已测 8 项无 >0.05cm 影响（可能只影响上臂/前臂/颈/踝等未测围度） |
+| `measure-upperarm-circ-incr` | 5.2 | 对已测 8 项无 >0.05cm 影响（可能只影响上臂/前臂/颈/踝等未测围度） |
+| `measure-lowerarm-length-incr` | 19.8 | 对已测 8 项无 >0.05cm 影响（可能只影响上臂/前臂/颈/踝等未测围度） |
+| `measure-ankle-circ-incr` | 3.8 | 对已测 8 项无 >0.05cm 影响（可能只影响上臂/前臂/颈/踝等未测围度） |
+| `measure-wrist-circ-incr` | 2.8 | 对已测 8 项无 >0.05cm 影响（可能只影响上臂/前臂/颈/踝等未测围度） |
+| `measure-calf-circ-incr` | 5.9 | 对已测 8 项无 >0.05cm 影响（可能只影响上臂/前臂/颈/踝等未测围度） |
+| `measure-lowerleg-height-incr` | 24.3 | height +2.43; bust -0.83; shoulder_width +1.18; thigh -0.11; leg_length +2.43; bust_width -0.26; bust_depth -0.15; hip_width +0.08; hip_depth -0.12; pelvis_width +0.08 |
+| `measure-upperleg-height-incr` | 32.1 | height +3.11; bust -1.22; shoulder_width +1.47; thigh -1.43; leg_length +1.56; torso_length +1.56; bust_width -0.34; bust_depth -0.26; waist_depth +0.11; hip_width -0.06; pelvis_width -0.06 |
+| `measure-knee-circ-incr` | 6.1 | 对已测 8 项无 >0.05cm 影响（可能只影响上臂/前臂/颈/踝等未测围度） |
+| `measure-thigh-circ-incr` | 6.4 | hip +0.60; thigh +0.21; hip_width +1.09; hip_depth -0.77; pelvis_width +1.09 |
+| `measure-neck-circ-incr` | 3.2 | 对已测 8 项无 >0.05cm 影响（可能只影响上臂/前臂/颈/踝等未测围度） |
+| `measure-neck-height-incr` | 9.0 | height +0.90; bust -0.21; shoulder_width -2.50; bust_width -0.09; waist_depth +0.09; hip_width +0.11; hip_depth -0.16; pelvis_width +0.11 |
+| `measure-underbust-circ-incr` | 7.8 | bust +2.30; waist +2.21; bust_width +0.81; bust_depth +0.65; waist_width +0.92; waist_depth +0.45 |
+| `measure-napetowaist-dist-incr` | 24.0 | height +2.34; bust -0.46; shoulder_width +1.15; leg_length +0.08; torso_length +2.24; bust_width -0.17; hip_width -0.07; pelvis_width -0.07 |
+| `measure-waisttohip-dist-incr` | 22.8 | height +2.28; bust -0.76; shoulder_width +1.12; thigh +0.92; leg_length +1.14; torso_length +1.14; bust_width -0.24; bust_depth -0.13; hip_width -0.06; pelvis_width -0.06 |
+| `measure-shoulder-dist-incr` | 7.5 | bust +0.39; shoulder_width +1.49; bust_width +0.35 |
+| `measure-hips-circ-incr` | 13.7 | hip +5.29; thigh +3.57; hip_width +1.71; hip_depth +1.37; pelvis_width +1.71 |
+| `measure-waist-circ-incr` | 8.4 | bust -1.30; waist +2.86; bust_width -0.36; bust_depth -0.24; waist_width +0.45; waist_depth +1.54 |
+| `measure-frontchest-dist-incr` | 6.8 | bust -0.71; bust_width -0.18; bust_depth -0.29 |
+| `measure-bust-circ-incr` | 13.2 | bust +5.07; waist +0.30; bust_width +1.74; bust_depth +1.67; waist_width +0.09 |
+
+### 17.4 测量验证
+
+| 验证项 | 实测结果 |
+|---|---|
+| 重复性（同一顶点 3 次） | 最大差 0（精确确定）；重跑 forward 3 次差 0 |
+| 对网格分辨率敏感性 | 1 次中点细分（13380→53514 顶点，26756→107024 面）：最大围度差 0.0000 cm |
+| 姿态敏感性（上臂下放 15°） | 胸围 -0.39 cm，肩宽 -0.27 cm，腰/臀/大腿 0.00 |
+| 姿态敏感性（上臂前伸 15°） | 胸围 +0.15 cm，肩宽 +0.32 cm |
+| 姿态敏感性（大腿外展 10°） | 臀围 -2.54 cm，大腿围 -0.46 cm（腿外展改变水平截面形状） |
+| 单位 | height_cm=176.863，直接由 z 范围×100 得到：True |
+| 精确 vs 可微代理（16 组） | 最大差 cm：height_cm 0.00, bust_cm 1.99, waist_cm 0.41, hip_cm 1.09, shoulder_width_cm 0.09, thigh_cm 0.25, leg_length_cm 0.00, torso_length_cm 0.00 |
+| 梯度检查（autograd vs 中心差分 eps=1e-3） | height: -654.09 vs -654.56 (rel 0.001)；weight: -112.53 vs -115.94 (rel 0.029)；muscle: 82.38 vs 48.75 (rel 0.690, 未通过)；asian: 58.98 vs 58.98 (rel 0.000)；measure-bust-circ-incr: -56.22 vs -56.22 (rel 0.000)；measure-waist-circ-incr: -28.99 vs -28.99 (rel 0.000)；measure-hips-circ-incr: -54.06 vs -54.06 (rel 0.000)；measure-shoulder-dist-incr: -17.07 vs -17.07 (rel 0.000) |
+| 与 clad-body 独立实现交叉核对（同一网格） | clad-body: height_cm 176.86, bust_cm 91.08, waist_cm 75.58, hip_cm 100.74, shoulder_width_cm 38.96, thigh_cm 53.41, mass_kg 65.75；本模块: height_cm 176.86, bust_cm 92.11, waist_cm 71.62, hip_cm 101.35, shoulder_width_cm 39.98, thigh_cm 53.55 |
+
+### 17.5–17.7 拟合、方法对照与矩阵
+
+| 方法 | 执行案例数 | 全部已提供目标达标 | 平均耗时 s | 平均迭代次数 |
+|---|---|---|---|---|
+| Baseline A：v9 手工映射 | 32 | 4/32 (12.5%) | 11.2 s | 0.0 |
+| Method B：Anny 可微拟合，无亚洲先验 | 32 | 21/32 (65.6%) | 12.7 s | 85.4 |
+| Method C：Anny 可微拟合 + AIST 边际弱先验 | 32 | 29/32 (90.6%) | 12.8 s | 86.9 |
+| Method C 直接联合优化（8 案例对照子集） | 8 | 8/8 (100.0%) | 8.7 s | 55.0 |
+
+| 案例 | 组 | 来源类型 | 目标 cm | A | B | C | C 实测误差 cm | C 耗时 s |
+|---|---|---|---|---|---|---|---|---|
+| `M1_a_hourglass` | M1 相同身高、不同胸腰臀比例 | synthetic_controlled | height=160.0; bust=88.0; waist=64.0; hip=94.0; shoulder_width=37.0 | 未达标 | 达标 | 达标 | height +0.07; bust -0.21; waist -0.26; hip -0.08; shoulder_width +0.03 | 12.59 |
+| `M1_b_rectangle` | M1 相同身高、不同胸腰臀比例 | synthetic_controlled | height=160.0; bust=88.0; waist=74.0; hip=94.0; shoulder_width=37.0 | 未达标 | 达标 | 达标 | height -0.04; bust -0.18; waist +0.66; hip -0.40; shoulder_width +0.18 | 13.28 |
+| `M1_c_pear` | M1 相同身高、不同胸腰臀比例 | synthetic_controlled | height=160.0; bust=88.0; waist=69.0; hip=102.0; shoulder_width=36.0 | 未达标 | 未达标 | 达标 | height -0.05; bust -0.24; waist -0.04; hip +0.38; shoulder_width +0.03 | 13.77 |
+| `M1_d_inverted` | M1 相同身高、不同胸腰臀比例 | synthetic_controlled | height=160.0; bust=94.0; waist=72.0; hip=90.0; shoulder_width=41.0 | 未达标 | 未达标 | 达标 | height -0.13; bust +1.44; waist -0.47; hip +0.57; shoulder_width +0.43 | 13.88 |
+| `M2_h152` | M2 相同三围、不同身高 | synthetic_controlled | height=152.0; bust=84.0; waist=68.0; hip=92.0 | 未达标 | 达标 | 达标 | height +0.17; bust +0.89; waist -0.37; hip -0.22 | 12.04 |
+| `M2_h160` | M2 相同三围、不同身高 | synthetic_controlled | height=160.0; bust=84.0; waist=68.0; hip=92.0 | 未达标 | 达标 | 达标 | height -0.02; bust +0.31; waist -0.46; hip -0.67 | 13.84 |
+| `M2_h168` | M2 相同三围、不同身高 | synthetic_controlled | height=168.0; bust=84.0; waist=68.0; hip=92.0 | 未达标 | 达标 | 未达标 | height -0.03; bust +1.91; waist -0.64; hip -0.64 | 13.43 |
+| `M3_short_torso_long_legs` | M3 相同身高、不同腿长/躯干比例 | synthetic_controlled | height=160.0; leg_length=80.0; torso_length=58.5 | 未达标 | 达标 | 达标 | height -0.08; leg_length +0.09; torso_length +0.28 | 10.48 |
+| `M3_mid` | M3 相同身高、不同腿长/躯干比例 | synthetic_controlled | height=160.0; leg_length=77.0; torso_length=61.5 | 达标 | 达标 | 达标 | height -0.02; leg_length -0.10; torso_length -0.12 | 9.92 |
+| `M3_long_torso_short_legs` | M3 相同身高、不同腿长/躯干比例 | synthetic_controlled | height=160.0; leg_length=74.0; torso_length=64.5 | 未达标 | 未达标 | 达标 | height +0.23; leg_length -0.39; torso_length -1.06 | 14.72 |
+| `M4_narrow_shoulder_narrow_hip` | M4 相同腰围、不同肩宽/臀宽 | synthetic_controlled | height=160.0; waist=72.0; shoulder_width=34.0; hip=88.0 | 未达标 | 达标 | 达标 | height +0.05; waist -0.02; shoulder_width +0.13; hip +0.00 | 11.96 |
+| `M4_wide_shoulder_wide_hip` | M4 相同腰围、不同肩宽/臀宽 | synthetic_controlled | height=160.0; waist=72.0; shoulder_width=42.0; hip=100.0 | 未达标 | 未达标 | 达标 | height +0.07; waist -0.98; shoulder_width -0.07; hip -0.01 | 14.49 |
+| `M4_narrow_shoulder_wide_hip` | M4 相同腰围、不同肩宽/臀宽 | synthetic_controlled | height=160.0; waist=72.0; shoulder_width=34.0; hip=100.0 | 未达标 | 达标 | 达标 | height +0.00; waist +0.03; shoulder_width +0.49; hip +0.40 | 13.54 |
+| `M4_wide_shoulder_narrow_hip` | M4 相同腰围、不同肩宽/臀宽 | synthetic_controlled | height=160.0; waist=72.0; shoulder_width=42.0; hip=88.0 | 未达标 | 达标 | 达标 | height +0.06; waist -0.45; shoulder_width +0.18; hip +0.91 | 13.04 |
+| `M5_base` | M5 胸/腰/臀独立 ±6 cm | synthetic_controlled | height=160.0; bust=87.0; waist=69.0; hip=93.0 | 未达标 | 达标 | 达标 | height -0.03; bust -1.03; waist -0.23; hip -0.09 | 13.69 |
+| `M5_bust_plus6` | M5 胸/腰/臀独立 ±6 cm | synthetic_controlled | height=160.0; bust=93.0; waist=69.0; hip=93.0 | 未达标 | 达标 | 达标 | height -0.05; bust -0.06; waist -0.57; hip +0.10 | 13.39 |
+| `M5_waist_plus6` | M5 胸/腰/臀独立 ±6 cm | synthetic_controlled | height=160.0; bust=87.0; waist=75.0; hip=93.0 | 未达标 | 达标 | 达标 | height -0.06; bust -0.76; waist -0.42; hip -0.55 | 13.49 |
+| `M5_hip_plus6` | M5 胸/腰/臀独立 ±6 cm | synthetic_controlled | height=160.0; bust=87.0; waist=69.0; hip=99.0 | 未达标 | 达标 | 达标 | height +0.05; bust -0.67; waist -0.45; hip -0.40 | 13.83 |
+| `M6_shallow` | M6 相同正面宽度、不同侧面厚度 | synthetic_controlled | height=160.0; bust_width=28.0; waist_width=25.0; hip_width=35.0; bust_depth=18.5; waist_depth=14.5; hip_depth=18.0 | 未达标 | 达标 | 达标 | height +0.06; bust_width -0.25; waist_width -0.11; hip_width +0.37; bust_depth +0.10; waist_depth -0.36; hip_depth -0.53 | 12.69 |
+| `M6_deep` | M6 相同正面宽度、不同侧面厚度 | synthetic_controlled | height=160.0; bust_width=28.0; waist_width=25.0; hip_width=35.0; bust_depth=25.5; waist_depth=19.5; hip_depth=24.5 | 未达标 | 达标 | 达标 | height +0.00; bust_width +0.08; waist_width -0.44; hip_width +0.26; bust_depth -0.48; waist_depth +0.28; hip_depth -0.41 | 10.12 |
+| `M7_apple` | M7 五种身材类型 | synthetic_controlled | height=160.0; bust=92.0; waist=80.0; hip=92.0; shoulder_width=38.0 | 未达标 | 未达标 | 达标 | height -0.22; bust -0.43; waist -0.42; hip -0.22; shoulder_width -0.12 | 13.82 |
+| `M7_pear` | M7 五种身材类型 | synthetic_controlled | height=160.0; bust=84.0; waist=68.0; hip=100.0; shoulder_width=35.0 | 未达标 | 未达标 | 达标 | height +0.18; bust -0.33; waist -0.66; hip -0.23; shoulder_width +0.01 | 14.22 |
+| `M7_hourglass` | M7 五种身材类型 | synthetic_controlled | height=160.0; bust=92.0; waist=64.0; hip=96.0; shoulder_width=37.0 | 达标 | 未达标 | 达标 | height +0.08; bust -0.43; waist -0.20; hip -0.11; shoulder_width +0.01 | 12.84 |
+| `M7_rectangle` | M7 五种身材类型 | synthetic_controlled | height=160.0; bust=86.0; waist=76.0; hip=88.0; shoulder_width=37.0 | 未达标 | 达标 | 达标 | height -0.05; bust +1.05; waist -0.31; hip +0.04; shoulder_width +0.14 | 13.66 |
+| `M7_inverted` | M7 五种身材类型 | synthetic_controlled | height=160.0; bust=92.0; waist=72.0; hip=88.0; shoulder_width=41.0 | 未达标 | 未达标 | 达标 | height +0.05; bust +0.95; waist -0.36; hip +0.79; shoulder_width -0.08 | 12.9 |
+| `M8_height_only` | M8 部分参数缺失 | synthetic_controlled | height=162.0 | 达标 | 达标 | 达标 | height +0.07 | 11.26 |
+| `M8_height_waist` | M8 部分参数缺失 | synthetic_controlled | height=162.0; waist=68.0 | 达标 | 达标 | 达标 | height +0.12; waist -0.47 | 6.75 |
+| `M8_base_bust_exact_unreachable` | M9 不可达/越界目标（真实失败案例） | synthetic_unreachable | height=160.0; bust=125.0; waist=55.0; hip=130.0 | 未达标 | 未达标 | 未达标 | height +0.26; bust -5.24; waist +7.41; hip -6.73 | 14.13 |
+| `M9_absurd_height` | M9 不可达/越界目标（真实失败案例） | synthetic_unreachable | height=230.0; bust=90.0; waist=70.0; hip=95.0 | 未达标 | 未达标 | 未达标 | height +0.01; bust +1.61; waist -0.54; hip -2.44 | 9.66 |
+| `R_aist_mean_marginals` | R 真实数据参考案例（AIST 边际统计组合，非真实个体） | aist_1991_92_marginal_mean | height=159.13; bust=83.3; waist=65.79; hip=89.84; thigh=52.79 | 未达标 | 达标 | 达标 | height -0.04; bust -0.35; waist -0.30; hip +0.55; thigh -0.21 | 13.81 |
+| `R_aist_p25_p50_p75` | R 真实数据参考案例（AIST 边际统计组合，非真实个体） | aist_1991_92_marginal_percentile_mix | height=155.5; bust=79.8; waist=64.9; hip=89.2; thigh=52.8 | 未达标 | 达标 | 达标 | height +0.08; bust -0.32; waist -0.07; hip +0.39; thigh -0.42 | 14.0 |
+| `R_aist_tall_p75` | R 真实数据参考案例（AIST 边际统计组合，非真实个体） | aist_1991_92_marginal_percentile_mix | height=162.3; bust=86.05; waist=67.98; hip=92.85; thigh=54.7 | 未达标 | 未达标 | 达标 | height -0.06; bust -0.47; waist -0.49; hip +0.01; thigh -0.27 | 13.1 |
+
+直接联合 vs 分阶段（8 案例）：
+
+| 案例 | 分阶段 C | 直接联合 C_direct |
+|---|---|---|
+| `M1_a_hourglass` | 87 / 12.59 s / True | 80 / 11.95 s / True |
+| `M1_c_pear` | 95 / 13.77 s / True | 80 / 11.73 s / True |
+| `M2_h160` | 95 / 13.84 s / True | 80 / 11.56 s / True |
+| `M3_long_torso_short_legs` | 95 / 14.72 s / True | 80 / 13.72 s / True |
+| `M5_bust_plus6` | 91 / 13.39 s / True | 21 / 3.71 s / True |
+| `M7_apple` | 95 / 13.82 s / True | 49 / 7.94 s / True |
+| `M8_height_waist` | 36 / 6.75 s / True | 9 / 2.23 s / True |
+| `R_aist_mean_marginals` | 95 / 13.81 s / True | 41 / 6.88 s / True |
+
+### 17.8 验收统计
+
+| 指标 | 达标阈值 cm | Baseline A | Method B | Method C |
+|---|---|---|---|---|
+| 身高 | ≤0.5 | 97% \| 0.40 / 0.06 / 10.73 (未达标: M9_absurd_height(-10.7)) | 100% \| 0.09 / 0.07 / 0.29 | 100% \| 0.08 / 0.06 / 0.26 |
+| 胸围 | ≤1.5 | 52% \| 3.83 / 1.48 / 32.47 (未达标: M1_a_hourglass(+4.5), M1_b_rectangle(-2.2), M1_c_pear(-5.2) …) | 57% \| 1.35 / 1.27 / 3.05 (未达标: M1_c_pear(+1.6), M1_d_inverted(+2.1), M7_apple(+1.7) …) | 86% \| 0.90 / 0.47 / 5.24 (未达标: M2_h168(+1.9), M8_base_bust_exact_unreachable(-5.2), M9_absurd_height(+1.6)) |
+| 腰围 | ≤1.5 | 50% \| 2.82 / 1.54 / 13.90 (未达标: M2_h152(+3.2), M2_h160(+2.2), M2_h168(+4.4) …) | 96% \| 0.61 / 0.25 / 8.19 (未达标: M8_base_bust_exact_unreachable(+8.2)) | 96% \| 0.67 / 0.44 / 7.41 (未达标: M8_base_bust_exact_unreachable(+7.4)) |
+| 臀围 | ≤1.5 | 46% \| 3.13 / 1.54 / 33.43 (未达标: M1_a_hourglass(+2.6), M1_b_rectangle(+4.5), M1_d_inverted(-1.8) …) | 88% \| 0.92 / 0.53 / 7.23 (未达标: M4_wide_shoulder_wide_hip(+1.9), M7_inverted(+1.6), M8_base_bust_exact_unreachable(-7.2)) | 92% \| 0.68 / 0.39 / 6.73 (未达标: M8_base_bust_exact_unreachable(-6.7), M9_absurd_height(-2.4)) |
+| 肩宽 | ≤1.0 | 38% \| 2.33 / 1.96 / 5.96 (未达标: M1_d_inverted(-5.0), M4_narrow_shoulder_narrow_hip(+2.0), M4_wide_shoulder_wide_hip(-6.0) …) | 100% \| 0.14 / 0.15 / 0.21 | 100% \| 0.15 / 0.12 / 0.49 |
+| 大腿围 | ≤1.5 | 0% \| 4.07 / 3.91 / 4.88 (未达标: R_aist_mean_marginals(-3.4), R_aist_p25_p50_p75(-3.9), R_aist_tall_p75(-4.9)) | 100% \| 0.33 / 0.44 / 0.47 | 100% \| 0.30 / 0.27 / 0.42 |
+| 腿长 | ≤1.5 | 33% \| 2.34 / 1.97 / 4.03 (未达标: M3_short_torso_long_legs(-4.0), M3_long_torso_short_legs(+2.0)) | 100% \| 0.47 / 0.55 / 0.72 | 100% \| 0.19 / 0.10 / 0.39 |
+| 躯干长度 | ≤1.5 | 33% \| 2.26 / 2.23 / 3.77 (未达标: M3_short_torso_long_legs(+2.2), M3_long_torso_short_legs(-3.8)) | 67% \| 0.66 / 0.25 / 1.62 (未达标: M3_long_torso_short_legs(-1.6)) | 100% \| 0.48 / 0.28 / 1.06 |
+| 胸厚 | ≤2.0 | 0% \| 3.50 / 3.50 / 4.24 (未达标: M6_shallow(+2.8), M6_deep(-4.2)) | 100% \| 0.42 / 0.42 / 0.73 | 100% \| 0.29 / 0.29 / 0.48 |
+| 腰厚 | ≤2.0 | 0% \| 2.50 / 2.50 / 2.63 (未达标: M6_shallow(+2.6), M6_deep(-2.4)) | 100% \| 0.37 / 0.37 / 0.37 | 100% \| 0.32 / 0.32 / 0.36 |
+| 臀厚 | ≤2.0 | 50% \| 4.56 / 4.56 / 7.81 (未达标: M6_deep(-7.8)) | 100% \| 0.42 / 0.42 / 0.62 | 100% \| 0.47 / 0.47 / 0.53 |
+| 胸宽 | ≤2.0 | 100% \| 0.87 / 0.87 / 0.87 | 100% \| 0.28 / 0.28 / 0.39 | 100% \| 0.17 / 0.17 / 0.25 |
+| 腰宽 | ≤2.0 | 0% \| 2.73 / 2.73 / 2.73 (未达标: M6_shallow(+2.7), M6_deep(+2.7)) | 100% \| 0.15 / 0.15 / 0.21 | 100% \| 0.28 / 0.28 / 0.44 |
+| 臀宽 | ≤2.0 | 100% \| 0.61 / 0.61 / 0.61 | 100% \| 0.56 / 0.56 / 0.75 | 100% \| 0.32 / 0.32 / 0.37 |
+
+### 17.9–17.11 交互页、照片接口与资产契约
+
+本地研究页 `web/`（three.js 真实 3D 拟合网格 + A/C 对比 + 参数输入 + 实时拟合 API）：`scripts/research_server.py 8765`。照片估计与资产契约仅设计（`out/avatar_contract_and_photo_interface.json`），未实现照片估计、未改生产数据库。
+
+### 17.12–17.13 资源、复现与提交
+
+CPU 无 GPU；单案例 Method C 平均 12.8 s；32 案例约 30 分钟；`scripts/test_all.py` 5 项通过。
+

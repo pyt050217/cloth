@@ -1,0 +1,642 @@
+{
+ "recorded_at": "2026-12-23",
+ "git_head": "75524016f04fd768cde8ecc55b78598b3a1cd2ab",
+ "branch": "mvp/two-day",
+ "working_tree_status": "",
+ "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+ "versions": {
+  "anny": "0.6.2",
+  "clad-body": "0.6.1",
+  "torch": "2.16.0+cpu",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "Pillow": "13.0.0",
+  "safetensors": "0.8.0",
+  "warp-lang": "1.20.1",
+  "roma": "1.8.1"
+ },
+ "anny_model_files": [
+  {
+   "path": "data/cached/anny.pth",
+   "bytes": 11431844,
+   "sha256": "20e9a6c017b53f5dbde99a232245a36603446b09c65de1627df6786185553ac4"
+  },
+  {
+   "path": "data/cached/soma.pth",
+   "bytes": 6460934,
+   "sha256": "4b96fa42f42527d1511ac6a0814fd089ecc638cfc166b4725398165d29ba2987"
+  },
+  {
+   "path": "data/keypoints/coco.pth",
+   "bytes": 1768849,
+   "sha256": "b7bab8872da0c5f898a1b53bd7fb23a981ae23217e4194c58fc6f8a5ecce52e1"
+  },
+  {
+   "path": "data/mpfb2/3dobjs/base.obj",
+   "bytes": 1749303,
+   "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c"
+  },
+  {
+   "path": "data/mpfb2/node_trees/procedural_eyes.json",
+   "bytes": 178175,
+   "sha256": "738a756159ca33f229586ff55a07c0e3535292f104d4b8c5f248f8fc36151577"
+  },
+  {
+   "path": "data/mpfb2/rigs/rigify/rig.human.json",
+   "bytes": 257096,
+   "sha256": "6c3e61576d299d4acfbe45789d69738608ae0559d382f4a0e9e598a82379be7f"
+  },
+  {
+   "path": "data/mpfb2/rigs/rigify/rig.human_toes.json",
+   "bytes": 287189,
+   "sha256": "970f19f9e426528052a0f8bfc2cd6f1eea627aa607517ff4e43ae88d96488846"
+  },
+  {
+   "path": "data/mpfb2/rigs/rigify/weights.human_toes.json",
+   "bytes": 5965933,
+   "sha256": "edcbca3323b03080fe750caa292c673ecbacdd200ebf0062d00d3b425e13a999"
+  },
+  {
+   "path": "data/mpfb2/rigs/standard/rig.default.json",
+   "bytes": 126355,
+   "sha256": "8b949de35c2dd70dbb5094e57a8586c3b9a9f650775a293212581a8f67be6797"
+  },
+  {
+   "path": "data/mpfb2/rigs/standard/rig.default_no_toes.json",
+   "bytes": 106048,
+   "sha256": "6b178e6924b9af2a76db29eb507b2f77ecff53f93c5477b043d0d7f33e93ef69"
+  },
+  {
+   "path": "data/mpfb2/rigs/standard/weights.cmu_mb.json",
+   "bytes": 3024572,
+   "sha256": "e349f27b120b848858fca21c386b257de0b93e7ec26113f6dd2e8caa8ce11e9b"
+  },
+  {
+   "path": "data/mpfb2/rigs/standard/weights.default.json",
+   "bytes": 1633269,
+   "sha256": "c3df45e2f2165663b483b7fa3dfed6f1bd5e2dd48d8825308de1a8453a88b111"
+  },
+  {
+   "path": "data/mpfb2/rigs/standard/weights.game_engine.json",
+   "bytes": 3026778,
+   "sha256": "9f4a773e74ce5ba08415b4f30070338e9f75bae5971b5075b10cd6b9caa58473"
+  },
+  {
+   "path": "data/mpfb2/rigs/standard/weights.game_engine_with_breast.json",
+   "bytes": 3103207,
+   "sha256": "0c82f80d5bcb46bd71ea76f6a2ef0db5ca31f048df401e280b4497f5c66c64f7"
+  },
+  {
+   "path": "data/mpfb2/rigs/standard/weights.makehuman.json",
+   "bytes": 5034981,
+   "sha256": "154b866774a8c2b055a8e86419f22a87b76c60440fdcb70bcb78345f00924e89"
+  },
+  {
+   "path": "data/mpfb2/rigs/standard/weights.mixamo.json",
+   "bytes": 2372203,
+   "sha256": "4561be4d7c0093d70e3dba4fbacbbbb6d66781573779fb12a0509cefa181b8ae"
+  },
+  {
+   "path": "data/mpfb2/targets/target.json",
+   "bytes": 141202,
+   "sha256": "58059b8dcbe734668894403dfd486e6e3e779e4f040f46e6bb9cb6334e1be957"
+  },
+  {
+   "path": "data/mpfb2/walkcycles/crappy_experimental_female.json",
+   "bytes": 535480,
+   "sha256": "13fc55771953a48eb0fef1d0bb267a9707b8b7bc02ec35e39ebe991ab500e4c5"
+  },
+  {
+   "path": "data/soma/SOMA_wrap.obj",
+   "bytes": 2613345,
+   "sha256": "0e9caa78848b27c32f69601d289aeea8835237c38d02c8b0c0fce8f6ee699549"
+  },
+  {
+   "path": "data/soma/base_body.obj",
+   "bytes": 1155143,
+   "sha256": "f902e3f1e2a472bbd9b55246d2bb68432f71a0684091a37ec18be056b80b0586"
+  },
+  {
+   "path": "data/soma/soma_faces.pt",
+   "bytes": 868158,
+   "sha256": "335eee3a0d52cb7bcac6e1aa48528604f28f3d49bbc34f1730b6290ca7828f26"
+  },
+  {
+   "path": "data/soma/soma_rig.pt",
+   "bytes": 12730398,
+   "sha256": "6e34623ed24bd02a759e4bc92f495d0385fd7303fc1be77380a9dcbca2dca217"
+  },
+  {
+   "path": "data/topology/legacy_default.obj",
+   "bytes": 1086643,
+   "sha256": "9aca10a9553f61ee618324ad6a3830de8a7760a3dc999a68df96e2138f8bc7d0"
+  },
+  {
+   "path": "data/topology/notoes.obj",
+   "bytes": 640701,
+   "sha256": "8e581967001b508933b87cec6e876ec15a5a0d6ea7104a94c7af545aea3ed93b"
+  }
+ ],
+ "v9_assets": [
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_apple_front.webp",
+   "bytes": 7426,
+   "sha256": "a5863c990eb0a2760c6b449257feb9c0463cbc2aa60c515a23d93b7dd7ebc381"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_base_back.webp",
+   "bytes": 7384,
+   "sha256": "b8f8bf5a10487b1c26e82185fca8285dd5841303b31090f559c3b76f299b03b6"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_base_front.webp",
+   "bytes": 7430,
+   "sha256": "0dfe42ce9bd75c06248b27cc94bbd6b8f8f61faea345c9d028bd8e569f48e30f"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_base_hips.webp",
+   "bytes": 12348,
+   "sha256": "8322d6c8d12b0768023646a641d05cbe3363ca4c70e45c36694720979df60bd5"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_base_side.webp",
+   "bytes": 5946,
+   "sha256": "f1bad6ec2e33cead590e13390b5bc2eb8b49ca88f9a492bb6086e48e846b4ec5"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_base_torso.webp",
+   "bytes": 3684,
+   "sha256": "8792dfed7804c7b4b8866caadcbbc5211d99c3b92a05d8c35c7bbe605c07e398"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_bust_up_front.webp",
+   "bytes": 7372,
+   "sha256": "d270ec67c04632358517ac6f213dd3d3e08f39c71956815e040fcabe20eb626e"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_bust_up_side.webp",
+   "bytes": 6028,
+   "sha256": "adc90ad45ac577d2dba375264a4eae115e32827233ea177a45ec36198ebd6ada"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_hip_up_front.webp",
+   "bytes": 7446,
+   "sha256": "21d53929d1a3e29dcece5a109b45d397042bbe82478bc275d9e2b71c75b466d5"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_hip_up_side.webp",
+   "bytes": 6100,
+   "sha256": "62d8ec24befc67d85d6ae9da65baa21de291f421ab33ae4a4364d4243fae7f20"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_hourglass_front.webp",
+   "bytes": 7424,
+   "sha256": "4e28e4da6adaa8044d58d03e9706368dbef49435ae493988d73ad7d59fddf5b4"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_inverted_front.webp",
+   "bytes": 7472,
+   "sha256": "c8a94e07d6eab53db93835bc097aece13705a0fd9adb9e8b4ceb7aa495e5e2f8"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_pear_front.webp",
+   "bytes": 7438,
+   "sha256": "be7c863f025d81f4f8a489ec5f9eebdb4d1e1109a6a7da86c4fb17c888ebb981"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_rectangle_front.webp",
+   "bytes": 7384,
+   "sha256": "8520b5f1e5b19cee00084f9057c620052de880aec1243bf77e6dbaae58810b35"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_waist_up_front.webp",
+   "bytes": 7446,
+   "sha256": "c9d0717b80f21aa9b0de3307dc033db736d9995fb1e96afda2fd496071d8f703"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/body_waist_up_side.webp",
+   "bytes": 5990,
+   "sha256": "0b13fc1bc5a88f436e8dc469cd83312d6857c95ba17efa0d282b4633c29cc784"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/dress_back.webp",
+   "bytes": 6012,
+   "sha256": "e35ce03be7e2984155f4037304fbf22415aea3edfe66a59838ccafb3607830ac"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/dress_front.webp",
+   "bytes": 6010,
+   "sha256": "5b98cd138c93af7e9a940ba92205bd091c95735a233b46085884c6afb043ad12"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/dress_side.webp",
+   "bytes": 5420,
+   "sha256": "262e6e693195fb8446811cb9cfc2172f876dd90209bd1e70d0b2fa1e79692128"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/fit_loose_front.webp",
+   "bytes": 7492,
+   "sha256": "213a8f6e5349734ce06813d3d339528b0f839252f9a49b32ca15f2bc96aa366c"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/fit_regular_front.webp",
+   "bytes": 7358,
+   "sha256": "bbd207770dc950861bf20bb3c755f9b3b9020a3f12f8d99f5fa05b272b421411"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/fit_tight_front.webp",
+   "bytes": 7412,
+   "sha256": "9de157c6b74bfad194fe8a640390c4c74db82c22801cc09b4414ca84703330bc"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/sheet_dress.webp",
+   "bytes": 14386,
+   "sha256": "e268a59553ec166799772f58db8f71cf52fff24d08517ff3d521c7cfbae42f96"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/sheet_fit_front.webp",
+   "bytes": 20974,
+   "sha256": "409673b657c6d59d9925bb9e2ad6d0ad7556614cabe5709b3fb4da184e13ea68"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/sheet_fit_side.webp",
+   "bytes": 16998,
+   "sha256": "1aec8148170f4f337ce24e893668339d3cc1ec1d573630aa270d51504cae81a4"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/sheet_indep_front.webp",
+   "bytes": 16900,
+   "sha256": "78eb1b36308c3fe30fd65134c5df605ad6f0000f82076fc5d0aab1f244081dad"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/sheet_indep_side.webp",
+   "bytes": 13484,
+   "sha256": "78e32724f00614a30c0c76764efc534e429a2f08f45fcf2848459fc46dec06fa"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/sheet_types_front.webp",
+   "bytes": 35470,
+   "sha256": "0ea3355fd4f682ce52ff119978ee682479d93f301501c99fd6b6ce63d7c2569c"
+  },
+  {
+   "path": "project/frontend/public/tryon-report/img/v9/sheet_views.webp",
+   "bytes": 16700,
+   "sha256": "49cd4e78a7fee92a7bd139c250d23d2470f60a52cb51124f09de7594364845cc"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_apple_front.webp",
+   "bytes": 7426,
+   "sha256": "a5863c990eb0a2760c6b449257feb9c0463cbc2aa60c515a23d93b7dd7ebc381"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_base_back.webp",
+   "bytes": 7384,
+   "sha256": "b8f8bf5a10487b1c26e82185fca8285dd5841303b31090f559c3b76f299b03b6"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_base_front.webp",
+   "bytes": 7430,
+   "sha256": "0dfe42ce9bd75c06248b27cc94bbd6b8f8f61faea345c9d028bd8e569f48e30f"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_base_hips.webp",
+   "bytes": 12348,
+   "sha256": "8322d6c8d12b0768023646a641d05cbe3363ca4c70e45c36694720979df60bd5"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_base_side.webp",
+   "bytes": 5946,
+   "sha256": "f1bad6ec2e33cead590e13390b5bc2eb8b49ca88f9a492bb6086e48e846b4ec5"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_base_torso.webp",
+   "bytes": 3684,
+   "sha256": "8792dfed7804c7b4b8866caadcbbc5211d99c3b92a05d8c35c7bbe605c07e398"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_bust_up_front.webp",
+   "bytes": 7372,
+   "sha256": "d270ec67c04632358517ac6f213dd3d3e08f39c71956815e040fcabe20eb626e"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_bust_up_side.webp",
+   "bytes": 6028,
+   "sha256": "adc90ad45ac577d2dba375264a4eae115e32827233ea177a45ec36198ebd6ada"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_hip_up_front.webp",
+   "bytes": 7446,
+   "sha256": "21d53929d1a3e29dcece5a109b45d397042bbe82478bc275d9e2b71c75b466d5"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_hip_up_side.webp",
+   "bytes": 6100,
+   "sha256": "62d8ec24befc67d85d6ae9da65baa21de291f421ab33ae4a4364d4243fae7f20"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_hourglass_front.webp",
+   "bytes": 7424,
+   "sha256": "4e28e4da6adaa8044d58d03e9706368dbef49435ae493988d73ad7d59fddf5b4"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_inverted_front.webp",
+   "bytes": 7472,
+   "sha256": "c8a94e07d6eab53db93835bc097aece13705a0fd9adb9e8b4ceb7aa495e5e2f8"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_pear_front.webp",
+   "bytes": 7438,
+   "sha256": "be7c863f025d81f4f8a489ec5f9eebdb4d1e1109a6a7da86c4fb17c888ebb981"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_rectangle_front.webp",
+   "bytes": 7384,
+   "sha256": "8520b5f1e5b19cee00084f9057c620052de880aec1243bf77e6dbaae58810b35"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_waist_up_front.webp",
+   "bytes": 7446,
+   "sha256": "c9d0717b80f21aa9b0de3307dc033db736d9995fb1e96afda2fd496071d8f703"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/body_waist_up_side.webp",
+   "bytes": 5990,
+   "sha256": "0b13fc1bc5a88f436e8dc469cd83312d6857c95ba17efa0d282b4633c29cc784"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/dress_back.webp",
+   "bytes": 6012,
+   "sha256": "e35ce03be7e2984155f4037304fbf22415aea3edfe66a59838ccafb3607830ac"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/dress_front.webp",
+   "bytes": 6010,
+   "sha256": "5b98cd138c93af7e9a940ba92205bd091c95735a233b46085884c6afb043ad12"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/dress_side.webp",
+   "bytes": 5420,
+   "sha256": "262e6e693195fb8446811cb9cfc2172f876dd90209bd1e70d0b2fa1e79692128"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/fit_loose_front.webp",
+   "bytes": 7492,
+   "sha256": "213a8f6e5349734ce06813d3d339528b0f839252f9a49b32ca15f2bc96aa366c"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/fit_regular_front.webp",
+   "bytes": 7358,
+   "sha256": "bbd207770dc950861bf20bb3c755f9b3b9020a3f12f8d99f5fa05b272b421411"
+  },
+  {
+   "path": "project/frontend/public/tryon-2d/img/fit_tight_front.webp",
+   "bytes": 7412,
+   "sha256": "9de157c6b74bfad194fe8a640390c4c74db82c22801cc09b4414ca84703330bc"
+  },
+  {
+   "path": "project/frontend/public/avatar/v9/avatar_v9_main.glb",
+   "bytes": 2410972,
+   "sha256": "c8597177ca727683c073d07b8f7cc902a9feb01745373071b45b631ee979ffd6"
+  },
+  {
+   "path": "project/frontend/public/avatar/v9/hair_v9_long.glb",
+   "bytes": 490084,
+   "sha256": "457b1544ceb939fc783858ee92bebdc970bafd1f52a474aeaae9dbd850c9fefd"
+  },
+  {
+   "path": "project/frontend/public/avatar/v9/hair_v9_ponytail.glb",
+   "bytes": 838940,
+   "sha256": "0e3735af6995e169aa57435337a90a03b3766e22921d40bba91eab1e5b2eba53"
+  },
+  {
+   "path": "project/frontend/public/avatar/v9/hair_v9_short.glb",
+   "bytes": 480016,
+   "sha256": "cd0316d18d393e180d259b870e1c8e2af12905c5b2ad43d3b0fb0dff12045f57"
+  },
+  {
+   "path": "project/frontend/public/avatar/v9/skins/deep.webp",
+   "bytes": 148140,
+   "sha256": "4dac6e8b4ca760b23d1c6419e410e4e7190615e6aa5528af11f1ca1d1459b026"
+  },
+  {
+   "path": "project/frontend/public/avatar/v9/skins/ebony.webp",
+   "bytes": 134194,
+   "sha256": "94d8ca3283df3499f7e9d1db5489346cc9739c9d88e5dd80c68330fff2bb7195"
+  },
+  {
+   "path": "project/frontend/public/avatar/v9/skins/fair.webp",
+   "bytes": 190884,
+   "sha256": "7ce14421854e25df9220f50bdef9c60a74af37cf71069ca7241bf73d72c7bf2b"
+  },
+  {
+   "path": "project/frontend/public/avatar/v9/skins/porcelain.webp",
+   "bytes": 243350,
+   "sha256": "de397d1231dbe4f1c71d57934f3d89d9f6a1fde0491284164bc66c0a3b87791c"
+  },
+  {
+   "path": "project/frontend/public/avatar/v9/skins/tan.webp",
+   "bytes": 222334,
+   "sha256": "e251b233afb5541358d6597783b9937e59b53d54f94820c3ec90cf8a35e766d6"
+  },
+  {
+   "path": "project/frontend/public/avatar/v9/skins/warm.webp",
+   "bytes": 196462,
+   "sha256": "86a611fa8a0266aaa0cc2e77e234a45739c46953254d3325bd62eb19c4c5fb9f"
+  }
+ ],
+ "v9_variant_meshes": [
+  {
+   "tag": "base",
+   "collider_verts": 13380,
+   "collider_faces": 13378,
+   "collider_sha256": "088b332417e13c212d8826e7fb202d720ceae9c7cd13a3f0541a8eb97c1bb2c5",
+   "body_full_sha256": "5f390200081c2ac076b858fb6b42738a65d591d2c916e0431dea971010f6805f"
+  },
+  {
+   "tag": "pear",
+   "collider_verts": 13380,
+   "collider_faces": 13378,
+   "collider_sha256": "1813968b25372ce0c4fbd824bad203921c705a39ff032759d088ed9fdd412bc5",
+   "body_full_sha256": "d3a29654e2b4f3e4c6ed21c3cdee38fa864b805704c12413719a1b834982e525"
+  },
+  {
+   "tag": "apple",
+   "collider_verts": 13380,
+   "collider_faces": 13378,
+   "collider_sha256": "f8c85cb33533e4ea2f2194937df3d7275d87698f9a21d81f6def45610f428e27",
+   "body_full_sha256": "4381c4eb63ccd38501d3a10fa4f9e56c67687a8da1940620b42a9d3886ed5635"
+  },
+  {
+   "tag": "hourglass",
+   "collider_verts": 13380,
+   "collider_faces": 13378,
+   "collider_sha256": "e64875386e4b0ca344b9b1307890a52aeb06b2919b07ae3227109997d09541d9",
+   "body_full_sha256": "b09467c4d652f74cdc6e762a8562aad3dc8a0b55472fa1a29f2f9fa55b84698a"
+  },
+  {
+   "tag": "rectangle",
+   "collider_verts": 13380,
+   "collider_faces": 13378,
+   "collider_sha256": "06f08740ae241ad204b22a3688b6b97f6777bdc113b3086362cc3032666d822c",
+   "body_full_sha256": "39846c080dbba1f79065ef84d60e59db1c29ed27c57bae0e6997f177ef495bc6"
+  },
+  {
+   "tag": "inverted",
+   "collider_verts": 13380,
+   "collider_faces": 13378,
+   "collider_sha256": "269f4d74e0694ce438a0d0433db85507fbc97847fa6a6bc85741b668e3b370cb",
+   "body_full_sha256": "8119d33a0302c75a999c9a412199156a8995841d5283ea0250c2a311048553de"
+  },
+  {
+   "tag": "bust_up",
+   "collider_verts": 13380,
+   "collider_faces": 13378,
+   "collider_sha256": "5629dc4b90c375800ab967c9b3f9992ba38a7b2a1b70ec362f3e9ed2b42508b4",
+   "body_full_sha256": "7438e00573c6374f5c34edc1c6f694e6319420c45538a12115030d9b5de5c947"
+  },
+  {
+   "tag": "waist_up",
+   "collider_verts": 13380,
+   "collider_faces": 13378,
+   "collider_sha256": "8b8aaa14f85f4c78810c2ea072d11bdd93e7d513aa19efdf733b949fee1f56f4",
+   "body_full_sha256": "106a3be37e65d0878f7ffaaf91768038554455141a24fd5674dcf591d46651a0"
+  },
+  {
+   "tag": "hip_up",
+   "collider_verts": 13380,
+   "collider_faces": 13378,
+   "collider_sha256": "e48fb3826a7183067fb762ed558e813b55b5a2e0d178190080a8ff82ff7e9992",
+   "body_full_sha256": "09f9d0c8b5530b5d20d163b55325860e5b0a3ffee5e2871781205bcb8d1ed840"
+  }
+ ],
+ "baseline_render_copies": [
+  "body_apple_front.png",
+  "body_base_back.png",
+  "body_base_front.png",
+  "body_base_hips.png",
+  "body_base_side.png",
+  "body_base_torso.png",
+  "body_bust_up_front.png",
+  "body_bust_up_side.png",
+  "body_hip_up_front.png",
+  "body_hip_up_side.png",
+  "body_hourglass_front.png",
+  "body_inverted_front.png",
+  "body_pear_front.png",
+  "body_rectangle_front.png",
+  "body_waist_up_front.png",
+  "body_waist_up_side.png",
+  "webp_body_apple_front.webp",
+  "webp_body_base_back.webp",
+  "webp_body_base_front.webp",
+  "webp_body_base_hips.webp",
+  "webp_body_base_side.webp",
+  "webp_body_base_torso.webp",
+  "webp_body_bust_up_front.webp",
+  "webp_body_bust_up_side.webp",
+  "webp_body_hip_up_front.webp",
+  "webp_body_hip_up_side.webp",
+  "webp_body_hourglass_front.webp",
+  "webp_body_inverted_front.webp",
+  "webp_body_pear_front.webp",
+  "webp_body_rectangle_front.webp",
+  "webp_body_waist_up_front.webp",
+  "webp_body_waist_up_side.webp"
+ ],
+ "v9_baseline_measurements_reference": {
+  "base": {
+   "height_cm": 165.43,
+   "bust_cm": 88.13,
+   "waist_cm": 76.49,
+   "hip_cm": 88.21,
+   "shoulder_width_cm": 38.79,
+   "thigh_cm": 49.62,
+   "mass_kg": 59.79,
+   "bmi": 19.96
+  },
+  "bust_up": {
+   "height_cm": 165.43,
+   "bust_cm": 98.6,
+   "waist_cm": 76.49,
+   "hip_cm": 88.21,
+   "shoulder_width_cm": 38.79,
+   "thigh_cm": 49.62,
+   "mass_kg": 62.99,
+   "bmi": 21.03
+  },
+  "waist_up": {
+   "height_cm": 165.43,
+   "bust_cm": 88.26,
+   "waist_cm": 82.48,
+   "hip_cm": 88.21,
+   "shoulder_width_cm": 38.79,
+   "thigh_cm": 49.62,
+   "mass_kg": 60.94,
+   "bmi": 20.58
+  },
+  "hip_up": {
+   "height_cm": 165.43,
+   "bust_cm": 88.13,
+   "waist_cm": 76.73,
+   "hip_cm": 99.55,
+   "shoulder_width_cm": 38.79,
+   "thigh_cm": 50.08,
+   "mass_kg": 62.1,
+   "bmi": 20.74
+  },
+  "apple": {
+   "height_cm": 165.43,
+   "bust_cm": 96.11,
+   "waist_cm": 85.67,
+   "hip_cm": 94.82,
+   "shoulder_width_cm": 38.79,
+   "thigh_cm": 49.88,
+   "mass_kg": 65.23,
+   "bmi": 22.15
+  },
+  "pear": {
+   "height_cm": 165.43,
+   "bust_cm": 84.19,
+   "waist_cm": 71.92,
+   "hip_cm": 102.39,
+   "shoulder_width_cm": 38.78,
+   "thigh_cm": 50.19,
+   "mass_kg": 61.01,
+   "bmi": 20.17
+  },
+  "hourglass": {
+   "height_cm": 165.43,
+   "bust_cm": 93.18,
+   "waist_cm": 67.08,
+   "hip_cm": 97.66,
+   "shoulder_width_cm": 38.79,
+   "thigh_cm": 50.0,
+   "mass_kg": 61.47,
+   "bmi": 20.14
+  },
+  "rectangle": {
+   "height_cm": 165.43,
+   "bust_cm": 88.07,
+   "waist_cm": 73.59,
+   "hip_cm": 90.09,
+   "shoulder_width_cm": 38.79,
+   "thigh_cm": 49.69,
+   "mass_kg": 59.62,
+   "bmi": 19.79
+  },
+  "inverted": {
+   "height_cm": 165.43,
+   "bust_cm": 97.29,
+   "waist_cm": 76.43,
+   "hip_cm": 85.9,
+   "shoulder_width_cm": 41.16,
+   "thigh_cm": 49.53,
+   "mass_kg": 62.44,
+   "bmi": 20.84
+  }
+ },
+ "disk_at_start": {
+  "wsl_avail": "910G",
+  "windows_C_avail": "52G"
+ }
+}

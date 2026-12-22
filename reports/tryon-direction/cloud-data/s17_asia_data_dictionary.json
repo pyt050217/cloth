@@ -1,0 +1,98 @@
+[
+ {
+  "field": "height_cm",
+  "definition": "stature / 身長; floor to vertex (B1)",
+  "unit": "cm",
+  "source_field": "AIST B1 (mm/10)"
+ },
+ {
+  "field": "weight_kg",
+  "definition": "body weight (N1)",
+  "unit": "kg",
+  "source_field": "AIST N1"
+ },
+ {
+  "field": "bust_cm",
+  "definition": "chest circumference at nipple height, quiet respiration, female measured without bra (F5-2)",
+  "unit": "cm",
+  "source_field": "AIST F5-2 (mm/10)"
+ },
+ {
+  "field": "waist_cm",
+  "definition": "torso waist circumference at midpoint between lowest rib and iliac crest (F10)",
+  "unit": "cm",
+  "source_field": "AIST F10 (mm/10)"
+ },
+ {
+  "field": "min_waist_cm",
+  "definition": "minimum abdominal circumference (F11)",
+  "unit": "cm",
+  "source_field": "AIST F11"
+ },
+ {
+  "field": "hip_cm",
+  "definition": "buttock circumference at most posterior protrusion (F14)",
+  "unit": "cm",
+  "source_field": "AIST F14 (mm/10)"
+ },
+ {
+  "field": "shoulder_breadth_cm",
+  "definition": "biacromial breadth between acromion points, caliper (D7)",
+  "unit": "cm",
+  "source_field": "AIST D7 (mm/10)"
+ },
+ {
+  "field": "hip_breadth_cm",
+  "definition": "hip breadth at widest point (D6)",
+  "unit": "cm",
+  "source_field": "AIST D6"
+ },
+ {
+  "field": "waist_breadth_cm",
+  "definition": "waist breadth at minimum waist (D8)",
+  "unit": "cm",
+  "source_field": "AIST D8"
+ },
+ {
+  "field": "waist_depth_cm",
+  "definition": "waist depth (front-back) at minimum waist (E3)",
+  "unit": "cm",
+  "source_field": "AIST E3"
+ },
+ {
+  "field": "thigh_cm",
+  "definition": "thigh circumference at maximum bulge perpendicular to long axis (F17)",
+  "unit": "cm",
+  "source_field": "AIST F17 (mm/10)"
+ },
+ {
+  "field": "knee_cm",
+  "definition": "knee circumference at patella centre (F19)",
+  "unit": "cm",
+  "source_field": "AIST F19"
+ },
+ {
+  "field": "calf_cm",
+  "definition": "maximum calf circumference (F20)",
+  "unit": "cm",
+  "source_field": "AIST F20"
+ },
+ {
+  "field": "ankle_cm",
+  "definition": "minimum ankle circumference (F21)",
+  "unit": "cm",
+  "source_field": "AIST F21"
+ },
+ {
+  "field": "leg_length_cm",
+  "definition": "NOT directly published in acquired tables; inseam/crotch height not in AIST F-groups used; missing",
+  "unit": "cm",
+  "source_field": null
+ },
+ {
+  "field": "torso_length_cm",
+  "definition": "NOT directly published in acquired tables; missing",
+  "unit": "cm",
+  "source_field": null
+ }
+]

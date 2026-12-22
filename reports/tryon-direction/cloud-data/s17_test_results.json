@@ -1,0 +1,32 @@
+{
+ "ok": true,
+ "checks": [
+  [
+   "deterministic_vertices",
+   true
+  ],
+  [
+   "waist_lc_increases_waist",
+   true
+  ],
+  [
+   "proxy_exact_within_2.5cm",
+   true
+  ],
+  [
+   "body_watertight",
+   true
+  ],
+  [
+   "height_units",
+   true
+  ]
+ ],
+ "diffs_proxy_exact": {
+  "bust_cm": 0.42253174552838857,
+  "waist_cm": 0.30994356561377856,
+  "hip_cm": 0.03568394963879484,
+  "shoulder_width_cm": 0.006622005427679767,
+  "thigh_cm": 0.19811683232072141
+ }
+}

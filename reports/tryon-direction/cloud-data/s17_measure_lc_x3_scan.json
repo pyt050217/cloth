@@ -1,0 +1,131 @@
+{
+ "base": {
+  "height_cm": 161.43,
+  "bust_cm": 85.6,
+  "waist_cm": 72.5,
+  "hip_cm": 87.32,
+  "shoulder_width_cm": 35.21,
+  "thigh_cm": 49.08,
+  "leg_length_cm": 77.43,
+  "torso_length_cm": 61.32,
+  "bust_width_cm": 28.45,
+  "bust_depth_cm": 21.08,
+  "waist_width_cm": 27.23,
+  "waist_depth_cm": 16.95,
+  "hip_width_cm": 34.07,
+  "hip_depth_cm": 16.4,
+  "pelvis_width_cm": 34.07
+ },
+ "sensitivity_plus0.3": {
+  "measure-upperarm-length-incr": {},
+  "measure-upperarm-circ-incr": {},
+  "measure-lowerarm-length-incr": {},
+  "measure-ankle-circ-incr": {},
+  "measure-wrist-circ-incr": {},
+  "measure-calf-circ-incr": {},
+  "measure-lowerleg-height-incr": {
+   "height_cm": 2.43,
+   "bust_cm": 0.13,
+   "hip_cm": 0.5,
+   "shoulder_width_cm": 2.03,
+   "leg_length_cm": 2.43,
+   "hip_width_cm": 0.38,
+   "hip_depth_cm": -0.28,
+   "pelvis_width_cm": 0.38
+  },
+  "measure-upperleg-height-incr": {
+   "height_cm": 3.11,
+   "hip_cm": 0.78,
+   "shoulder_width_cm": 2.35,
+   "thigh_cm": -0.26,
+   "leg_length_cm": 1.56,
+   "torso_length_cm": 1.56,
+   "waist_width_cm": 0.1,
+   "hip_width_cm": 0.56,
+   "hip_depth_cm": -0.33,
+   "pelvis_width_cm": 0.56
+  },
+  "measure-knee-circ-incr": {},
+  "measure-thigh-circ-incr": {
+   "hip_cm": 1.78,
+   "thigh_cm": 2.87,
+   "hip_width_cm": 0.69,
+   "hip_depth_cm": 0.39,
+   "pelvis_width_cm": 0.69
+  },
+  "measure-neck-circ-incr": {},
+  "measure-neck-height-incr": {
+   "height_cm": 0.9,
+   "bust_cm": -0.16,
+   "hip_cm": -0.14,
+   "shoulder_width_cm": -3.61,
+   "waist_width_cm": 0.07,
+   "hip_width_cm": -0.13,
+   "hip_depth_cm": 0.15,
+   "pelvis_width_cm": -0.13
+  },
+  "measure-underbust-circ-incr": {
+   "bust_cm": 2.85,
+   "waist_cm": 1.54,
+   "bust_width_cm": 0.68,
+   "bust_depth_cm": 1.02,
+   "waist_width_cm": 0.93,
+   "waist_depth_cm": 0.15
+  },
+  "measure-napetowaist-dist-incr": {
+   "height_cm": 2.34,
+   "bust_cm": -0.36,
+   "hip_cm": -0.38,
+   "shoulder_width_cm": 1.97,
+   "leg_length_cm": 0.08,
+   "torso_length_cm": 2.24,
+   "bust_width_cm": -0.13,
+   "waist_width_cm": 0.11,
+   "hip_width_cm": -0.37,
+   "hip_depth_cm": 0.52,
+   "pelvis_width_cm": -0.37
+  },
+  "measure-waisttohip-dist-incr": {
+   "height_cm": 2.28,
+   "bust_cm": 0.17,
+   "hip_cm": -0.37,
+   "shoulder_width_cm": 1.92,
+   "thigh_cm": 0.25,
+   "leg_length_cm": 1.14,
+   "torso_length_cm": 1.14,
+   "hip_width_cm": -0.36,
+   "hip_depth_cm": 0.5,
+   "pelvis_width_cm": -0.36
+  },
+  "measure-shoulder-dist-incr": {
+   "bust_cm": 0.61,
+   "shoulder_width_cm": 1.49,
+   "bust_width_cm": 0.93
+  },
+  "measure-hips-circ-incr": {
+   "hip_cm": 4.41,
+   "thigh_cm": 0.66,
+   "hip_width_cm": -0.11,
+   "hip_depth_cm": 5.19,
+   "pelvis_width_cm": -0.11
+  },
+  "measure-waist-circ-incr": {
+   "bust_cm": -0.64,
+   "waist_cm": 3.1,
+   "bust_width_cm": -0.22,
+   "bust_depth_cm": 0.16,
+   "waist_width_cm": 0.52,
+   "waist_depth_cm": 1.53
+  },
+  "measure-frontchest-dist-incr": {
+   "bust_cm": 0.55
+  },
+  "measure-bust-circ-incr": {
+   "bust_cm": 5.23,
+   "waist_cm": 0.06,
+   "bust_width_cm": 1.43,
+   "bust_depth_cm": 1.63,
+   "waist_width_cm": 0.22
+  }
+ }
+}

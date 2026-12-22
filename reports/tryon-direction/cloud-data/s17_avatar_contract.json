@@ -1,0 +1,77 @@
+{
+  "schema_version": "stage17-research-draft-1",
+  "status": "design_contract_only_not_implemented_in_production",
+  "note": "Designed in Stage 17 research workspace. Production database not modified; no migration created. Photo-driven body estimation (17.10) is an interface design only and NOT implemented.",
+  "avatar_asset_contract": {
+    "required_fields": {
+      "avatar_id": {"type": "string", "description": "stable id of the user's single avatar asset"},
+      "avatar_version": {"type": "integer", "minimum": 1, "description": "monotonic; incremented on any confirmed parameter/photo/calibration change; all pages (avatar, try-on, daily outfit) and try-on cache keys must bind to the same value"},
+      "model_version": {"type": "string", "example": "anny-0.6.2", "description": "geometry engine & version"},
+      "calibration_version": {"type": "string", "example": "anny-default-uncalibrated | asia-aist1991-92-prior-v0", "description": "which calibration/prior set was used; do not claim Chinese national calibration unless data acquired"},
+      "user_inputs": {
+        "type": "object",
+        "description": "raw confirmed user-provided values with provenance per field",
+        "properties": {
+          "height_cm": {"type": "number", "source": "user_confirmed"},
+          "weight_kg": {"type": "number", "source": "user_confirmed", "note": "NOT equated to Anny weight phenotype"},
+          "bust_cm": {"type": "number", "source": "user_confirmed | missing"},
+          "waist_cm": {"type": "number", "source": "user_confirmed | missing"},
+          "hip_cm": {"type": "number", "source": "user_confirmed | missing"},
+          "shoulder_width_cm": {"type": "number", "source": "user_confirmed | photo_estimated | missing"},
+          "thigh_cm": {"type": "number", "source": "user_confirmed | missing"},
+          "leg_length_cm": {"type": "number", "source": "user_confirmed | photo_estimated | missing"},
+          "torso_length_cm": {"type": "number", "source": "user_confirmed | photo_estimated | missing"},
+          "body_type": {"type": "string", "enum": ["apple", "pear", "hourglass", "rectangle", "inverted", "unknown"], "source": "user_confirmed"}
+        }
+      },
+      "parameter_sources": {"type": "object", "description": "per-target-field provenance: user_confirmed | photo_estimated | population_prior | optimized | default_estimated"},
+      "fitted_dimensions_cm": {"type": "object", "description": "exact_measure output on base body mesh; keys include height_cm, bust_cm, waist_cm, hip_cm, shoulder_width_cm, thigh_cm, leg_length_cm, torso_length_cm, widths/depths"},
+      "fitting_errors_cm": {"type": "object", "description": "fitted_dimensions_cm - user_confirmed target for each provided field; missing fields null"},
+      "anny_parameters": {
+        "type": "object",
+        "description": "reproducible parameter vector",
+        "properties": {
+          "phenotypes": {"type": "object", "note": "gender=1 female, age, muscle, weight, height, proportions, cupsize, firmness, african, asian, caucasian"},
+          "local_changes": {"type": "object", "note": "sparse map of Anny local-change label -> value; only selected effective subset (not all 254 unconstrained)"}
+        }
+      },
+      "mesh_or_parameters": {"type": "object", "description": "either stored 3D mesh reference or (preferred, smaller) reproducible parameter vector + model_version; deterministic regeneration verified in Stage 17"},
+      "standard_views": {"type": "object", "description": "front/side/back/quarter PNG/WebP from the SAME 3D mesh", "properties": {"front": {"type": "string"}, "side": {"type": "string"}, "back": {"type": "string"}, "quarter": {"type": "string"}}},
+      "missing_fields_estimated": {"type": "array", "items": {"type": "string"}, "description": "fields not supplied by user and filled by estimate/prior; UI must label them as estimated and allow correction"},
+      "user_confirmed": {"type": "boolean", "description": "false until user previews and confirms; try-on and realistic avatar must not consume unconfirmed version"},
+      "created_at": {"type": "string", "format": "date-time"},
+      "history_versions": {"type": "array", "description": "older versions kept immutable; historical try-on results tagged with avatar_version"}
+    }
+  },
+  "photo_estimation_interface_designed_not_implemented": {
+    "status": "interface_only_not_implemented",
+    "note": "No photo-based body estimation model is installed or invoked in Stage 17. These are planned interfaces; do not present as available features. Do not infer ethnicity from photos. Do not claim true girths from a single loose-clothing photo.",
+    "planned_inputs": [
+      {"key": "face_photo", "required": false, "purpose": "identity reference for future realistic avatar; not used for body geometry"},
+      {"key": "front_full_body_photo", "required": false, "purpose": "silhouette and relative proportions; quality checks required"},
+      {"key": "side_full_body_photo", "required": false, "purpose": "side depth relative estimate; if missing AI-inferred views must be labeled"},
+      {"key": "back_full_body_photo", "required": false, "purpose": "back view reference; optional"}
+    ],
+    "data_flow": [
+      {"step": 1, "name": "photo_quality_check", "outputs": ["blur_score", "exposure_ok", "full_body_in_frame", "clothing_looseness_warning", "resolution_ok", "reject_reasons"], "implemented": false},
+      {"step": 2, "name": "photo_proportion_estimation", "outputs": ["shoulder_to_hip_width_ratio", "leg_to_torso_ratio", "front_silhouette_width_profile", "side_depth_profile"], "explicitly_not_outputs": ["true_bust_waist_hip_cm", "ethnicity", "true body fat"], "implemented": false},
+      {"step": 3, "name": "user_measurement_form", "outputs": ["height_cm", "weight_kg", "optional bust/waist/hip", "optional shoulder/leg/torso"], "implemented": true, "note": "manual values from user are authoritative over photo estimates"},
+      {"step": 4, "name": "parameter_optimization", "outputs": ["anny_parameters", "fitted_dimensions_cm", "fitting_errors_cm"], "implemented": true, "note": "Stage 17 fitting engine; photo-derived proportion constraints not yet connected"},
+      {"step": 5, "name": "user_preview_confirm", "outputs": ["avatar_version increment", "user_confirmed=true"], "implemented": false, "note": "requires future UI integration"}
+    ],
+    "provenance_distinction_required": ["user_provided_actual", "photo_estimated_proportion", "population_prior_weak", "optimized_geometry", "user_final_confirmed"],
+    "privacy_requirements": [
+      "No real user private photo may be sent to third-party API or published static directory before user authorization, processing policy, retention period and secure transport are confirmed.",
+      "Prefer short-lived signed URLs or official secure upload channels; never public static hosting for private photos.",
+      "Never log or expose API keys or private photo URLs."
+    ]
+  },
+  "weight_handling": {
+    "distinguish_user_weight_from_model_weight_phenotype": true,
+    "user_weight_kg_usage": "initialization or weak auxiliary constraint only until calibrated",
+    "volume_mass_note": "If estimating mass from body mesh volume, state density assumption (Anny Anthropometry / this workspace uses 980 kg/m^3, Siri two-component; mesh excludes air/lung/viscera density differences) and error; do not claim precise true mass fitting.",
+    "fitted_example_mass_volume_980": "see matrix_results.jsonl geometry.mass_volume_980_kg_m3; not compared as truth"
+  },
+  "non_uniqueness_statement": "Multiple Anny parameter combinations can satisfy the same bust/waist/hip girths (e.g. torso-scale-depth vs hip-scale-depth trade-offs). Additional user parameters (depth/width, leg/torso) or future photos are needed to select among solutions. Stage 17 reports exact fitted parameter vectors so solutions are reproducible, not claimed unique.",
+  "engineering_acceptance_note": "Tolerances (height 0.5cm, bust/waist/hip 1.5cm, shoulder 1.0cm, leg/torso/thigh 1.5cm) are engineering validation targets for this synthetic mesh fitting pipeline, NOT medical-grade anthropometric accuracy promises or true-body-measurement guarantees."
+}
