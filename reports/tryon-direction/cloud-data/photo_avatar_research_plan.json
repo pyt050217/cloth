@@ -1,0 +1,327 @@
+{
+  "captured_at": "2026-12-22",
+  "phase": "research/preprocessing only, NO paid image calls this round",
+  "pi_api_balance_usd_before": 3.171,
+  "budget_remaining_usd": 0.12,
+  "source_photos": {
+    "slim_front_a": {
+      "title": "File:Woman in white Shirt and black pants on August 2009 01.jpg",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "artist": "gcardinal from Norway",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Woman_in_white_Shirt_and_black_pants_on_August_2009_01.jpg",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Woman_in_white_Shirt_and_black_pants_on_August_2009_01.jpg",
+      "format": "JPEG",
+      "mode": "RGB",
+      "size": [
+        1365,
+        2048
+      ],
+      "bytes": 1228339
+    },
+    "slim_front_b": {
+      "title": "File:Woman in white Shirt and black pants on August 2009 02.jpg",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "artist": "gcardinal from Norway",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Woman_in_white_Shirt_and_black_pants_on_August_2009_02.jpg",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Woman_in_white_Shirt_and_black_pants_on_August_2009_02.jpg",
+      "format": "JPEG",
+      "mode": "RGB",
+      "size": [
+        2302,
+        3453
+      ],
+      "bytes": 6733627
+    },
+    "full_front": {
+      "title": "File:Plus Size Model.jpg",
+      "license": "CC BY 2.0",
+      "license_url": "https://creativecommons.org/licenses/by/2.0",
+      "artist": "Michael Oh",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Plus_Size_Model.jpg",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Plus_Size_Model.jpg",
+      "format": "JPEG",
+      "mode": "RGB",
+      "size": [
+        2592,
+        3888
+      ],
+      "bytes": 3261568
+    },
+    "full_jakayla_face": {
+      "title": "File:Jakayla B 5.30.25 ljhp DSC07180.jpg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "artist": "LaShawnda Jones",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Jakayla_B_5.30.25_ljhp_DSC07180.jpg",
+      "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Jakayla_B_5.30.25_ljhp_DSC07180.jpg",
+      "format": "JPEG",
+      "mode": "RGB",
+      "size": [
+        3599,
+        5414
+      ],
+      "bytes": 11101207
+    }
+  },
+  "asset_gap": {
+    "subjects": [
+      {
+        "tag": "slim",
+        "description": "偏瘦成年女性",
+        "photos": [
+          {
+            "role": "front primary",
+            "title": "File:Woman in white Shirt and black pants on August 2009 01.jpg",
+            "file": "slim_front_a_raw.jpg",
+            "license": "CC BY 2.0",
+            "artist": "gcardinal from Norway",
+            "source": "https://commons.wikimedia.org/wiki/File:Woman_in_white_Shirt_and_black_pants_on_August_2009_01.jpg",
+            "dimensions": "1365x2048",
+            "note": "plain studio backdrop, white blouse + black leggings"
+          },
+          {
+            "role": "front alternate (same person/session)",
+            "title": "File:Woman in white Shirt and black pants on August 2009 02.jpg",
+            "file": "slim_front_b_raw.jpg",
+            "license": "CC BY 2.0",
+            "artist": "gcardinal from Norway",
+            "source": "https://commons.wikimedia.org/wiki/File:Woman_in_white_Shirt_and_black_pants_on_August_2009_02.jpg",
+            "dimensions": "2302x3453",
+            "note": "same model/session, different pose/angle; verified same person visually"
+          }
+        ],
+        "face_reference": "face crop from the same front photo (no separate portrait); same person",
+        "side_photo": "UNAVAILABLE",
+        "back_photo": "UNAVAILABLE"
+      },
+      {
+        "tag": "full",
+        "description": "丰满成年女性",
+        "photos": [
+          {
+            "role": "front primary",
+            "title": "File:Plus Size Model.jpg",
+            "file": "full_front_raw.jpg",
+            "license": "CC BY 2.0",
+            "artist": "Michael Oh",
+            "source": "https://commons.wikimedia.org/wiki/File:Plus_Size_Model.jpg",
+            "dimensions": "2592x3888",
+            "note": "plus-size Black woman in red top/denim jacket/black pants, walking in auditorium; blurred background and slight motion blur"
+          }
+        ],
+        "face_reference": "face crop from the same single photo (soft/low detail; no dedicated clear portrait)",
+        "side_photo": "UNAVAILABLE",
+        "back_photo": "UNAVAILABLE",
+        "other_same_person_series_not_used": {
+          "title_prefix": "File:Jakayla B 5.30.25 ljhp DSC...",
+          "license": "CC BY-SA 4.0",
+          "artist": "LaShawnda Jones",
+          "files": [
+            "DSC07086 (front portrait)",
+            "DSC07180 (face close-up)",
+            "DSC07216 (side with fan)"
+          ],
+          "why_not_used": "same person but photos are waist-up/close-up, not full-body standing; different person from Plus Size Model.jpg, must not mix"
+        }
+      }
+    ],
+    "gap_conclusion": "Compliant same-person front+side(+back) full-body real photo sets were not found on Wikimedia Commons for either body type. Do not splice different people. No private user photos uploaded; side/back views, if later generated by AI, must be explicitly labelled as AI-inferred."
+  },
+  "preprocess": {
+    "slim": {
+      "raw": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/source_photos/slim_front_a_raw.jpg",
+      "raw_size": [
+        1365,
+        2048
+      ],
+      "raw_format": "JPEG RGB",
+      "raw_bytes": 1228339,
+      "sharpness_laplacian_var": 321.8,
+      "brightness_mean": 200.7,
+      "background": {
+        "border_std_rgb": [
+          26.1,
+          30.6,
+          32.5
+        ],
+        "border_mean_rgb": [
+          207.7,
+          206.2,
+          204.6
+        ],
+        "uniform_likely": false
+      },
+      "front_1024": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_slim_front_1024.jpg",
+        "size": [
+          682,
+          1024
+        ],
+        "bytes": 144411
+      },
+      "face_512": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_slim_face_512.jpg",
+        "size": [
+          446,
+          512
+        ],
+        "bytes": 105041,
+        "crop_box_px": [
+          382,
+          40,
+          846,
+          573
+        ]
+      },
+      "quality_notes": [
+        "plain studio backdrop, but white blouse is close to backdrop colour so simple colour matting creates halo/merges garment; must not claim strict local edit",
+        "no compliant same-person side/back real photo available; any later AI-inferred side/back view must be labelled"
+      ],
+      "alt_same_person": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/source_photos/slim_front_b_raw.jpg",
+        "size": [
+          2302,
+          3453
+        ],
+        "note": "same session/model as primary; face/outfit visually match"
+      },
+      "side_photo": null,
+      "back_photo": null
+    },
+    "full": {
+      "raw": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/source_photos/full_front_raw.jpg",
+      "raw_size": [
+        2592,
+        3888
+      ],
+      "raw_format": "JPEG RGB",
+      "raw_bytes": 3261568,
+      "sharpness_laplacian_var": 90.9,
+      "brightness_mean": 104.5,
+      "background": {
+        "border_std_rgb": [
+          39.5,
+          34.5,
+          24.4
+        ],
+        "border_mean_rgb": [
+          117.7,
+          94.5,
+          74.1
+        ],
+        "uniform_likely": false
+      },
+      "front_1024": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_full_front_1024.jpg",
+        "size": [
+          683,
+          1024
+        ],
+        "bytes": 244371
+      },
+      "face_512": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_full_face_512.jpg",
+        "size": [
+          488,
+          512
+        ],
+        "bytes": 85988,
+        "crop_box_px": [
+          777,
+          388,
+          1814,
+          1477
+        ]
+      },
+      "quality_notes": [
+        "complex blurred indoor background; simple colour matting fails badly; local segmentation model not installed",
+        "no compliant same-person side/back real photo available; any later AI-inferred side/back view must be labelled"
+      ],
+      "side_photo": null,
+      "back_photo": null
+    }
+  },
+  "local_cutout": {
+    "slim": {
+      "source": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_slim_front_1024.jpg",
+      "cutout_rgba": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/cutout_slim/person_slim_cutout.png",
+      "composite": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/cutout_slim/person_slim_on_grey.jpg",
+      "method": "per-row border median background model + threshold 26 Manhattan + border-connected BFS + soft alpha (3x3 min/max + 1.2px Gaussian blur)",
+      "threshold_manhattan": 26.0,
+      "edge_stats": {
+        "fg_fraction": 0.73,
+        "semi_transparent_fraction_of_fg": 0.0404
+      },
+      "limitation": "Plain studio backdrop only; colour-based matting cannot handle cluttered backgrounds, hair wisps may be lost or background patches retained; not a learned human segmentation model."
+    },
+    "full": {
+      "source": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_full_front_1024.jpg",
+      "composite": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/cutout_full/person_full_on_grey_FAILED.jpg",
+      "method": "same border-median colour matting attempt",
+      "edge_stats": {
+        "fg_fraction": 0.85,
+        "semi_transparent_fraction_of_fg": 0.0882
+      },
+      "usable": false,
+      "limitation": "Complex blurred outdoor background; colour-based cutout fails (background remnants and subject loss). Needs a proper local segmentation model or manual mask; no such model is installed and PiAPI Nano Banana has no mask input."
+    }
+  },
+  "nano_banana_mask_support": {
+    "nano-banana-2.1_docs": "https://piapi.ai/docs/gemini-api/nano-banana-2",
+    "documented_input_fields": [
+      "prompt",
+      "image_urls",
+      "output_format",
+      "aspect_ratio",
+      "resolution"
+    ],
+    "mask_field_documented": false,
+    "conclusion": "PiAPI Nano Banana 2/2.1 documentation does not expose a mask input. Do not claim strict local/masked editing through Nano Banana. Local segmentation + compositing is a separate research path; no learned segmentation model installed locally (only torch CPU + cached FASHN human parser config/safetensors; transformers/segment_anything/rembg/opencv not installed). Lightweight colour matting tested and failed/unsuitable."
+  },
+  "routes": {
+    "A_multiref_reconstruction": "feasible with Nano Banana 2.1 image_urls (face+front, optional side). Caveat: model has no mask; must test identity & body preservation; requires paid calls to evaluate.",
+    "B_photo_plus_parametric_geometry": "Anny v9 renders available as geometry reference; Nano Banana cannot distinguish identity-ref vs geometry-ref by any dedicated API field; only prompt/order. Requires paid test to verify if model follows geometry reference instead of identity photo. Risk: model may copy Anny face/body or ignore geometry.",
+    "C_minimal_edit": "No mask support in Nano Banana; local lightweight colour matting only works partially on slim plain studio (halo on white blouse) and fails on full complex blurred background. Needs either local human segmentation model installation (dependency approval required) or Pixellib/rembg local offline, or wait for a mask-capable model. Strict local editing not currently possible with verified tools."
+  },
+  "planned_paid_matrix_if_approved": {
+    "price_per_call_usd": 0.03,
+    "calls": 8,
+    "estimated_cost_usd": 0.24,
+    "note": "Exceeds remaining $0.12 budget unless budget increased; proposed minimum 4 calls = $0.12: slim A (face+front), full A (face+front), slim B (photo+Anny geometry ref), full B (photo+Anny geometry ref). C not proposed for paid calls until segmentation tool approved.",
+    "proposed_cases": [
+      {
+        "id": "A_slim",
+        "use": "方案A 多图重建：slim face512 + front1024 + 身体参数文本（身高/体重/三围/身材类型），无侧面照片时提示模型不推测新身份",
+        "calls": 1,
+        "est_usd": 0.03
+      },
+      {
+        "id": "A_full",
+        "use": "方案A 多图重建：full face512 + front1024 + 身体参数文本",
+        "calls": 1,
+        "est_usd": 0.03
+      },
+      {
+        "id": "B_slim",
+        "use": "方案B 照片+Anny slim body几何参考；测试模型是否区分身份照片 vs 身体几何参考",
+        "calls": 1,
+        "est_usd": 0.03
+      },
+      {
+        "id": "B_full",
+        "use": "方案B 照片+Anny full/apple body几何参考",
+        "calls": 1,
+        "est_usd": 0.03
+      }
+    ],
+    "total_4_cases_usd": 0.12,
+    "optional_extra_4_cases": "下游试穿验证：2人×上衣+裤子/连衣裙，共4次=$0.12（需增加预算）"
+  },
+  "privacy": {
+    "user_photos_sent_to_api": false,
+    "public_static_uploaded": false,
+    "note": "本轮测试素材为 Wikimedia Commons 公开发布的 CC BY / CC BY-SA 成年人照片，仅存 WSL 内部工作区，未上传到公开静态目录或第三方 API。真实用户私人照片不得沿用公开静态实验方式。"
+  }
+}

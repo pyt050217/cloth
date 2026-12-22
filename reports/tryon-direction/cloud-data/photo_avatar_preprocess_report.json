@@ -1,0 +1,114 @@
+{
+  "slim": {
+    "raw": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/source_photos/slim_front_a_raw.jpg",
+    "raw_size": [
+      1365,
+      2048
+    ],
+    "raw_format": "JPEG RGB",
+    "raw_bytes": 1228339,
+    "sharpness_laplacian_var": 321.8,
+    "brightness_mean": 200.7,
+    "background": {
+      "border_std_rgb": [
+        26.1,
+        30.6,
+        32.5
+      ],
+      "border_mean_rgb": [
+        207.7,
+        206.2,
+        204.6
+      ],
+      "uniform_likely": false
+    },
+    "front_1024": {
+      "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_slim_front_1024.jpg",
+      "size": [
+        682,
+        1024
+      ],
+      "bytes": 144411
+    },
+    "face_512": {
+      "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_slim_face_512.jpg",
+      "size": [
+        446,
+        512
+      ],
+      "bytes": 105041,
+      "crop_box_px": [
+        382,
+        40,
+        846,
+        573
+      ]
+    },
+    "quality_notes": [
+      "plain studio backdrop, but white blouse is close to backdrop colour so simple colour matting creates halo/merges garment; must not claim strict local edit",
+      "no compliant same-person side/back real photo available; any later AI-inferred side/back view must be labelled"
+    ],
+    "alt_same_person": {
+      "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/source_photos/slim_front_b_raw.jpg",
+      "size": [
+        2302,
+        3453
+      ],
+      "note": "same session/model as primary; face/outfit visually match"
+    },
+    "side_photo": null,
+    "back_photo": null
+  },
+  "full": {
+    "raw": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/source_photos/full_front_raw.jpg",
+    "raw_size": [
+      2592,
+      3888
+    ],
+    "raw_format": "JPEG RGB",
+    "raw_bytes": 3261568,
+    "sharpness_laplacian_var": 90.9,
+    "brightness_mean": 104.5,
+    "background": {
+      "border_std_rgb": [
+        39.5,
+        34.5,
+        24.4
+      ],
+      "border_mean_rgb": [
+        117.7,
+        94.5,
+        74.1
+      ],
+      "uniform_likely": false
+    },
+    "front_1024": {
+      "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_full_front_1024.jpg",
+      "size": [
+        683,
+        1024
+      ],
+      "bytes": 244371
+    },
+    "face_512": {
+      "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_full_face_512.jpg",
+      "size": [
+        488,
+        512
+      ],
+      "bytes": 85988,
+      "crop_box_px": [
+        777,
+        388,
+        1814,
+        1477
+      ]
+    },
+    "quality_notes": [
+      "complex blurred indoor background; simple colour matting fails badly; local segmentation model not installed",
+      "no compliant same-person side/back real photo available; any later AI-inferred side/back view must be labelled"
+    ],
+    "side_photo": null,
+    "back_photo": null
+  }
+}

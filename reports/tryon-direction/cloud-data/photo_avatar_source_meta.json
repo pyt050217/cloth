@@ -1,0 +1,62 @@
+{
+  "slim_front_a": {
+    "title": "File:Woman in white Shirt and black pants on August 2009 01.jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "artist": "gcardinal from Norway",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Woman_in_white_Shirt_and_black_pants_on_August_2009_01.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/1/10/Woman_in_white_Shirt_and_black_pants_on_August_2009_01.jpg",
+    "format": "JPEG",
+    "mode": "RGB",
+    "size": [
+      1365,
+      2048
+    ],
+    "bytes": 1228339
+  },
+  "slim_front_b": {
+    "title": "File:Woman in white Shirt and black pants on August 2009 02.jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "artist": "gcardinal from Norway",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Woman_in_white_Shirt_and_black_pants_on_August_2009_02.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/d/df/Woman_in_white_Shirt_and_black_pants_on_August_2009_02.jpg",
+    "format": "JPEG",
+    "mode": "RGB",
+    "size": [
+      2302,
+      3453
+    ],
+    "bytes": 6733627
+  },
+  "full_front": {
+    "title": "File:Plus Size Model.jpg",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "artist": "Michael Oh",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Plus_Size_Model.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Plus_Size_Model.jpg",
+    "format": "JPEG",
+    "mode": "RGB",
+    "size": [
+      2592,
+      3888
+    ],
+    "bytes": 3261568
+  },
+  "full_jakayla_face": {
+    "title": "File:Jakayla B 5.30.25 ljhp DSC07180.jpg",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "artist": "LaShawnda Jones",
+    "page_url": "https://commons.wikimedia.org/wiki/File:Jakayla_B_5.30.25_ljhp_DSC07180.jpg",
+    "original_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Jakayla_B_5.30.25_ljhp_DSC07180.jpg",
+    "format": "JPEG",
+    "mode": "RGB",
+    "size": [
+      3599,
+      5414
+    ],
+    "bytes": 11101207
+  }
+}

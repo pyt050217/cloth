@@ -879,6 +879,144 @@
 </ol></li>
 <li><strong>边界</strong>：以上只判断二维视觉上是否像同一个人，不宣称精确三围或真实尺码预测精度。本轮未修改正式网站业务逻辑、数据库或试穿入口，<code>TRYON_ENABLED = false</code>，未推送 main。</li>
 </ul>
+
+<h2 id="section15">15. 基于真实日常照片的个人虚拟形象重建（2026-12-22）</h2>
+<blockquote>路线调整：个人虚拟形象以<strong>用户上传的真实日常照片</strong>为主要人物来源，现有 Anny + Rocketbox 参数化人体作为辅助与备用方案。正式进入 <strong>Photo-Based Personal Avatar Reconstruction</strong> 阶段。<br />保留：Nano Banana 2.1 为虚拟试穿主模型；Anny、clad-body、Rocketbox 及全部已有实验资产；唯一人物资产 <code>avatar</code> + <code>avatar_version</code> 约束；<code>TRYON_ENABLED = false</code>；不再继续优化旧版三维人物外观、实时服装贴合或穿模问题。<br />本轮只完成<strong>无需付费</strong>的技术调研、合法素材准备、本地预处理与实验矩阵设计：<strong>新增付费调用 0 次，费用 $0.00</strong>；PiAPI 余额保持 <strong>$3.171</strong>，既有正式集成测试预算剩余 <strong>$0.12</strong>。工作区：<code>~/workspace/ai-wardrobe/research/v14-photo-avatar/</code>。</blockquote>
+
+<h3>15.1 结论先行</h3>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>本轮结论</th></tr></thead><tbody>
+<tr><td>合法测试素材</td><td>已选定 2 名明显不同身材的成年女性真实照片：偏瘦（白色衬衫/黑色打底裤，灰底棚拍）与丰满（Plus Size Model，室内红色上衣/牛仔外套/黑色长裤）。均来自 Wikimedia Commons，许可为 CC BY 2.0（详见 15.2）。</td></tr>
+<tr><td>素材缺口（必须如实说明）</td><td>未找到合规且<strong>同一人物</strong>的正面 + 侧面（+背面）真实全身照片集；本轮<strong>不拼接不同人物</strong>。缺少侧面/背面照片时，后续若由 AI 推测生成，必须在产品与报告中明确标注“AI 推测视角”。</td></tr>
+<tr><td>方案 C（保留原始像素的最小编辑）</td><td><strong>当前不可严格实现</strong>：PiAPI Nano Banana 2.1 文档明确列出的输入字段只有 <code>prompt</code>、<code>image_urls</code>、<code>output_format</code>、<code>aspect_ratio</code>、<code>resolution</code>，<strong>没有 mask / mask_image / mask_url 等遮罩输入</strong>；不能宣称已实现严格局部编辑。本地轻量颜色抠图在偏瘦灰底图产生光晕/白衬衫与背景粘连，在丰满复杂虚化背景图完全失败；本机未安装可用的人体分割模型。</td></tr>
+<tr><td>方案 A（Nano Banana 多图参考重建）</td><td>API 形态上可行：<code>image_urls</code> 支持多张参考图（最多 14 张），可输入同一人的人脸+正面全身（+可选侧面）；但无遮罩、无专门身份锁定参数，是否保留脸型/五官/身材轮廓必须通过真实调用验证，本轮未执行付费生图。</td></tr>
+<tr><td>方案 B（真实照片 + Anny 参数化几何参考）</td><td>可构造输入：真实照片 + 由身体参数生成的 Anny v9 参考渲染（如 slim / full-apple）。PiAPI 没有“身份参考 vs 身体几何参考”的专用字段，只能靠提示词与图片顺序区分；模型是否真正区分二者、是否会用 Anny 脸替换真人脸，必须付费测试验证，<strong>不得预先假定可行</strong>。</td></tr>
+<tr><td>推荐方案（待批准付费实验）</td><td>推荐<strong>方案 A 为优先主线</strong>，方案 B 作为身材轮廓参考的辅助与校验路径；方案 C 待批准本地分割模型或出现支持遮罩的官方接口后再评估。先做 4 个付费案例（A 偏瘦 / A 丰满 / B 偏瘦 / B 丰满），共 4 次 Nano Banana 2.1、预计 <strong>$0.12</strong>，正好用尽剩余预算；下游试穿验证（2 人 × 上衣裤子/连衣裙，4 次 $0.12）需另行批准预算。</td></tr>
+<tr><td>本轮付费调用</td><td><strong>0 次</strong>，费用 $0.00；未自动充值、未购买会员、未调用其他付费模型。</td></tr>
+</tbody></table></div>
+
+<h3>15.2 测试素材及授权来源</h3>
+<div class="table-wrap"><table><thead><tr><th>测试人物</th><th>角色</th><th>Wikimedia Commons 文件</th><th>作者 / 许可</th><th>原始分辨率</th><th>说明</th></tr></thead><tbody>
+<tr><td rowspan="2"><strong>偏瘦（slim）</strong></td><td>正面全身（主）</td><td><code>File:Woman in white Shirt and black pants on August 2009 01.jpg</code></td><td>gcardinal from Norway / <strong>CC BY 2.0</strong></td><td>1365×2048</td><td>灰底摄影棚；白色长袖衬衫+黑色腰带+黑色七分打底裤+凉鞋；同一姿势略有倾身。人脸来自同一张照片裁剪。</td></tr>
+<tr><td>正面全身（同场次备选，同一人）</td><td><code>File:Woman in white Shirt and black pants on August 2009 02.jpg</code></td><td>gcardinal from Norway / <strong>CC BY 2.0</strong></td><td>2302×3453</td><td>同一模特/同一拍摄场次的另一张照片，人脸、发型、服装一致；仅作身份一致性备用参考。未找到同一人侧面/背面照片。</td></tr>
+<tr><td><strong>丰满（full）</strong></td><td>正面全身（主）</td><td><code>File:Plus Size Model.jpg</code></td><td>Michael Oh / <strong>CC BY 2.0</strong></td><td>2592×3888</td><td>室内礼堂走道；红色上衣+牛仔夹克+黑色长裤+黑色长靴，背景有虚化座椅/其他人，画面略暗、轻微运动模糊。人脸来自同一张照片裁剪。未找到同一人侧面/背面照片。</td></tr>
+</tbody></table></div>
+<p><strong>其他已调研但未作为本轮主素材的同人系列：</strong>Wikimedia Commons 的 <code>File:Jakayla B 5.30.25 ljhp DSC07086.jpg</code> / <code>DSC07180.jpg</code> / <code>DSC07216.jpg</code>（LaShawnda Jones，CC BY-SA 4.0）是同一人（Jakayla）的正面/半身/侧脸拿扇子照片，但均为半身或近景、不是正面全身+侧面全身同人照片；且与 <code>Plus Size Model.jpg</code> 不是同一个人，禁止混用。</p>
+<div class="table-wrap"><table><thead><tr><th>素材检查项</th><th>结果</th></tr></thead><tbody>
+<tr><td>两名测试人物是否都成年女性</td><td>✅ 是（均为 Wikimedia Commons 公开发布的成年模特照片）</td></tr>
+<tr><td>是否具有明确许可</td><td>✅ CC BY 2.0（使用时需署名作者并注明许可；本报告已列出来源与作者）</td></tr>
+<tr><td>是否使用未经授权的社交媒体照片</td><td>✅ 否；仅使用 Wikimedia Commons 公开许可文件</td></tr>
+<tr><td>同一人物正面/侧面/人脸是否同源</td><td>⚠️ 正面与人脸同源；<strong>侧面/背面缺失</strong>。未拼接不同人物冒充同一人；侧面/背面需后续 AI 推测并明确标注。</td></tr>
+<tr><td>是否有真实私人用户照片上传或公开</td><td>✅ 无；本轮只在 WSL 工作区处理公开许可素材，未上传私人照片，未提交到 GitHub 公开静态目录</td></tr>
+</tbody></table></div>
+<p><strong>偏瘦素材预览（原图 | 本地预处理 682×1024 JPEG | 同图人脸裁剪 446×512）：</strong></p>
+<figure><img src="img/cloud/s15_source_slim.webp" alt="slim source and preprocess" loading="lazy" /></figure>
+<p>高清单图：<a href="img/cloud/s15_full_slim_source.jpg">偏瘦原图（CC BY 2.0 gcardinal）</a> · <a href="img/cloud/s15_full_slim_face.jpg">偏瘦人脸裁剪</a></p>
+<p><strong>丰满素材预览（原图 | 本地预处理 683×1024 JPEG | 同图人脸裁剪 488×512）：</strong></p>
+<figure><img src="img/cloud/s15_source_full.webp" alt="full source and preprocess" loading="lazy" /></figure>
+<p>高清单图：<a href="img/cloud/s15_full_full_source.jpg">丰满原图（CC BY 2.0 Michael Oh）</a> · <a href="img/cloud/s15_full_full_face.jpg">丰满人脸裁剪</a></p>
+
+<h3>15.3 本地预处理结果</h3>
+<p>本地 Python（Pillow）只做分辨率归一与人脸裁剪，不做美颜、瘦身、增高、丰胸、缩腰或改变身材类型。原图均已保留在 WSL 工作区 <code>out/source_photos/</code>，预处理结果在 <code>out/preprocessed/</code>（未上传公开静态目录）。</p>
+<div class="table-wrap"><table><thead><tr><th>人物</th><th>原图规格 / 字节</th><th>预处理正面图</th><th>人脸裁剪</th><th>清晰度（Laplacian var）</th><th>背景检查</th><th>质量提示</th></tr></thead><tbody>
+<tr><td>偏瘦 slim</td><td>JPEG RGB 1365×2048 / 1,228,339 B</td><td><code>person_slim_front_1024.jpg</code> 682×1024 / 144,411 B</td><td><code>person_slim_face_512.jpg</code> 446×512 / 105,041 B（裁剪框 382,40,846,573）</td><td>321.8</td><td>浅灰摄影棚背景，有渐变/暗角；边框 RGB 标准差 [26.1, 30.6, 32.5]</td><td>背景简单，但白色衬衫与背景颜色接近，颜色抠图会粘连/光晕；没有侧面/背面真实照片</td></tr>
+<tr><td>丰满 full</td><td>JPEG RGB 2592×3888 / 3,261,568 B</td><td><code>person_full_front_1024.jpg</code> 683×1024 / 244,371 B</td><td><code>person_full_face_512.jpg</code> 488×512 / 85,988 B（裁剪框 777,388,1814,1477）</td><td>90.9</td><td>复杂虚化室内背景（座椅/其他人/天花板），边框 RGB 标准差 [39.5, 34.5, 24.4]</td><td>背景复杂、画面略暗且轻微运动模糊；人脸细节一般；颜色抠图完全失败；没有侧面/背面真实照片</td></tr>
+</tbody></table></div>
+<p>说明：清晰度为本地像素统计指标（越大越锐利），不是人脸质量认证；两人的背景均为真实环境/摄影棚，不是纯白证件照风格；若用于正式产品，需要照片质量检查流程（见 15.9）。</p>
+
+<h3>15.4 三条技术路线可行性分析</h3>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>做法</th><th>官方接口 / 本地能力核实</th><th>优点</th><th>主要风险 / 限制</th><th>本轮状态</th></tr></thead><tbody>
+<tr><td><strong>A：Nano Banana 多图参考重建</strong></td><td>输入人脸参考图 + 正面全身照片（+ 可选侧面全身照片）+ 身体参数文字，生成统一背景（浅灰棚拍）、基础服装、自然站姿的标准个人形象。</td><td>PiAPI <code>nano-banana-2.1</code>：<code>model=gemini</code>，<code>input.image_urls</code> 最多 14 张，<code>prompt</code>、<code>output_format</code>、<code>resolution</code>（1K $0.03/张）；无 mask 字段。文档：<a href="https://piapi.ai/docs/gemini-api/nano-banana-2">Nano Banana 2 / 2.1</a>。</td><td>一次调用可融合多张参考图；无需安装本地模型；与下游试穿同一模型、同一画风；单张 $0.03；可输出 2:3 竖版。</td><td>模型可能美颜、改脸、瘦身或标准化身材；可能忽略缺少的侧面/背面而自行推测；无身份锁定/遮罩参数，只能靠提示词约束；必须真实调用验证，不能预设成功。</td><td>已完成输入预处理与实验设计；<strong>待批准付费调用</strong></td></tr>
+<tr><td><strong>B：真实照片 + 参数化人体几何参考</strong></td><td>用输入身高/体重/胸腰臀/身材类型生成 Anny 人体（clad-body 测量、Rocketbox 头部可选）作为身材轮廓与比例参考，同时使用真实照片约束人物身份。</td><td>Anny v9 已有渲染资产：<code>body_base_front.webp</code>（slim）、<code>body_apple_front.webp</code>（full/apple）等；可把真实照片 + Anny 渲染作为两张 <code>image_urls</code> 输入 Nano Banana，<code>prompt</code> 说明第一张为身份、第二张仅作身体比例/轮廓参考。<strong>PiAPI 无独立的“几何参考”字段，模型是否能区分两种参考尚未验证。</strong></td><td>复用现有 Anny/clad-body/Rocketbox 参数体系；可为照片缺失的侧面/背面提供身体比例参考；可用已测量参数约束身材类型。</td><td>模型可能直接复制 Anny 的合成脸/发色/画风；也可能把 Anny 的体型当作标准身材而覆盖真人照片身材；角色区分只能靠提示词；需要 A/B 实际对比才能判断；参数越界/精度不宣称。</td><td>几何参考素材已备齐；<strong>待批准付费调用</strong></td></tr>
+<tr><td><strong>C：保留原始照片的最小编辑</strong></td><td>尽量保留原人物像素，只做背景替换、构图规范化、必要基础服装区域处理；优先轻量背景移除、人体分割、局部遮罩与合成。</td><td>Nano Banana 2.1 文档输入字段仅 <code>prompt</code>、<code>image_urls</code>、<code>output_format</code>、<code>aspect_ratio</code>、<code>resolution</code>；文档内出现的 “mask” 仅指向独立的 Segment With Prompt API 工具链接，<strong>不是 Nano Banana 的输入字段</strong>。本机未安装 rembg/opencv/mediapipe/transformers/segment_anything，只有 torch CPU 与 Pillow/NumPy/SciPy；缓存中的 FASHN human parser 依赖未安装完整，不能直接运行。</td><td>理论上是脸/身材保真最高、最可控的路线；不需要生成式改脸。</td><td><strong>当前无严格局部编辑能力</strong>：Nano Banana 无遮罩；本地颜色抠图在偏瘦图产生光晕/白衣服粘连，在丰满图彻底失败（见 15.6）；如要本地分割+合成，需先申请安装新依赖并验证边缘自然度，且仍无法更换背景或补侧面/背面视角。</td><td>已做本地轻量抠图尝试并失败/不达标；<strong>暂不可用</strong></td></tr>
+</tbody></table></div>
+
+<h4>15.4.1 方案 B 几何参考素材（真实照片 vs 现有 Anny 参考渲染）</h4>
+<figure><img src="img/cloud/s15_b_geometry_refs.webp" alt="route B geometry reference" loading="lazy" /></figure>
+<p>注意：右侧 Anny 渲染只是<strong>身材参数几何参考</strong>（不同脸、不同服装、不同背景），不是同一人，也不是本轮候选个人形象；若方案 B 把 Anny 的脸/画风直接带入输出，将判定为失败。</p>
+
+<h4>15.4.2 方案 C 本地轻量颜色抠图尝试（不达标）</h4>
+<figure><img src="img/cloud/s15_local_cutout.webp" alt="local cutout attempt" loading="lazy" /></figure>
+<p>边缘检查：偏瘦图前景占比 0.730、半透明边缘占前景 4.04%，但白衬衫与灰背景粘连并出现明显灰色外圈；丰满图前景占比 0.850、半透明边缘 8.82%，但背景大量残留、人物边缘出现孔洞，<strong>明确不可用</strong>。高清单图：<a href="img/cloud/s15_full_slim_cutout_attempt.jpg">偏瘦抠图尝试</a> · <a href="img/cloud/s15_full_full_cutout_failed.jpg">丰满抠图失败</a>。</p>
+
+<h3>15.5 原始人物与候选个人形象对比（本轮无付费候选，不伪造）</h3>
+<p>由于本轮未经批准不得突破剩余 $0.12 预算且要求先完成无需付费部分，<strong>尚未实际调用 Nano Banana 生成候选个人形象</strong>。本轮可提供的真实对照为：原始人物照片、本地预处理正面图、同图人脸裁剪、以及作为备用/几何参考的现有 Anny v9 渲染（非同一人）。不伪造“候选个人形象”。</p>
+<div class="table-wrap"><table><thead><tr><th>对比维度</th><th>偏瘦原始素材</th><th>丰满原始素材</th><th>待生成候选（待批准后填写）</th></tr></thead><tbody>
+<tr><td>人脸/五官/脸型</td><td>原图人脸（棕色长直发、浅肤色、蓝色眼睛）；<code>s15_full_slim_face.jpg</code></td><td>原图人脸（黑人女性、深色卷发、深肤色）；<code>s15_full_full_face.jpg</code></td><td>待生成后对比同一人脸局部，检查是否换脸/美颜</td></tr>
+<tr><td>发型/发色</td><td>棕色长直发、斜刘海</td><td>深色蓬松卷发/短卷发</td><td>待生成后检查发型长度、颜色、发际线</td></tr>
+<tr><td>身体比例/胸腰臀/肩腿轮廓</td><td>偏瘦；白衬衫宽松遮住部分腰线，黑色紧身七分裤显示腿围</td><td>丰满；红色紧身内搭+牛仔外套+黑色长裤显示胸腰臀与腿部轮廓</td><td>待生成后用同一姿势/背景对比二维轮廓；明确不宣称精确三围测量</td></tr>
+<tr><td>画风/背景/服装</td><td>灰底摄影棚、白色衬衫+黑色打底裤</td><td>室内虚化背景、红色上衣+牛仔外套+黑裤+长靴</td><td>目标：统一浅灰棚拍背景、基础服装、自然站姿</td></tr>
+<tr><td>侧面/背面真实视角</td><td>缺失</td><td>缺失</td><td>如由 AI 推测生成，必须在产品中标注“AI 推测视角”</td></tr>
+</tbody></table></div>
+<p>候选生成后将按同等口径增加：人脸局部并排、归一化二维轮廓宽度对比（明确局限）、五官/肤色/发型人工核查、是否自动美颜或身材标准化、基础服装自然度、是否适合做下游试穿标准人物图。</p>
+
+<h3>15.6 下游试穿验证计划（待候选通过后执行）</h3>
+<ol>
+<li><strong>输入：</strong>通过验收的唯一候选个人形象图（同一个人、同一 <code>avatar_version</code>）作为每次换装的第一张人物参考图；<strong>禁止使用上一次试穿结果继续换装</strong>。</li>
+<li><strong>验证组合（每人 2 套，共 4 次）：</strong>“上衣 + 裤子”（tee + jeans 或 khaki）与“连衣裙”（dress-floral）；偏瘦/丰满各 1 人。</li>
+<li><strong>检查项：</strong>虚拟形象与试穿图是否同一个人；画风是否统一（照片写实标准形象 vs 试穿结果）；脸型/五官/肤色/发型/身材轮廓是否保留；服装贴合与版型；是否出现额外鞋/配饰/异常裸露；视角是否保持。</li>
+<li><strong>素材授权：</strong>继续只用 Wikimedia Commons 公开许可服装测试图；两张测试人物照片使用 CC BY 2.0 并署名；不把私人用户照片放公开静态站。</li>
+<li><strong>费用：</strong>4 次 × $0.03 = $0.12；本轮未执行；若先做 4 次 A/B 重建（$0.12）则下游 4 次需另加预算或二选一审批。</li>
+</ol>
+
+<h3>15.7 推荐方案（条件性推荐）</h3>
+<ol>
+<li><strong>主线：方案 A（Nano Banana 多图参考重建）。</strong>优先测试人脸裁剪 + 正面全身（+ 可选侧面）作为 <code>image_urls</code>，提示词明确“保留原人物脸型/五官/肤色/发型/身材轮廓，不美颜、不瘦身、不增高、不改变身材类型；缺失侧面/背面不强行补造新身份”。如果 A 的人脸与身材保真通过视觉验收，它与下游 Nano Banana 2.1 试穿同一模型/同一画风，链路最短、成本最低。</li>
+<li><strong>辅助/备用：方案 B（真实照片 + Anny 几何参考）。</strong>仅用于在 A 出现身材漂移时，把 Anny 渲染作为身体比例参考；必须先验证模型不会复制 Anny 的合成脸或画风。若模型不能区分身份与几何参考，则 B 不采用。</li>
+<li><strong>方案 C：</strong>在 Nano Banana 官方 API 提供遮罩输入，或获准安装本地人体分割模型并验证边缘/合成质量前，不宣称已实现严格局部编辑，不放入本轮付费调用。</li>
+<li><strong>无照片备用入口：</strong>保留 Anny + Rocketbox 参数化人体创建路径，作为用户不愿上传照片时的备用方案；该路径产出的头像与照片重建候选需在界面明确区分来源与版本。</li>
+<li><strong>待批准的最小付费实验（4 次，$0.12）：</strong>如果负责人批准，按 15.8 的 4 案例矩阵执行，之后先看真实图片再决定下游试穿验证。</li>
+</ol>
+
+<h3>15.8 拟议付费实验矩阵（未执行，待批准）</h3>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>路线</th><th>测试人物</th><th>输入参考</th><th>调用次数</th><th>单价</th><th>小计</th><th>验收重点</th></tr></thead><tbody>
+<tr><td><code>A_slim</code></td><td>A 多图重建</td><td>偏瘦</td><td><code>person_slim_face_512.jpg</code> + <code>person_slim_front_1024.jpg</code> + 身体参数文本（身高/体重，三围可选）</td><td>1</td><td>$0.03</td><td>$0.03</td><td>脸/发型/肤色/偏瘦轮廓是否保留；是否改画风；是否生成基础服装</td></tr>
+<tr><td><code>A_full</code></td><td>A 多图重建</td><td>丰满</td><td><code>person_full_face_512.jpg</code> + <code>person_full_front_1024.jpg</code> + 身体参数文本</td><td>1</td><td>$0.03</td><td>$0.03</td><td>脸/卷发/深肤色/丰满轮廓是否保留；是否被瘦身；复杂背景是否去除</td></tr>
+<tr><td><code>B_slim</code></td><td>B 照片+Anny 几何</td><td>偏瘦</td><td><code>person_slim_front_1024.jpg</code> + Anny slim 参考 <code>body_base_front.webp</code> + 说明第一张是身份、第二张仅几何参考</td><td>1</td><td>$0.03</td><td>$0.03</td><td>模型是否区分身份/几何；是否复制 Anny 合成脸或画风；身材是否更接近参考</td></tr>
+<tr><td><code>B_full</code></td><td>B 照片+Anny 几何</td><td>丰满</td><td><code>person_full_front_1024.jpg</code> + Anny full/apple 参考 <code>body_apple_front.webp</code> + 说明第一张是身份、第二张仅几何参考</td><td>1</td><td>$0.03</td><td>$0.03</td><td>模型是否保留丰满轮廓；是否误用 Anny 脸/发色；是否标准化身材</td></tr>
+<tr><td><strong>合计</strong></td><td>—</td><td>2 人</td><td>—</td><td><strong>4</strong></td><td>—</td><td><strong>$0.12</strong></td><td>正好等于剩余预算 $0.12；不突破预算</td></tr>
+</tbody></table></div>
+<p>备选（需要增加预算或从下游验证中二选一）：下游试穿验证 4 次（偏瘦/丰满 × 上衣+裤子/连衣裙）再需 $0.12；若负责人希望先看 8 次完整链路（4 次重建 + 4 次试穿）需总预算 $0.24，比当前剩余 $0.12 多 $0.12，必须另行批准。本轮<strong>未执行任何一次</strong>付费调用，余额仍为 <strong>$3.171</strong>。</p>
+
+<h3>15.9 正式产品创建流程设计</h3>
+<ol>
+<li><strong>上传照片：</strong>清晰人脸照片 + 正面全身照片（必需至少人脸或正面全身之一？首版建议：人脸 + 正面全身为推荐，至少允许只传正面全身提取人脸；侧面/背面可选）。明确告知照片用途、第三方模型处理与不公开。</li>
+<li><strong>照片质量检查：</strong>分辨率（建议短边 ≥ 512）、清晰度、光照、是否单人、是否全身入镜、是否遮挡、背景复杂度；不合格给出具体原因与重拍建议，保留输入，不静默失败。</li>
+<li><strong>输入身体参数：</strong>身高、体重必填（或可跳过用视觉估计并明确标“估计”）；胸围/腰围/臀围可选；身材类型；不强制全部照片或全部围度。</li>
+<li><strong>生成或标准化个人形象：</strong>优先方案 A（人脸+正面+可选侧面+参数）；若缺少侧面/背面，界面明确标注“AI 推测视角”；方案 B 仅在验证后作为几何约束；不默认美颜、瘦身、增高、丰胸、缩腰或改变身材类型。</li>
+<li><strong>用户预览确认：</strong>展示原图与候选并排（人脸局部、身材轮廓、全身）；用户可重新生成/调整参数/放弃；未确认候选不写入正式人物资产。</li>
+<li><strong>保存唯一 avatar_version：</strong>确认后写入用户当前唯一人物资产（新版本号），旧版本只读保留；缓存键含 <code>avatar_version</code>；历史试穿图片标注对应版本。</li>
+<li><strong>虚拟试穿：</strong>每次换装第一参考图固定为当前版本标准个人形象图；禁止以上次试穿结果作为下次输入；修改参数后新版本自动生效，不复用旧缓存。</li>
+<li><strong>备用入口：</strong>保留“不上传照片，仅用身体参数创建形象”的 Anny + Rocketbox 参数化路径；界面明确标注来源为参数化备用形象。</li>
+</ol>
+
+<h3>15.10 隐私、安全与照片传输研究</h3>
+<ul>
+<li><strong>本轮无私人照片分享：</strong>测试照片来自 Wikimedia Commons 公开许可文件，仅存放在 WSL 内部工作区；未提交 GitHub、未放入公开静态目录、未发送到第三方 API。</li>
+<li><strong>正式产品前置条件（上线前必须落实）：</strong>用户明示授权；图片处理政策与保留期限；加密传输（HTTPS）；仅发送当前任务所需图片；不记录原图到日志/模型调用摘要；用户可删除原始照片与生成形象；API Key 只从环境变量读取。</li>
+<li><strong>官方上传渠道核实（沿用 Phase A.2 实测）：</strong><code>POST https://upload.theapi.app/api/ephemeral_resource</code> 对当前 hobbyist 账户返回 HTTP 403（文档要求 Creator 或更高计划）；网页 Playground 上传接口 <code>/api/v2/playground/upload</code> 用 API Key 返回 401（依赖浏览器登录会话）。因此在正式产品中需研究：后端生成的短期签名 URL（短 TTL、仅服务端/模型可访问、不公开索引）或未来若账号计划允许再使用官方 ephemeral upload；不能用“把私人照片放进公开静态目录”的方式。</li>
+<li><strong>本轮付费实验若获批：</strong>测试素材是公开许可 Commons 照片，可使用公开 HTTPS URL 提交，但仍不得在报告中泄露 API Key 或任何私人照片地址。</li>
+</ul>
+
+<h3>15.11 预计费用与资源需求</h3>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>预计资源 / 费用</th><th>说明</th></tr></thead><tbody>
+<tr><td>本轮已完成部分</td><td><strong>$0.00</strong>（0 次付费调用）</td><td>调研、素材下载、本地预处理、抠图尝试、报告与资产制作</td></tr>
+<tr><td>PiAPI 当前余额</td><td>$3.171</td><td>确认未变；未充值、未购会员</td></tr>
+<tr><td>既有正式集成测试剩余预算</td><td><strong>$0.12</strong></td><td>原 $0.30 已用 $0.18</td></tr>
+<tr><td>建议最小付费实验（A/A/B/B 各 1 次）</td><td><strong>$0.12</strong>（4 次 × $0.03）</td><td>正好在剩余预算内，需批准后执行</td></tr>
+<tr><td>下游试穿验证（2 人 × 2 套）</td><td>$0.12（4 次 × $0.03）</td><td>需额外预算或与重建实验二选一/分批批准</td></tr>
+<tr><td>完整 8 次链路验证</td><td>$0.24</td><td>超出剩余预算 $0.12，需负责人追加批准</td></tr>
+<tr><td>本地预处理算力</td><td>CPU 秒级，无 GPU</td><td>Pillow/NumPy 本地离线处理，无需在线服务</td></tr>
+<tr><td>若方案 C 需要本地人体分割模型</td><td>需安装新依赖（如 rembg/onnxruntime 等）</td><td>按后端依赖规矩须先询问批准；模型大小/内存/边缘质量需单独评估</td></tr>
+</tbody></table></div>
+<p>脱敏调研记录保存在工作区 <code>~/workspace/ai-wardrobe/research/v14-photo-avatar/out/research_plan.json</code>，并在 <code>reports/tryon-direction/cloud-data/</code> 保存副本 <code>photo_avatar_*</code>。</p>
+
+<h3>15.12 本轮边界声明</h3>
+<ul>
+<li>本轮不付费、不生成候选个人形象、不做下游试穿验证；没有伪造候选图片或计费数据。</li>
+<li>未修改生产数据库、未恢复正式试穿入口、未改 <code>TRYON_ENABLED = false</code>、未推送 main、未提前上线新功能。</li>
+<li>未宣称二维轮廓或文字参数为精确三围测量；未宣称 Nano Banana 支持遮罩或严格局部编辑。</li>
+<li>下一步：由负责人审阅本条无需付费的调研与本地预处理结果，批准后再按 15.8 的 4 次最小矩阵执行（或不批准、调整方案/预算）。</li>
+</ul>
 </div>
 </body>
 </html>

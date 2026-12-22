@@ -1,0 +1,25 @@
+{
+  "slim": {
+    "source": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_slim_front_1024.jpg",
+    "cutout_rgba": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/cutout_slim/person_slim_cutout.png",
+    "composite": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/cutout_slim/person_slim_on_grey.jpg",
+    "method": "per-row border median background model + threshold 26 Manhattan + border-connected BFS + soft alpha (3x3 min/max + 1.2px Gaussian blur)",
+    "threshold_manhattan": 26.0,
+    "edge_stats": {
+      "fg_fraction": 0.73,
+      "semi_transparent_fraction_of_fg": 0.0404
+    },
+    "limitation": "Plain studio backdrop only; colour-based matting cannot handle cluttered backgrounds, hair wisps may be lost or background patches retained; not a learned human segmentation model."
+  },
+  "full": {
+    "source": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/person_full_front_1024.jpg",
+    "composite": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/preprocessed/cutout_full/person_full_on_grey_FAILED.jpg",
+    "method": "same border-median colour matting attempt",
+    "edge_stats": {
+      "fg_fraction": 0.85,
+      "semi_transparent_fraction_of_fg": 0.0882
+    },
+    "usable": false,
+    "limitation": "Complex blurred outdoor background; colour-based cutout fails (background remnants and subject loss). Needs a proper local segmentation model or manual mask; no such model is installed and PiAPI Nano Banana has no mask input."
+  }
+}
