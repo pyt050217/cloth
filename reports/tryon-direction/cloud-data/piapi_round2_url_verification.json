@@ -1,0 +1,155 @@
+{
+  "person_apple_front.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_apple_front.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 41453,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "person_pear_front.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_pear_front.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 41353,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "person_hourglass_front.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_hourglass_front.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 41248,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "person_rectangle_front.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_rectangle_front.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 41007,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "person_inverted_front.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_inverted_front.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 41063,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "person_bust_up_front.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_bust_up_front.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 40765,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "person_waist_up_front.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_waist_up_front.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 41156,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "person_hip_up_front.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_hip_up_front.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 41564,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "person_base_side.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_side.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 33821,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "person_base_back.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_back.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 39753,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "garment_tee.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_tee.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 46149,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "garment_dress_floral.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_dress_floral.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 193399,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "garment_real_dress.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_real_dress.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 451438,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "garment_sweater.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_sweater.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 130300,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "garment_khaki.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_khaki.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 192363,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "person_base_front.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 40839,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  },
+  "garment_jeans.jpg": {
+    "url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg",
+    "status": 200,
+    "content_type": "image/jpeg",
+    "bytes": 138616,
+    "sha_match": true,
+    "decodable": true,
+    "ok": true
+  }
+}

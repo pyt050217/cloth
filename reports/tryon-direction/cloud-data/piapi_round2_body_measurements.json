@@ -1,0 +1,92 @@
+{
+ "base": {
+  "height_cm": 165.43,
+  "bust_cm": 88.13,
+  "waist_cm": 76.49,
+  "hip_cm": 88.21,
+  "shoulder_width_cm": 38.79,
+  "thigh_cm": 49.62,
+  "mass_kg": 59.79,
+  "bmi": 19.96
+ },
+ "bust_up": {
+  "height_cm": 165.43,
+  "bust_cm": 98.6,
+  "waist_cm": 76.49,
+  "hip_cm": 88.21,
+  "shoulder_width_cm": 38.79,
+  "thigh_cm": 49.62,
+  "mass_kg": 62.99,
+  "bmi": 21.03
+ },
+ "waist_up": {
+  "height_cm": 165.43,
+  "bust_cm": 88.26,
+  "waist_cm": 82.48,
+  "hip_cm": 88.21,
+  "shoulder_width_cm": 38.79,
+  "thigh_cm": 49.62,
+  "mass_kg": 60.94,
+  "bmi": 20.58
+ },
+ "hip_up": {
+  "height_cm": 165.43,
+  "bust_cm": 88.13,
+  "waist_cm": 76.73,
+  "hip_cm": 99.55,
+  "shoulder_width_cm": 38.79,
+  "thigh_cm": 50.08,
+  "mass_kg": 62.1,
+  "bmi": 20.74
+ },
+ "apple": {
+  "height_cm": 165.43,
+  "bust_cm": 96.11,
+  "waist_cm": 85.67,
+  "hip_cm": 94.82,
+  "shoulder_width_cm": 38.79,
+  "thigh_cm": 49.88,
+  "mass_kg": 65.23,
+  "bmi": 22.15
+ },
+ "pear": {
+  "height_cm": 165.43,
+  "bust_cm": 84.19,
+  "waist_cm": 71.92,
+  "hip_cm": 102.39,
+  "shoulder_width_cm": 38.78,
+  "thigh_cm": 50.19,
+  "mass_kg": 61.01,
+  "bmi": 20.17
+ },
+ "hourglass": {
+  "height_cm": 165.43,
+  "bust_cm": 93.18,
+  "waist_cm": 67.08,
+  "hip_cm": 97.66,
+  "shoulder_width_cm": 38.79,
+  "thigh_cm": 50.0,
+  "mass_kg": 61.47,
+  "bmi": 20.14
+ },
+ "rectangle": {
+  "height_cm": 165.43,
+  "bust_cm": 88.07,
+  "waist_cm": 73.59,
+  "hip_cm": 90.09,
+  "shoulder_width_cm": 38.79,
+  "thigh_cm": 49.69,
+  "mass_kg": 59.62,
+  "bmi": 19.79
+ },
+ "inverted": {
+  "height_cm": 165.43,
+  "bust_cm": 97.29,
+  "waist_cm": 76.43,
+  "hip_cm": 85.9,
+  "shoulder_width_cm": 41.16,
+  "thigh_cm": 49.53,
+  "mass_kg": 62.44,
+  "bmi": 20.84
+ }
+}

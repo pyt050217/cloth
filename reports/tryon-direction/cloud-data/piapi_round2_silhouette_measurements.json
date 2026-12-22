@@ -1,0 +1,200 @@
+{
+ "method": "Approximate 2D horizontal silhouette width normalized by total figure height (pixels). shirt_chest_width = max width over 0.28-0.36 H; torso_waist_width = max width over 0.38-0.44 H; hip_jeans_width = max blue-jeans width over 0.42-0.56 H among central runs; thigh_jeans_width = blue width over 0.56-0.64 H. Background = per-row border median, Manhattan threshold 35. Affected by clothing looseness, arm pose, segmentation; NOT anthropometric measurement.",
+ "inputs": {
+  "apple_front": {
+   "height_px": 657,
+   "shirt_chest_width": 0.342,
+   "torso_waist_width": 0.201,
+   "hip_jeans_width": 0.227,
+   "thigh_jeans_width": 0.1
+  },
+  "pear_front": {
+   "height_px": 659,
+   "shirt_chest_width": 0.331,
+   "torso_waist_width": 0.203,
+   "hip_jeans_width": 0.237,
+   "thigh_jeans_width": 0.1
+  },
+  "hourglass_front": {
+   "height_px": 659,
+   "shirt_chest_width": 0.331,
+   "torso_waist_width": 0.194,
+   "hip_jeans_width": 0.231,
+   "thigh_jeans_width": 0.1
+  },
+  "rectangle_front": {
+   "height_px": 657,
+   "shirt_chest_width": 0.336,
+   "torso_waist_width": 0.19,
+   "hip_jeans_width": 0.219,
+   "thigh_jeans_width": 0.099
+  },
+  "inverted_front": {
+   "height_px": 657,
+   "shirt_chest_width": 0.339,
+   "torso_waist_width": 0.187,
+   "hip_jeans_width": 0.215,
+   "thigh_jeans_width": 0.099
+  },
+  "base_front": {
+   "height_px": 657,
+   "shirt_chest_width": 0.333,
+   "torso_waist_width": 0.189,
+   "hip_jeans_width": 0.219,
+   "thigh_jeans_width": 0.099
+  },
+  "bust_up_front": {
+   "height_px": 657,
+   "shirt_chest_width": 0.338,
+   "torso_waist_width": 0.189,
+   "hip_jeans_width": 0.219,
+   "thigh_jeans_width": 0.099
+  },
+  "waist_up_front": {
+   "height_px": 657,
+   "shirt_chest_width": 0.338,
+   "torso_waist_width": 0.192,
+   "hip_jeans_width": 0.219,
+   "thigh_jeans_width": 0.099
+  },
+  "hip_up_front": {
+   "height_px": 659,
+   "shirt_chest_width": 0.334,
+   "torso_waist_width": 0.202,
+   "hip_jeans_width": 0.232,
+   "thigh_jeans_width": 0.1
+  }
+ },
+ "models": {
+  "nano-banana-2.1": {
+   "E1_apple_jeans": {
+    "height_px": 1156,
+    "shirt_chest_width": 0.347,
+    "torso_waist_width": 0.2,
+    "hip_jeans_width": 0.232,
+    "thigh_jeans_width": 0.106
+   },
+   "E1_pear_jeans": {
+    "height_px": 1159,
+    "shirt_chest_width": 0.334,
+    "torso_waist_width": 0.204,
+    "hip_jeans_width": 0.236,
+    "thigh_jeans_width": 0.1
+   },
+   "E1_hourglass_jeans": {
+    "height_px": 1158,
+    "shirt_chest_width": 0.334,
+    "torso_waist_width": 0.198,
+    "hip_jeans_width": 0.236,
+    "thigh_jeans_width": 0.11
+   },
+   "E1_rectangle_jeans": {
+    "height_px": 1162,
+    "shirt_chest_width": 0.335,
+    "torso_waist_width": 0.189,
+    "hip_jeans_width": 0.224,
+    "thigh_jeans_width": 0.104
+   },
+   "E1_inverted_jeans": {
+    "height_px": 1161,
+    "shirt_chest_width": 0.344,
+    "torso_waist_width": 0.195,
+    "hip_jeans_width": 0.236,
+    "thigh_jeans_width": 0.111
+   },
+   "E2_base_jeans": {
+    "height_px": 1154,
+    "shirt_chest_width": 0.338,
+    "torso_waist_width": 0.191,
+    "hip_jeans_width": 0.229,
+    "thigh_jeans_width": 0.105
+   },
+   "E2_bust_up_jeans": {
+    "height_px": 1155,
+    "shirt_chest_width": 0.341,
+    "torso_waist_width": 0.196,
+    "hip_jeans_width": 0.234,
+    "thigh_jeans_width": 0.108
+   },
+   "E2_waist_up_jeans": {
+    "height_px": 1155,
+    "shirt_chest_width": 0.342,
+    "torso_waist_width": 0.192,
+    "hip_jeans_width": 0.228,
+    "thigh_jeans_width": 0.104
+   },
+   "E2_hip_up_jeans": {
+    "height_px": 1159,
+    "shirt_chest_width": 0.337,
+    "torso_waist_width": 0.198,
+    "hip_jeans_width": 0.237,
+    "thigh_jeans_width": 0.109
+   }
+  },
+  "seedream-5-pro": {
+   "E1_apple_jeans": {
+    "height_px": 1143,
+    "shirt_chest_width": 0.349,
+    "torso_waist_width": 0.201,
+    "hip_jeans_width": 0.227,
+    "thigh_jeans_width": 0.103
+   },
+   "E1_pear_jeans": {
+    "height_px": 1146,
+    "shirt_chest_width": 0.336,
+    "torso_waist_width": 0.209,
+    "hip_jeans_width": 0.242,
+    "thigh_jeans_width": 0.111
+   },
+   "E1_hourglass_jeans": {
+    "height_px": 1139,
+    "shirt_chest_width": 0.337,
+    "torso_waist_width": 0.198,
+    "hip_jeans_width": 0.232,
+    "thigh_jeans_width": 0.11
+   },
+   "E1_rectangle_jeans": {
+    "height_px": 1133,
+    "shirt_chest_width": 0.338,
+    "torso_waist_width": 0.19,
+    "hip_jeans_width": 0.212,
+    "thigh_jeans_width": 0.098
+   },
+   "E1_inverted_jeans": {
+    "height_px": 1130,
+    "shirt_chest_width": 0.345,
+    "torso_waist_width": 0.194,
+    "hip_jeans_width": 0.227,
+    "thigh_jeans_width": 0.105
+   },
+   "E2_base_jeans": {
+    "height_px": 1137,
+    "shirt_chest_width": 0.339,
+    "torso_waist_width": 0.19,
+    "hip_jeans_width": 0.221,
+    "thigh_jeans_width": 0.1
+   },
+   "E2_bust_up_jeans": {
+    "height_px": 1145,
+    "shirt_chest_width": 0.344,
+    "torso_waist_width": 0.199,
+    "hip_jeans_width": 0.227,
+    "thigh_jeans_width": 0.107
+   },
+   "E2_waist_up_jeans": {
+    "height_px": 1146,
+    "shirt_chest_width": 0.343,
+    "torso_waist_width": 0.193,
+    "hip_jeans_width": 0.212,
+    "thigh_jeans_width": 0.099
+   },
+   "E2_hip_up_jeans": {
+    "height_px": 1144,
+    "shirt_chest_width": 0.338,
+    "torso_waist_width": 0.201,
+    "hip_jeans_width": 0.232,
+    "thigh_jeans_width": 0.104
+   }
+  }
+ }
+}

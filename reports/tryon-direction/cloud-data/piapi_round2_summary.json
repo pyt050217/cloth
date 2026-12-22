@@ -1,0 +1,2176 @@
+{
+  "models": {
+    "nano-banana-2.1": {
+      "count": 20,
+      "completed": 20,
+      "failed": 0,
+      "cost_usd": 0.6,
+      "elapsed_s": {
+        "min": 25.27,
+        "mean": 35.14,
+        "median": 34.67,
+        "max": 53.68
+      }
+    },
+    "seedream-5-pro": {
+      "count": 20,
+      "completed": 20,
+      "failed": 0,
+      "cost_usd": 1.423,
+      "elapsed_s": {
+        "min": 29.8,
+        "mean": 34.23,
+        "median": 34.72,
+        "max": 40.22
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "E1_apple_jeans",
+      "group": "E1",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "apple_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_apple_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E1",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_apple_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "3e2beb93-0256-4cb5-b782-18d34fb60611",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 35.7,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/6ba5422a-2ca7-46a2-9507-e1f5eceaf84f.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E1_apple_jeans_0.png",
+        "bytes": 1192879,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E1_hourglass_jeans",
+      "group": "E1",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "hourglass_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_hourglass_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E1",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_hourglass_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "0a20c7da-e252-4023-96c4-56c9b4e9f46b",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 10,
+      "total_elapsed_s": 43.7,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/67bea78d-d520-46ef-a813-82560a43bff5.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E1_hourglass_jeans_0.png",
+        "bytes": 1217629,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E1_inverted_jeans",
+      "group": "E1",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "inverted_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_inverted_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E1",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_inverted_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "0d25cee0-948f-4375-a806-dfe82276ad9b",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.77,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/ff399e1a-2f29-45b0-b2c7-4e5e9940364c.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E1_inverted_jeans_0.png",
+        "bytes": 991461,
+        "format": "PNG",
+        "size": [
+          846,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E1_pear_jeans",
+      "group": "E1",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "pear_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_pear_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E1",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_pear_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "696cd13f-cc6b-476c-88e5-e141cac72a30",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 7,
+      "total_elapsed_s": 30.43,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/3501f544-932e-43eb-ab8b-58e8d925c12a.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E1_pear_jeans_0.png",
+        "bytes": 1200317,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E1_rectangle_jeans",
+      "group": "E1",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "rectangle_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_rectangle_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E1",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_rectangle_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "850877b1-7442-4076-9ac1-bacae7ff57ff",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.75,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/4f693cbe-6ee8-4c8e-93a6-78de230cc659.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E1_rectangle_jeans_0.png",
+        "bytes": 1171228,
+        "format": "PNG",
+        "size": [
+          846,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E2_base_jeans",
+      "group": "E2",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "dbeaaec8-eaa6-43f0-9945-e558aa14159c",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 12,
+      "total_elapsed_s": 53.68,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/f40442d0-63ec-4fa6-9595-a851a9fb4b7a.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E2_base_jeans_0.png",
+        "bytes": 1195551,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E2_bust_up_jeans",
+      "group": "E2",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "bust_up_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_bust_up_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_bust_up_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "c2706f79-a92d-464c-b98f-54cf0ea06bd0",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.73,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/f5617a07-5850-42c2-a39d-d585a453c9a9.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E2_bust_up_jeans_0.png",
+        "bytes": 1164155,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E2_hip_up_jeans",
+      "group": "E2",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "hip_up_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_hip_up_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_hip_up_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "6d7ad634-ff08-4994-9e4e-3a5a64f3fe7f",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 7,
+      "total_elapsed_s": 29.92,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/55749fab-cdbe-4db9-8c2c-1177f5545e2a.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E2_hip_up_jeans_0.png",
+        "bytes": 1176598,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E2_waist_up_jeans",
+      "group": "E2",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "waist_up_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_waist_up_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_waist_up_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "b492a77b-12ac-4a5a-8300-c969af777724",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.65,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/07b14cb8-3ae3-4e11-b471-389179c9e311.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E2_waist_up_jeans_0.png",
+        "bytes": 1153348,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E3_back_jeans",
+      "group": "E3",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_back",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_back.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E3",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_back.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "76aa53a1-b986-4dae-983d-12c0da14f12c",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 7,
+      "total_elapsed_s": 30.38,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/6ed3e09c-89d7-4d74-a521-a00681fa7b07.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E3_back_jeans_0.png",
+        "bytes": 1090744,
+        "format": "PNG",
+        "size": [
+          896,
+          1200
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E3_front_jeans",
+      "group": "E3",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E3",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "9c125e00-7875-44f3-a96c-817a3993bf65",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 39.25,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/24a07514-deea-4d6e-9637-eb139ade1fc8.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E3_front_jeans_0.png",
+        "bytes": 1197010,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E3_side_jeans",
+      "group": "E3",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_side",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_side.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E3",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_side.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "adcd07ed-a5be-4fc3-85f5-90a81c3fca36",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.6,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/90d8adc8-8451-43e9-b0ec-62396739a1da.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E3_side_jeans_0.png",
+        "bytes": 974059,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E4_combo_tee_khaki",
+      "group": "E4",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "tee",
+        "khaki"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_tee.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_khaki.jpg"
+      ],
+      "prompt_key": "E4_combo",
+      "prompt": "Replace only the upper garment worn by the woman in the first reference image with the T-shirt shown in the second reference image, and replace only her trousers with the trousers shown in the third reference image. Preserve each garment's original cut, neckline, sleeve length, length, color, print and fabric. The two garments should fit naturally together. Do not add shoes, accessories or other garments. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the upper garment worn by the woman in the first reference image with the T-shirt shown in the second reference image, and replace only her trousers with the trousers shown in the third reference image. Preserve each garment's original cut, neckline, sleeve length, length, color, print and fabric. The two garments should fit naturally together. Do not add shoes, accessories or other garments. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_tee.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_khaki.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "566b3a2c-cb29-4820-a895-6816ee41ce92",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 9,
+      "total_elapsed_s": 39.25,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/18f5c474-a753-47da-8f46-a938c369aee0.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E4_combo_tee_khaki_0.png",
+        "bytes": 1075776,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E4_dress_floral",
+      "group": "E4",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "dress_floral"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_dress_floral.jpg"
+      ],
+      "prompt_key": "E4_dress",
+      "prompt": "Replace only the clothing worn by the woman in the first reference image with the dress shown in the second reference image. Preserve the dress's original cut, neckline, strap width, skirt length, color, floral pattern and fabric. Preserve modesty and do not add jewelry, shoes or accessories. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the clothing worn by the woman in the first reference image with the dress shown in the second reference image. Preserve the dress's original cut, neckline, strap width, skirt length, color, floral pattern and fabric. Preserve modesty and do not add jewelry, shoes or accessories. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_dress_floral.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "72e01d37-bc47-4842-9df8-019494010fe4",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 6,
+      "total_elapsed_s": 25.27,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/f5d0f9b6-833e-4708-ad52-9e7b2ffb3db9.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E4_dress_floral_0.png",
+        "bytes": 1153384,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E4_pants_khaki",
+      "group": "E4",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "khaki"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_khaki.jpg"
+      ],
+      "prompt_key": "E4_pants",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the trousers shown in the second reference image. Preserve the trousers' original cut, fit, length, color, waistband and fabric. Keep the original white T-shirt unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the trousers shown in the second reference image. Preserve the trousers' original cut, fit, length, color, waistband and fabric. Keep the original white T-shirt unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_khaki.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "9a6bbe20-5fae-41d8-ada4-c08587317447",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 9,
+      "total_elapsed_s": 39.48,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/7d0634a9-4efb-483b-9f49-1e167203619e.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E4_pants_khaki_0.png",
+        "bytes": 1037370,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E4_top_tee",
+      "group": "E4",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "tee"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_tee.jpg"
+      ],
+      "prompt_key": "E4_top",
+      "prompt": "Replace only the upper garment worn by the woman in the first reference image with the T-shirt shown in the second reference image. Preserve the T-shirt's original cut, neckline, sleeve length, color, print and fabric. Keep her jeans and all lower-body clothing unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the upper garment worn by the woman in the first reference image with the T-shirt shown in the second reference image. Preserve the T-shirt's original cut, neckline, sleeve length, color, print and fabric. Keep her jeans and all lower-body clothing unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_tee.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "5c11dbe9-dbd7-40b5-8eb8-a2bd08dc0454",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.15,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/e9fb806d-a183-4809-8b06-ffb2cee6f05a.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E4_top_tee_0.png",
+        "bytes": 975357,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E5_real_dress",
+      "group": "E5",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "real_dress"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_real_dress.jpg"
+      ],
+      "prompt_key": "E5_real_dress",
+      "prompt": "Replace only the clothing worn by the woman in the first reference image with the black sequined slip dress worn by the mannequin in the second reference image. Ignore the mannequin, red background, necklace, earrings and decorative props; do not copy them. Preserve the dress's original cut, thin straps, neckline, length, black color, sequin texture and fabric. Do not add jewelry, shoes or accessories. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the clothing worn by the woman in the first reference image with the black sequined slip dress worn by the mannequin in the second reference image. Ignore the mannequin, red background, necklace, earrings and decorative props; do not copy them. Preserve the dress's original cut, thin straps, neckline, length, black color, sequin texture and fabric. Do not add jewelry, shoes or accessories. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_real_dress.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "33182b8b-8c1e-471b-9d43-bfabd37b846d",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 7,
+      "total_elapsed_s": 30.67,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/f34791db-4337-4cf2-8221-41be5c41cb08.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E5_real_dress_0.png",
+        "bytes": 1267276,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E5_sweater",
+      "group": "E5",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "sweater"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_sweater.jpg"
+      ],
+      "prompt_key": "E5_sweater",
+      "prompt": "Replace only the upper garment worn by the woman in the first reference image with the grey knitted sweater shown in the second reference image. Preserve the sweater's original cut, crew neckline, long sleeve length, ribbed hem, color, knit texture and fabric. Do not add any shirt underneath. Keep her jeans unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the upper garment worn by the woman in the first reference image with the grey knitted sweater shown in the second reference image. Preserve the sweater's original cut, crew neckline, long sleeve length, ribbed hem, color, knit texture and fabric. Do not add any shirt underneath. Keep her jeans unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_sweater.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "eedd6b0e-c055-4980-9939-c57b78f8ef25",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.7,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/605005ad-a9b3-4d93-8327-95133d9dc6ee.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E5_sweater_0.png",
+        "bytes": 1047138,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E6_repeat1",
+      "group": "E6",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "98673c58-fd4f-487e-a0c3-3fc07d6e037c",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.47,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/19a6183c-b505-45cc-943f-9589a538bd0f.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E6_repeat1_0.png",
+        "bytes": 1186367,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E6_repeat2",
+      "group": "E6",
+      "model_id": "nano-banana-2.1",
+      "model": "gemini",
+      "task_type": "nano-banana-2.1",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "resolution": "1K"
+      },
+      "task_id": "6cea5c4f-1898-4ebc-ae48-e4d2a32e2ae5",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 6,
+      "total_elapsed_s": 28.16,
+      "actual_cost_usd": 0.03,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 300000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/76e4b312-4fa9-4d8d-bc22-69a678570411.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/nano-banana-2.1/E6_repeat2_0.png",
+        "bytes": 1162015,
+        "format": "PNG",
+        "size": [
+          843,
+          1264
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E1_apple_jeans",
+      "group": "E1",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "apple_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_apple_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E1",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_apple_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "c0a4f521-c79e-4ef8-aec8-8cf984dd1b5a",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 9,
+      "total_elapsed_s": 40.22,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/e1077e41-5b2a-4a00-a89a-ef8229712271.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E1_apple_jeans_0.png",
+        "bytes": 1806305,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E1_hourglass_jeans",
+      "group": "E1",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "hourglass_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_hourglass_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E1",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_hourglass_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "68e58f7d-a3aa-4800-865e-48dbbb9415e4",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 7,
+      "total_elapsed_s": 30.47,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/f6de2552-6a84-4cda-9ace-b93bc0879852.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E1_hourglass_jeans_0.png",
+        "bytes": 1549523,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E1_inverted_jeans",
+      "group": "E1",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "inverted_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_inverted_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E1",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_inverted_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "b6ebd785-5c22-4408-bfde-217ebd8c82f2",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.65,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/89104389-f1c7-4ae9-8a74-00ffe690ae28.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E1_inverted_jeans_0.png",
+        "bytes": 1877899,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E1_pear_jeans",
+      "group": "E1",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "pear_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_pear_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E1",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_pear_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "2507d17c-925b-4d27-84d3-d7adf2a54ccd",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 7,
+      "total_elapsed_s": 30.13,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/388b06bf-bb0e-44ba-a9e9-b5bd185c4338.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E1_pear_jeans_0.png",
+        "bytes": 1633925,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E1_rectangle_jeans",
+      "group": "E1",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "rectangle_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_rectangle_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E1",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_rectangle_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "864ce25d-49ba-4925-afa5-ef1e2733dfeb",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 7,
+      "total_elapsed_s": 30.16,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/492c7ba8-784a-4523-ae19-6189633dfb49.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E1_rectangle_jeans_0.png",
+        "bytes": 1790288,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E2_base_jeans",
+      "group": "E2",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "df7cb77d-a8fe-45b8-af1e-c08a2e09fb74",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 35.72,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/d0530f45-970d-48fe-8ca9-8626c9824c21.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E2_base_jeans_0.png",
+        "bytes": 1398063,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E2_bust_up_jeans",
+      "group": "E2",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "bust_up_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_bust_up_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_bust_up_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "b62ef7f0-9f10-4163-8240-5b2dbe76604e",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 9,
+      "total_elapsed_s": 39.35,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/50f09987-5af8-41c8-9319-c1481dd6a28b.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E2_bust_up_jeans_0.png",
+        "bytes": 1657067,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E2_hip_up_jeans",
+      "group": "E2",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "hip_up_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_hip_up_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_hip_up_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "32778b46-44f5-4a19-bf57-94f3f10c6cbb",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.83,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 700,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/73008e60-b7b3-41ff-993c-44b7429a5f5c.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E2_hip_up_jeans_0.png",
+        "bytes": 1600654,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E2_waist_up_jeans",
+      "group": "E2",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "waist_up_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_waist_up_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_waist_up_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "d8c3f890-d008-49bf-91f7-cf11730b0555",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 9,
+      "total_elapsed_s": 39.28,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/8c70721f-8420-4e47-a10c-5ddcd02806f6.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E2_waist_up_jeans_0.png",
+        "bytes": 1654506,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E3_back_jeans",
+      "group": "E3",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_back",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_back.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E3",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_back.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "497dd1bd-2fb8-43ae-8233-f3fede6721d2",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.82,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/3ddbd4c5-6fbd-4def-a951-cd2f9e8fb867.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E3_back_jeans_0.png",
+        "bytes": 1499724,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E3_front_jeans",
+      "group": "E3",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E3",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "29314ab2-6778-41ff-89be-4cfc9a493ada",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 7,
+      "total_elapsed_s": 30.86,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/784b43fb-faa0-4086-a15c-bdfa9b4038d5.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E3_front_jeans_0.png",
+        "bytes": 1736327,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E3_side_jeans",
+      "group": "E3",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_side",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_side.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E3",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Keep the same camera view as the first image (front view, side view, or back view exactly as shown) and do not rotate or mirror the body. Preserve the garment's original cut, fit, length, color, pattern and fabric. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_side.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "b44ecfed-fee7-480f-ade3-102e55162ee2",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.8,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/1043381c-f6bf-4f1a-a760-83419c54ab2e.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E3_side_jeans_0.png",
+        "bytes": 1331158,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E4_combo_tee_khaki",
+      "group": "E4",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "tee",
+        "khaki"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_tee.jpg",
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_khaki.jpg"
+      ],
+      "prompt_key": "E4_combo",
+      "prompt": "Replace only the upper garment worn by the woman in the first reference image with the T-shirt shown in the second reference image, and replace only her trousers with the trousers shown in the third reference image. Preserve each garment's original cut, neckline, sleeve length, length, color, print and fabric. The two garments should fit naturally together. Do not add shoes, accessories or other garments. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the upper garment worn by the woman in the first reference image with the T-shirt shown in the second reference image, and replace only her trousers with the trousers shown in the third reference image. Preserve each garment's original cut, neckline, sleeve length, length, color, print and fabric. The two garments should fit naturally together. Do not add shoes, accessories or other garments. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_tee.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_khaki.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "13018aac-8f7e-4336-8b30-5c8be49237d3",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 9,
+      "total_elapsed_s": 39.59,
+      "actual_cost_usd": 0.074,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 740000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/f307d38b-19fc-4917-9a1a-fd18377a6105.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E4_combo_tee_khaki_0.png",
+        "bytes": 1573800,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E4_dress_floral",
+      "group": "E4",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "dress_floral"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_dress_floral.jpg"
+      ],
+      "prompt_key": "E4_dress",
+      "prompt": "Replace only the clothing worn by the woman in the first reference image with the dress shown in the second reference image. Preserve the dress's original cut, neckline, strap width, skirt length, color, floral pattern and fabric. Preserve modesty and do not add jewelry, shoes or accessories. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the clothing worn by the woman in the first reference image with the dress shown in the second reference image. Preserve the dress's original cut, neckline, strap width, skirt length, color, floral pattern and fabric. Preserve modesty and do not add jewelry, shoes or accessories. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_dress_floral.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "8a67b070-e986-4d7e-a25f-d2f754d91388",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.62,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/f97d92b0-a7e4-4352-86de-1f5e06a68a92.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E4_dress_floral_0.png",
+        "bytes": 1549206,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E4_pants_khaki",
+      "group": "E4",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "khaki"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_khaki.jpg"
+      ],
+      "prompt_key": "E4_pants",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the trousers shown in the second reference image. Preserve the trousers' original cut, fit, length, color, waistband and fabric. Keep the original white T-shirt unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the trousers shown in the second reference image. Preserve the trousers' original cut, fit, length, color, waistband and fabric. Keep the original white T-shirt unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_khaki.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "32f289b8-efe5-4e4c-bab0-a35fe2e87c14",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.8,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/343c9792-a83c-4045-a483-83880b19d5dc.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E4_pants_khaki_0.png",
+        "bytes": 1478065,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E4_top_tee",
+      "group": "E4",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "tee"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_tee.jpg"
+      ],
+      "prompt_key": "E4_top",
+      "prompt": "Replace only the upper garment worn by the woman in the first reference image with the T-shirt shown in the second reference image. Preserve the T-shirt's original cut, neckline, sleeve length, color, print and fabric. Keep her jeans and all lower-body clothing unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the upper garment worn by the woman in the first reference image with the T-shirt shown in the second reference image. Preserve the T-shirt's original cut, neckline, sleeve length, color, print and fabric. Keep her jeans and all lower-body clothing unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_tee.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "9eb4166f-d85e-445d-b343-ed5e96fd74a9",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 7,
+      "total_elapsed_s": 30.29,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/0a99fe2a-d38c-4256-a5b1-8f22ef871cef.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E4_top_tee_0.png",
+        "bytes": 1266352,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E5_real_dress",
+      "group": "E5",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "real_dress"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_real_dress.jpg"
+      ],
+      "prompt_key": "E5_real_dress",
+      "prompt": "Replace only the clothing worn by the woman in the first reference image with the black sequined slip dress worn by the mannequin in the second reference image. Ignore the mannequin, red background, necklace, earrings and decorative props; do not copy them. Preserve the dress's original cut, thin straps, neckline, length, black color, sequin texture and fabric. Do not add jewelry, shoes or accessories. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the clothing worn by the woman in the first reference image with the black sequined slip dress worn by the mannequin in the second reference image. Ignore the mannequin, red background, necklace, earrings and decorative props; do not copy them. Preserve the dress's original cut, thin straps, neckline, length, black color, sequin texture and fabric. Do not add jewelry, shoes or accessories. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_real_dress.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "62224cd3-b261-406e-a666-e6eb8e0e57d6",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.91,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 700,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/5f687e96-7b6c-4882-88a3-0565cebc74c5.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E5_real_dress_0.png",
+        "bytes": 1508707,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E5_sweater",
+      "group": "E5",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "sweater"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_sweater.jpg"
+      ],
+      "prompt_key": "E5_sweater",
+      "prompt": "Replace only the upper garment worn by the woman in the first reference image with the grey knitted sweater shown in the second reference image. Preserve the sweater's original cut, crew neckline, long sleeve length, ribbed hem, color, knit texture and fabric. Do not add any shirt underneath. Keep her jeans unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the upper garment worn by the woman in the first reference image with the grey knitted sweater shown in the second reference image. Preserve the sweater's original cut, crew neckline, long sleeve length, ribbed hem, color, knit texture and fabric. Do not add any shirt underneath. Keep her jeans unchanged. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_sweater.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "6e83a1e9-054f-4585-9b13-d6cc47a67346",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 7,
+      "total_elapsed_s": 30.63,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/e774ea7f-254f-46a0-a01c-fc36e04ba425.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E5_sweater_0.png",
+        "bytes": 1643100,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E6_repeat1",
+      "group": "E6",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "015d1aec-7965-45e5-84ea-8215d2f2cf0f",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 8,
+      "total_elapsed_s": 34.64,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/352f5265-7085-4ca5-badc-bcfd66b19a20.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E6_repeat1_0.png",
+        "bytes": 1671536,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    },
+    {
+      "id": "E6_repeat2",
+      "group": "E6",
+      "model_id": "seedream-5-pro",
+      "model": "seedream",
+      "task_type": "seedream-5-pro",
+      "person_key": "base_front",
+      "person_url": "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+      "garment_keys": [
+        "jeans"
+      ],
+      "garment_urls": [
+        "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+      ],
+      "prompt_key": "E2",
+      "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+      "input_params": {
+        "prompt": "Replace only the trousers worn by the woman in the first reference image with the jeans shown in the second reference image. Preserve the exact original body silhouette and body proportions, including the bust, waist, hip and leg contours visible in the first image. Preserve the garment's original cut, fit, length, color, pattern and fabric. Do not turn skinny jeans into straight-leg jeans. Keep the original white T-shirt unchanged. The jeans should fit naturally with realistic denim texture and folds. Preserve the exact original body silhouette and body proportions. Do not beautify or standardize the body shape. Preserve her original face, hairstyle, height proportions, pose, camera angle and viewing direction, and background. Edit only the requested garment region. Keep all unrelated clothing unchanged. Do not add shoes, accessories or other garments.",
+        "image_urls": [
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/person_base_front.jpg",
+          "https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/garment_jeans.jpg"
+        ],
+        "output_format": "png",
+        "size": "1K",
+        "aspect_ratio": "2:3"
+      },
+      "task_id": "63c72bb9-3330-4658-af09-7f1903cf1871",
+      "create_http_status": 200,
+      "create_code": 200,
+      "create_message": "success",
+      "final_status": "completed",
+      "poll_count": 7,
+      "total_elapsed_s": 29.8,
+      "actual_cost_usd": 0.071,
+      "cost_delta_credits": 0,
+      "usage_meta": {
+        "type": "point",
+        "frozen": 0,
+        "consume": 710000
+      },
+      "output_urls": [
+        "https://img.theapi.app/ephemeral/fc83c898-0f03-405d-9695-cbb92c59d7e0.png"
+      ],
+      "image": {
+        "path": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/seedream-5-pro/E6_repeat2_0.png",
+        "bytes": 1726132,
+        "format": "PNG",
+        "size": [
+          832,
+          1248
+        ],
+        "content_type": "image/png"
+      }
+    }
+  ]
+}

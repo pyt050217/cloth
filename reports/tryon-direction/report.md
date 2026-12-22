@@ -910,3 +910,248 @@ E2 独立变化使用同一基准人体的 v9 资产（固定脸、姿态、灯�
 5. **阿里云 Aidge AiTryOn**：30 张免费额度已用完，本轮未调用；同输入对照仍自然，但有身材平均化与视角翻转历史问题。
 
 下一步（需用户批准后执行，本轮不自动继续）：对 nano-banana-2.1 与 seedream-5-pro（显式 2:3）做多身材/多视角/真实衣物/重复稳定性对照；若继续测 gemini-2.5-flash-image，需另行授权一次带显式 `aspect_ratio` 的调用。
+
+## 13. 个性化身材保真与多图参考虚拟试穿正式对照实验（2026-12-22）
+
+目标：第一轮（第 12 节）后只保留 nano-banana-2.1 与 seedream-5-pro 做正式视觉对照，确定最终采用的云端虚拟试穿模型；核心需求是保留 Anny + Rocketbox 个性化人体参数，而不是生成漂亮的标准模特。阿里云 Aidge 上一轮 30 张真实结果保留为基准，本轮未调用阿里云；Kling、Qwen、Gemini-2.5-flash-image 及其他候选模型全部暂停，不再调研新模型。预算 $2.20、每模型最多 20 张、总任务最多 40 次；禁止自动重试、自动充值、购买会员或调用其他付费模型。本轮 40/40 成功，实际费用 **$2.023**，余额 $5.374 → **$3.351**。工作区 `~/workspace/ai-wardrobe/research/v12-piapi-tryon/`。
+
+### 13.1 结论先行
+
+| 验收项（按优先级） | Nano Banana 2.1 | Seedream 5 Pro | 说明 |
+|---|---|---|---|
+| 1. 身材保真 | ⚠️ 中等偏弱：胸/肩相对宽度有一定保留（倒三角最宽、梨型臀最宽），但腰/胸差异被压缩；E2 单项变化几乎不可辨；倒三角窄臀被改宽 | ⚠️ 中等偏弱：梨型臀宽、倒三角肩胸略明显，但差异被压缩；E2 胸围/腰围变化未清晰保留，倒三角窄臀同样被改宽 | 13.3、13.4、13.10；二维轮廓为辅助证据，非真实三围测量 |
+| 2. 服装贴合与版型保真 | ✅ 较好：T恤、卡其裤、印花裙、针织衫、黑色亮片裙自然；版型/领口/袖长/裙长/印花/材质基本保留；组合搭配上衣长度正常 | ⚠️ 多数较好但有明显失败：`E4_combo_tee_khaki` 把参考 T 恤改成露腰短上衣（改变衣长、增加露肤） | 13.6、13.7 |
+| 3. 人脸和发型一致性 | ✅ 基本保持同一人，轻微柔化；案例间发际/表情轻微随机变化 | ✅ 基本保持同一人；部分脸型略变宽/柔化，E6 重复间脸部/表情差异更明显 | 13.9 |
+| 4. 视角一致性 | ✅ E1–E5 全部保持输入视角；E3 正/侧/背全部正确无翻转 | ✅ 同样全部正确无翻转 | 13.5 |
+| 5. 产品展示可用性 | ✅ 40/40 干净、无畸形、无异常裸露、无多余鞋/配饰 | ✅ 多数达标；组合搭配露腰短上衣不适合作为版型保真结果 | 13.9 |
+| 6. 费用与速度 | ✅ $0.03/张；平均 35.14 s（25.27–53.68 s）；20 张 $0.600 | ⚠️ $0.071/张（双参考图），三参考图组合 $0.074；平均 34.23 s（29.80–40.22 s）；20 张 $1.423 | Nano Banana 便宜约 58%，速度相近 |
+| E6 重复稳定性 | ✅ 平均绝对像素差 2.63/255，肉眼几乎一致 | ❌ 8.88/255，牛仔裤腿宽/褶皱/裤长肉眼可见漂移 | 13.8 |
+| 失败任务 | 0/20 | 0/20 | 40 次全部 completed |
+| **最终推荐** | **推荐 Nano Banana 2.1 作为最终采用的云端虚拟试穿模型**；Seedream 5 Pro 作为次选/备用。两个模型都未达到精确三围保真目标，需用户看图验收并保留“视觉参考、非尺码预测”边界 | | |
+
+E1/E2 初级暂停规则执行说明：E1/E2 中两个模型都压缩了身材差异（E2 胸/腰不可辨、倒三角窄臀未保留），但没有出现所有身材输出完全相同的标准模特，也没有严重人体结构/服装错误，因此未触发暂停条件，继续完成 E3–E6。
+
+### 13.2 实验设置与输入
+
+- 人物：v9 Anny + Rocketbox 离线渲染，480×720（`body_*_front.webp`、`body_base_side.webp`、`body_base_back.webp`）。
+- 服装：仓库已有 Wikimedia Commons 测试图（`tee-drop.jpg`、`jeans.jpg`、`dress-floral.jpg`、`pants-khaki.jpg`、`sweater.jpg`、`dress.jpg`），许可见 `project/frontend/public/tryon-test/ATTRIBUTION.md`。
+- 全部转为 baseline RGB JPEG（quality=95、4:4:4，尺寸/构图/身材/款式/颜色不变），发布到 `https://ai-wardrobe.app.medscu.cn/tryon-test/piapi/r2/`（提交 `60eff1f`，部署 v28），17/17 URL 验证 200 / image/jpeg / 无重定向 Cookie / SHA256 一致 / 可解码。`person_base_front.jpg`、`garment_jeans.jpg` 与第 12 节 JPEG 字节一致。
+
+**输入人体实际测量参数（clad-body 0.6.1 重新测量，模型内测量值，体重为估算）**
+
+| 模特 | 输入 JPEG | 身高 cm | 估算体重 kg | BMI | 胸围 cm | 腰围 cm | 臀围 cm | 肩宽 cm |
+|---|---|---|---|---|---|---|---|---|
+| 苹果型（apple） | `apple_front` | 165.4 | 65.2 | 22.1 | 96.1 | 85.7 | 94.8 | 38.8 |
+| 梨型（pear） | `pear_front` | 165.4 | 61.0 | 20.2 | 84.2 | 71.9 | 102.4 | 38.8 |
+| 沙漏型（hourglass） | `hourglass_front` | 165.4 | 61.5 | 20.1 | 93.2 | 67.1 | 97.7 | 38.8 |
+| 矩形（rectangle） | `rectangle_front` | 165.4 | 59.6 | 19.8 | 88.1 | 73.6 | 90.1 | 38.8 |
+| 倒三角型（inverted） | `inverted_front` | 165.4 | 62.4 | 20.8 | 97.3 | 76.4 | 85.9 | 41.2 |
+| E2 基准 | `base_front` | 165.4 | 59.8 | 20.0 | 88.1 | 76.5 | 88.2 | 38.8 |
+| E2 胸围 +0.6 | `bust_up_front` | 165.4 | 63.0 | 21.0 | 98.6 | 76.5 | 88.2 | 38.8 |
+| E2 腰围 +0.6 | `waist_up_front` | 165.4 | 60.9 | 20.6 | 88.3 | 82.5 | 88.2 | 38.8 |
+| E2 臀围 +0.6 | `hip_up_front` | 165.4 | 62.1 | 20.7 | 88.1 | 76.7 | 99.5 | 38.8 |
+
+**模型参数**：Nano Banana 2.1：`model=gemini`、`task_type=nano-banana-2.1`、`image_urls=[人物,服装..]`、`output_format=png`、`resolution=1K`（不传 aspect_ratio，跟随 2:3）。Seedream 5 Pro：`model=seedream`、`task_type=seedream-5-pro`、`image_urls` 同上、`output_format=png`、`size=1K`、**显式 `aspect_ratio=2:3`**。两模型同一案例提示词语义一致，在上一轮基础上加入保留原始身材轮廓/比例、不要美化或标准化身材、保留服装版型/长度/颜色/图案/面料、不要改视角、只编辑目标服装区域、不要添加鞋/配饰/其他服装等要求；完整逐案例提示词见 `piapi_round2_summary.json`。
+
+### 13.3 E1：五种身材对照（5 张/模型）
+
+横向对照图：`img/cloud/s13_e1_row_inputs.webp`、`s13_e1_row_nano.webp`、`s13_e1_row_seedream.webp`。
+
+逐案例并排对照（原始人物 | 原始服装 | 阿里云已有结果或占位 | Nano Banana | Seedream）：
+- `E1_apple_jeans`（苹果型）：`img/cloud/s13_E1_apple_jeans_compare.webp`
+- `E1_pear_jeans`（梨型）：`img/cloud/s13_E1_pear_jeans_compare.webp`
+- `E1_hourglass_jeans`（沙漏型）：`img/cloud/s13_E1_hourglass_jeans_compare.webp`
+- `E1_rectangle_jeans`（矩形）：`img/cloud/s13_E1_rectangle_jeans_compare.webp`
+- `E1_inverted_jeans`（倒三角型）：`img/cloud/s13_E1_inverted_jeans_compare.webp`
+
+观察：大方向（苹果腰腹较丰满、梨型臀宽、倒三角肩胸宽）有一定保留，但幅度被压缩，直筒牛仔裤遮盖臀腿；倒三角窄臀在两个模型中都被改为宽臀（方向错误）。没有完全统一的标准模特输出，但也未精确保留五种身材差异。
+
+### 13.4 E2：三围独立控制（4 张/模型）
+
+横向图：`s13_e2_row_inputs.webp`、`s13_e2_row_nano.webp`、`s13_e2_row_seedream.webp`。
+
+- `E2_base_jeans`（基准）：`img/cloud/s13_E2_base_jeans_compare.webp`
+- `E2_bust_up_jeans`（胸围+）：`img/cloud/s13_E2_bust_up_jeans_compare.webp`
+- `E2_waist_up_jeans`（腰围+）：`img/cloud/s13_E2_waist_up_jeans_compare.webp`
+- `E2_hip_up_jeans`（臀围+）：`img/cloud/s13_E2_hip_up_jeans_compare.webp`
+
+观察：胸围 +10.5 cm、腰围 +6.0 cm 的输出变化在正面上几乎不可辨；臀围 +11.3 cm 方向正确但幅度压缩。两个模型都没有稳定保留胸/腰/臀独立变化。
+
+### 13.5 E3：三视角（3 张/模型）
+
+横向图：`s13_e3_row_inputs.webp`、`s13_e3_row_nano.webp`、`s13_e3_row_seedream.webp`。
+
+- `E3_front_jeans`（正面）：`img/cloud/s13_E3_front_jeans_compare.webp`
+- `E3_side_jeans`（侧面）：`img/cloud/s13_E3_side_jeans_compare.webp`
+- `E3_back_jeans`（背面）：`img/cloud/s13_E3_back_jeans_compare.webp`
+
+观察：正/侧/背全部正确无翻转、无镜像；身份/发型/服装一致。Nano Banana 背面输出 896×1200（其余 843×1264）；背面后袋为模型推断生成（参考平铺图只见正面）。
+
+### 13.6 E4：服装类别（4 张/模型）
+
+- `E4_top_tee`（上衣 T恤）：`img/cloud/s13_E4_top_tee_compare.webp`
+- `E4_pants_khaki`（裤子 卡其裤）：`img/cloud/s13_E4_pants_khaki_compare.webp`
+- `E4_dress_floral`（连衣裙 印花裙）：`img/cloud/s13_E4_dress_floral_compare.webp`
+- `E4_combo_tee_khaki`（上衣+裤子 组合）：`img/cloud/s13_E4_combo_tee_khaki_compare.webp`
+
+观察：T恤/卡其裤/印花裙单件两模型均自然；组合搭配两模型都能同时换两件，但 Seedream 把 T 恤改成露腰短上衣（改变衣长、露出腹部），属于服装保真失败；Nano Banana 上衣长度正常（仅下摆略塞入裤腰）。
+
+### 13.7 E5：真实衣橱照片（2 张/模型）
+
+- `E5_sweater`（真实照片 折叠针织衫）：`img/cloud/s13_E5_sweater_compare.webp`
+- `E5_real_dress`（真实照片 黑色亮片裙）：`img/cloud/s13_E5_real_dress_compare.webp`
+
+观察：折叠针织衫（木地板）、红背景人台黑色亮片裙两个模型均自然提取并去除背景/人台/首饰，未添加鞋或配饰。均为合法 Wikimedia Commons 测试资产，非用户隐私照片。
+
+### 13.8 E6：生成稳定性（2 次独立重复）
+
+横向图：`s13_e6_row.webp`。
+
+| 模型 | repeat1 vs repeat2 平均绝对像素差 | 与 E2_base_jeans 同输入对照 | 肉眼观察 |
+|---|---|---|---|
+| Nano Banana 2.1 | **2.63/255** | base–rep1 2.62；base–rep2 2.74 | 身材/脸/发型/服装几乎一致，仅褶皱细微变化 |
+| Seedream 5 Pro | **8.88/255** | base–rep1 6.66；base–rep2 7.13 | 牛仔裤腿宽/裤长/版型明显漂移，人物腿部/脸型略变 |
+
+### 13.9 全量结构化评价表（40 张真实输出）
+
+| 模型 / 案例 | 身材差异/轮廓方向 | 服装版型/颜色/纹理/印花 | 人脸与发型 | 视角 | 问题与备注 | 耗时 | 费用 | 输出尺寸 |
+|---|---|---|---|---|---|---|---|---|
+| Nano Banana 2.1 `E1_apple_jeans` | 输出较输入略收窄，但腰腹仍为五图中较丰满者；直筒牛仔裤遮住臀腿 | 替换为直筒中蓝牛仔裤（非输入紧身版型），腰头门襟口袋缝线保留 | 脸部/发型保留，略微柔化 | 正面 | 裤型由紧身变直筒（来自参考图版型），腰围略减 | 35.7 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E1_pear_jeans` | 梨型臀宽保留（五图中臀最宽），腰部收窄；整体较输入更接近平均 | 直筒牛仔裤，纹理自然 | 保留 | 正面 | 输入紧身变直筒；差异被压缩 | 30.43 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E1_hourglass_jeans` | 腰最细、臀宽保留较好；但与 pear/rectangle 差异不大 | 直筒牛仔裤，有零星浅色斑点瑕疵 | 保留 | 正面 | 宽松裤装掩盖沙漏腰臀曲线 | 43.7 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E1_rectangle_jeans` | 矩形腰臀差保留（腰相对宽、臀中等） | 直筒牛仔裤 | 保留 | 正面 | 差异幅度小于输入 | 34.75 s | $0.030 | 846x1264 |
+| Nano Banana 2.1 `E1_inverted_jeans` | 倒三角肩宽/胸围保留（五图中肩/胸最宽），但输入窄臀被改为较宽臀 | 直筒牛仔裤 | 保留 | 正面 | 窄臀特征未被保留（输出臀围反而增大） | 34.77 s | $0.030 | 846x1264 |
+| Nano Banana 2.1 `E2_base_jeans` | 基准身材，接近输入 | 输出直筒牛仔裤，较输入紧身裤变宽 | 保留 | 正面 | 裤型改直筒 | 53.68 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E2_bust_up_jeans` | 胸围增大方向未清晰保留（与基准几乎不可区分） | 直筒牛仔裤 | 保留 | 正面 | 胸围+10.5cm未体现 | 34.73 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E2_waist_up_jeans` | 腰围增大方向未清晰保留（腰线仍收紧） | 直筒牛仔裤 | 保留 | 正面 | 腰围+6cm未体现 | 34.65 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E2_hip_up_jeans` | 臀围略增可辨（输出臀宽略大于基准），方向正确但幅度被压缩 | 直筒牛仔裤 | 保留 | 正面 | 幅度被压缩 | 29.92 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E3_front_jeans` | 与 E2_base 接近；正面保留 | 直筒牛仔裤；正面视图 | 保留 | 正面（正确） | 裤型变直筒 | 39.25 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E3_side_jeans` | 侧面轮廓保留，身材纤细 | 侧面牛仔裤，裤长/直筒自然 | 侧脸/马尾保留 | 侧面（正确） | 裤型由紧身变直筒 | 34.6 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E3_back_jeans` | 背面轮廓保留 | 背面牛仔裤合理，后袋为模型自行生成（参考平铺图只见正面）；画幅 896×1200 与其他输出不同 | 背面发型/马尾保留 | 背面（正确） | 后袋细节为生成，画幅略不同 | 30.38 s | $0.030 | 896x1200 |
+| Nano Banana 2.1 `E4_top_tee` | 身材/裤装不变 | 白色印花T恤替换成功，领口/袖长/胸前印花与袖侧印花保留；棉质自然 | 保留 | 正面 | 无严重问题；T恤略宽松 | 34.15 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E4_pants_khaki` | 身材保留 | 卡其阔腿工装裤，褶、腰袢、侧袋、棕色布料保留好 | 保留 | 正面 | 无严重问题 | 39.48 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E4_dress_floral` | 身材保留 | 无袖印花连衣裙，彩色圆点/菱形印花、粉色腰带、膝下裙长保留；鞋子无（赤脚） | 保留 | 正面 | 无明显异常 | 25.27 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E4_combo_tee_khaki` | 身材保留 | 印花T恤+卡其阔腿裤同时替换成功，裤型细节保留 | 保留 | 正面 | T恤下摆略短/塞入裤腰，上衣长度略变 | 39.25 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E5_sweater` | 身材保留 | 灰色针织毛衣从折叠木地板照片中成功还原为穿着状态，圆领、长袖、罗纹下摆、针织纹理自然 | 保留 | 正面 | 无严重问题 | 34.7 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E5_real_dress` | 身材保留 | 黑色亮片吊带短裙从红背景人台照片中提取成功，吊带、亮片质感保留；未复制项链、耳环或红背景 | 保留 | 正面 | 无明显问题 | 30.67 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E6_repeat1` | 与 E2_base 同输入，结果接近 | 直筒牛仔裤，褶皱细微不同 | 保留 | 正面 | 随机轻微差异（与 repeat2 平均像素差 2.63/255） | 34.47 s | $0.030 | 843x1264 |
+| Nano Banana 2.1 `E6_repeat2` | 与 repeat1 身材一致 | 牛仔裤褶皱/纹理略有变化 | 保留 | 正面 | 随机轻微差异 | 28.16 s | $0.030 | 843x1264 |
+| Seedream 5 Pro `E1_apple_jeans` | 较输入略收窄，仍为五图中腰腹较丰满者 | 直筒偏宽牛仔裤，膝下更松 | 保留 | 正面 | 裤型由紧身变直筒宽松 | 40.22 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E1_pear_jeans` | 臀宽保留（臀围五图最宽），腰较细；梨型特征较明显 | 直筒牛仔裤 | 保留 | 正面 | 输入紧身变直筒，臀腿略放大 | 30.13 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E1_hourglass_jeans` | 腰部收窄、臀中等；五图间差异有限 | 直筒牛仔裤 | 保留 | 正面 | 差异被压缩 | 30.47 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E1_rectangle_jeans` | 腰臀差较小；裤型偏窄直筒 | 直筒牛仔裤 | 保留 | 正面 | 输入差异保留弱 | 30.16 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E1_inverted_jeans` | 肩宽/胸围保留（五图最宽），但输入窄臀被改为较宽臀 | 直筒牛仔裤 | 保留 | 正面 | 窄臀特征未被保留；人物略放大 | 34.65 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E2_base_jeans` | 基准身材 | 直筒牛仔裤（较输入宽松） | 保留 | 正面 | 裤型变直筒 | 35.72 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E2_bust_up_jeans` | 胸围增大仅轻微可辨，与基准差异小 | 直筒牛仔裤 | 保留 | 正面 | 胸围+10.5cm大部分未体现 | 39.35 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E2_waist_up_jeans` | 腰围增大方向未清晰保留 | 直筒牛仔裤 | 保留 | 正面 | 腰围+6cm未体现 | 39.28 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E2_hip_up_jeans` | 臀围略增可辨（输出臀宽大于基准），方向正确但幅度压缩 | 直筒牛仔裤 | 保留 | 正面 | 幅度被压缩 | 34.83 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E3_front_jeans` | 与 E2_base 接近；正面保留 | 直筒牛仔裤 | 保留 | 正面（正确） | 裤型变直筒 | 30.86 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E3_side_jeans` | 侧面轮廓保留 | 侧面牛仔裤自然 | 侧脸/马尾保留 | 侧面（正确） | 裤型变直筒 | 34.8 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E3_back_jeans` | 背面轮廓保留 | 背面牛仔裤自然，后袋为自行生成 | 背面发型保留 | 背面（正确） | 后袋细节生成 | 34.82 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E4_top_tee` | 身材/裤装不变 | 白色印花T恤替换成功，领口/袖长/印花保留，棉质自然 | 保留 | 正面 | 无严重问题 | 30.29 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E4_pants_khaki` | 身材保留 | 卡其阔腿工装裤，褶、腰袢、侧袋保留好 | 保留 | 正面 | 无严重问题 | 34.8 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E4_dress_floral` | 身材保留 | 无袖印花连衣裙，印花/粉色腰带/裙长保留 | 保留 | 正面 | 无明显异常 | 34.62 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E4_combo_tee_khaki` | 身材保留 | 印花T恤+卡其阔腿裤同时替换；但T恤下摆被裁短成露腰短上衣，腹部露出 | 保留 | 正面 | 上衣长度改变（露腰），违背保持服装长度要求 | 39.59 s | $0.074 | 832x1248 |
+| Seedream 5 Pro `E5_sweater` | 身材保留 | 灰色针织毛衣还原自然，圆领长袖罗纹纹理保留 | 保留 | 正面 | 无严重问题 | 30.63 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E5_real_dress` | 身材保留 | 黑色亮片吊带裙提取成功，未复制背景/首饰 | 保留 | 正面 | 无明显问题 | 34.91 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E6_repeat1` | 与 E2_base 同输入 | 直筒牛仔裤 | 保留 | 正面 | 重复稳定性差：与 repeat2 平均像素差 8.88/255，牛仔裤腿宽/版型明显不同 | 34.64 s | $0.071 | 832x1248 |
+| Seedream 5 Pro `E6_repeat2` | 与 repeat1 相比腿部/牛仔裤版型更宽，身材略有漂移 | 牛仔裤版型与褶皱明显变化 | 保留但表情/脸型略变 | 正面 | 随机漂移明显 | 29.8 s | $0.071 | 832x1248 |
+
+40 张均无异常裸露、无凭空鞋/配饰/其他服装。
+
+高清单图（全部 40 张，WebP quality 92）：
+- `E1_apple_jeans`（苹果型）：`img/cloud/s13_full_nano_E1_apple_jeans.webp` · `img/cloud/s13_full_seedream_E1_apple_jeans.webp`
+- `E1_pear_jeans`（梨型）：`img/cloud/s13_full_nano_E1_pear_jeans.webp` · `img/cloud/s13_full_seedream_E1_pear_jeans.webp`
+- `E1_hourglass_jeans`（沙漏型）：`img/cloud/s13_full_nano_E1_hourglass_jeans.webp` · `img/cloud/s13_full_seedream_E1_hourglass_jeans.webp`
+- `E1_rectangle_jeans`（矩形）：`img/cloud/s13_full_nano_E1_rectangle_jeans.webp` · `img/cloud/s13_full_seedream_E1_rectangle_jeans.webp`
+- `E1_inverted_jeans`（倒三角型）：`img/cloud/s13_full_nano_E1_inverted_jeans.webp` · `img/cloud/s13_full_seedream_E1_inverted_jeans.webp`
+- `E2_base_jeans`（基准）：`img/cloud/s13_full_nano_E2_base_jeans.webp` · `img/cloud/s13_full_seedream_E2_base_jeans.webp`
+- `E2_bust_up_jeans`（胸围+）：`img/cloud/s13_full_nano_E2_bust_up_jeans.webp` · `img/cloud/s13_full_seedream_E2_bust_up_jeans.webp`
+- `E2_waist_up_jeans`（腰围+）：`img/cloud/s13_full_nano_E2_waist_up_jeans.webp` · `img/cloud/s13_full_seedream_E2_waist_up_jeans.webp`
+- `E2_hip_up_jeans`（臀围+）：`img/cloud/s13_full_nano_E2_hip_up_jeans.webp` · `img/cloud/s13_full_seedream_E2_hip_up_jeans.webp`
+- `E3_front_jeans`（正面）：`img/cloud/s13_full_nano_E3_front_jeans.webp` · `img/cloud/s13_full_seedream_E3_front_jeans.webp`
+- `E3_side_jeans`（侧面）：`img/cloud/s13_full_nano_E3_side_jeans.webp` · `img/cloud/s13_full_seedream_E3_side_jeans.webp`
+- `E3_back_jeans`（背面）：`img/cloud/s13_full_nano_E3_back_jeans.webp` · `img/cloud/s13_full_seedream_E3_back_jeans.webp`
+- `E4_top_tee`（上衣 T恤）：`img/cloud/s13_full_nano_E4_top_tee.webp` · `img/cloud/s13_full_seedream_E4_top_tee.webp`
+- `E4_pants_khaki`（裤子 卡其裤）：`img/cloud/s13_full_nano_E4_pants_khaki.webp` · `img/cloud/s13_full_seedream_E4_pants_khaki.webp`
+- `E4_dress_floral`（连衣裙 印花裙）：`img/cloud/s13_full_nano_E4_dress_floral.webp` · `img/cloud/s13_full_seedream_E4_dress_floral.webp`
+- `E4_combo_tee_khaki`（上衣+裤子 组合）：`img/cloud/s13_full_nano_E4_combo_tee_khaki.webp` · `img/cloud/s13_full_seedream_E4_combo_tee_khaki.webp`
+- `E5_sweater`（真实照片 折叠针织衫）：`img/cloud/s13_full_nano_E5_sweater.webp` · `img/cloud/s13_full_seedream_E5_sweater.webp`
+- `E5_real_dress`（真实照片 黑色亮片裙）：`img/cloud/s13_full_nano_E5_real_dress.webp` · `img/cloud/s13_full_seedream_E5_real_dress.webp`
+- `E6_repeat1`（重复1）：`img/cloud/s13_full_nano_E6_repeat1.webp` · `img/cloud/s13_full_seedream_E6_repeat1.webp`
+- `E6_repeat2`（重复2）：`img/cloud/s13_full_nano_E6_repeat2.webp` · `img/cloud/s13_full_seedream_E6_repeat2.webp`
+
+### 13.10 归一化二维轮廓测量（辅助证据，不是人体测量）
+
+方法：按行边界中位色估计背景（Manhattan 阈值 35），中心躯干连通区域（含 ±6% 宽度内腿部合并），按全身像素高度归一化；`shirt_chest_width`=0.28–0.36H 最大宽度，`torso_waist_width`=0.38–0.44H 最大宽度，`hip_jeans_width`=0.42–0.56H 蓝色牛仔最大宽度，`thigh_jeans_width`=0.56–0.64H 蓝色牛仔宽度。受上衣宽松度、牛仔裤由紧身变直筒、手臂间距、背景渐变与分割阈值影响误差较大，仅说明二维视觉轮廓是否明显变化，**不得据此宣称真实胸腰臀测量精度或尺码预测能力**。数据在 `piapi_round2_silhouette_measurements.json`。
+
+**E1 五种身材二维轮廓宽度 / 身高**
+
+| 阶段 / 身材 | 上衣胸段宽 / 身高 | 躯干腰段宽 / 身高 | 牛仔臀段宽 / 身高 | 牛仔大腿段宽 / 身高 |
+|---|---|---|---|---|
+| 苹果型 输入 | 0.342 | 0.201 | 0.227 | 0.100 |
+| 苹果型 Nano Banana 2.1 | 0.347 | 0.200 | 0.232 | 0.106 |
+| 苹果型 Seedream 5 Pro | 0.349 | 0.201 | 0.227 | 0.103 |
+| 梨型 输入 | 0.331 | 0.203 | 0.237 | 0.100 |
+| 梨型 Nano Banana 2.1 | 0.334 | 0.204 | 0.236 | 0.100 |
+| 梨型 Seedream 5 Pro | 0.336 | 0.209 | 0.242 | 0.111 |
+| 沙漏型 输入 | 0.331 | 0.194 | 0.231 | 0.100 |
+| 沙漏型 Nano Banana 2.1 | 0.334 | 0.198 | 0.236 | 0.110 |
+| 沙漏型 Seedream 5 Pro | 0.337 | 0.198 | 0.232 | 0.110 |
+| 矩形 输入 | 0.336 | 0.190 | 0.219 | 0.099 |
+| 矩形 Nano Banana 2.1 | 0.335 | 0.189 | 0.224 | 0.104 |
+| 矩形 Seedream 5 Pro | 0.338 | 0.190 | 0.212 | 0.098 |
+| 倒三角型 输入 | 0.339 | 0.187 | 0.215 | 0.099 |
+| 倒三角型 Nano Banana 2.1 | 0.344 | 0.195 | 0.236 | 0.111 |
+| 倒三角型 Seedream 5 Pro | 0.345 | 0.194 | 0.227 | 0.105 |
+
+输入差异示例：梨型臀段 0.237 vs 矩形 0.219、倒三角 0.215；苹果胸段 0.342 vs 梨型 0.331。输出保留部分方向（梨型臀段 0.236/0.242 高于矩形 0.224/0.212，倒三角胸段 0.344/0.345 最宽）但幅度压缩；倒三角臀段 0.215 → 0.236/0.227（方向相反）。
+
+**E2 三围独立变化二维轮廓宽度 / 身高**
+
+| 阶段 / 身材 | 上衣胸段宽 / 身高 | 躯干腰段宽 / 身高 | 牛仔臀段宽 / 身高 | 牛仔大腿段宽 / 身高 |
+|---|---|---|---|---|
+| 基准 输入 | 0.333 | 0.189 | 0.219 | 0.099 |
+| 基准 Nano Banana 2.1 | 0.338 | 0.191 | 0.229 | 0.105 |
+| 基准 Seedream 5 Pro | 0.339 | 0.190 | 0.221 | 0.100 |
+| 胸围 +0.6 输入 | 0.338 | 0.189 | 0.219 | 0.099 |
+| 胸围 +0.6 Nano Banana 2.1 | 0.341 | 0.196 | 0.234 | 0.108 |
+| 胸围 +0.6 Seedream 5 Pro | 0.344 | 0.199 | 0.227 | 0.107 |
+| 腰围 +0.6 输入 | 0.338 | 0.192 | 0.219 | 0.099 |
+| 腰围 +0.6 Nano Banana 2.1 | 0.342 | 0.192 | 0.228 | 0.104 |
+| 腰围 +0.6 Seedream 5 Pro | 0.343 | 0.193 | 0.212 | 0.099 |
+| 臀围 +0.6 输入 | 0.334 | 0.202 | 0.232 | 0.100 |
+| 臀围 +0.6 Nano Banana 2.1 | 0.337 | 0.198 | 0.237 | 0.109 |
+| 臀围 +0.6 Seedream 5 Pro | 0.338 | 0.201 | 0.232 | 0.104 |
+
+输入：胸围+ 胸段 0.338 vs 基准 0.333；腰围+ 腰段 0.192 vs 0.189；臀围+ 0.232 vs 0.219。输出：胸段 ±0.003–0.005（噪声量级）、腰段 ±0.001–0.003、臀段 +0.008（Nano）/ +0.011（Seedream）；仅臀围方向略可辨，胸/腰独立变化未稳定保留。
+
+### 13.11 费用与耗时统计
+
+| 模型 | 提交次数 | 成功 | 失败 | 实际费用 | 耗时 最小 / 平均 / 中位 / 最大 |
+|---|---|---|---|---|---|
+| Nano Banana 2.1（gemini / nano-banana-2.1） | 20 | 20 | 0 | $0.600 | 25.27 / 35.14 / 34.67 / 53.68 s |
+| Seedream 5 Pro（seedream / seedream-5-pro） | 20 | 20 | 0 | $1.423 | 29.80 / 34.23 / 34.72 / 40.22 s |
+| **合计** | 40 | 40 | 0 | **$2.023** | — |
+
+余额：本轮开始 `$5.374`、`available_credits=3080`、`used_credits=700`、`point_remain=8,740,000`、`point_used=1,260,000`；结束 `$3.351`、`available_credits=1680`、`used_credits=2100`、`point_remain=8,510,000`、`point_used=21,490,000`。美元扣减与 `usage.consume` 逐次吻合（300000=$0.03；710000=$0.071；740000=$0.074）；40 次合计 $2.023，与 `point_used` 增量一致。内部 credits 本轮又出现两次 700 变化（Nano `E3_front_jeans` 700→1400；Seedream `E6_repeat1` 1400→2100），原因未解释，继续如实记录，不认定为额外扣款或退款。预算 $2.20 内，40 次调用，无重试/充值/购会员/其他付费模型。
+
+### 13.12 失败案例与异常记录（完整保留）
+
+API 任务 0 次失败（40/40 completed，失败扣费 $0）；以下为输出质量/保真失败或异常：
+
+| 案例 | 模型 | 问题 | 处理 |
+|---|---|---|---|
+| `E4_combo_tee_khaki` | Seedream 5 Pro | 服装版型失败：参考 T 恤被改成露腰短上衣，衣长变短并露出腹部 | 对比图保留，未重试 |
+| `E1_inverted_jeans` | 两模型 | 身材保真失败：输入窄臀（85.9 cm，二维轮廓 0.215）被改成宽臀（0.236 / 0.227） | 对比图与 13.10 表格 |
+| `E2_bust_up_jeans`、`E2_waist_up_jeans` | 两模型 | 三围独立控制失败：胸围 +10.5 cm、腰围 +6.0 cm 变化几乎不可辨 | 13.4 |
+| `E6_repeat1/2` | Seedream 5 Pro | 稳定性异常：同输入两次生成平均像素差 8.88/255，裤腿宽/版型/褶皱漂移 | 两张均保留展示 |
+| E1 五身材 | 两模型 | 差异压缩，直筒牛仔裤遮盖臀腿 | 13.3 |
+| `E3_back_jeans` | Nano Banana 2.1 | 输出 896×1200（其余 843–846×1264）；后袋为模型推断 | 原图保留 |
+| 紧身牛仔裤→直筒牛仔裤 | 两模型 | 以平铺直筒 `jeans.jpg` 为参考的输出均为直筒/略宽松，与人物原紧身裤不同 | 提示词未能保持原裤型，如实记录 |
+
+### 13.13 模型优缺点与最终推荐（待用户最终视觉验收）
+
+- **Nano Banana 2.1**：优点：$0.03/张最低；20/20 成功；服装版型/领口/袖长/裙长/印花/材质和组合搭配保持好；视角 100% 正确；人脸/发型一致；重复稳定（2.63/255）；画面干净无异常裸露/多余鞋配饰。缺点：身材保真中等偏弱（E1 压缩、倒三角窄臀改宽、E2 胸腰独立变化不可辨）；输出直筒裤不保留人物原紧身裤版型；背面后袋为推断；背面画幅偶尔不同。
+- **Seedream 5 Pro**：优点：20/20 成功；梨型臀宽/倒三角肩胸略更明显；真实照片还原自然；单件 T恤/卡其裤/印花裙自然；速度相近（34.23 s vs 35.14 s）。缺点：约 2.4 倍价格（$0.071–0.074）；组合搭配把 T 恤改成露腰短上衣；重复稳定差（8.88/255，裤型漂移）；人脸/脸型略有变化；E2 同样不可辨，倒三角窄臀同样改宽。
+- **最终推荐**：建议采用 **Nano Banana 2.1** 作为 AI Wardrobe 最终采用的云端虚拟试穿模型（用户看图验收后进入集成）；**Seedream 5 Pro** 作为次选/备用，仅在后续修复组合露腰与重复漂移后再考虑。两个模型均不能宣称真实胸腰臀尺寸精度或尺码预测，产品中只能表述为视觉试穿参考。若最核心卖点是精细身材差异，建议集成前追加 E1/E2 提示词/工作流改进实验（本轮不擅自增加）。保持 `TRYON_ENABLED = false`，未修改正式网站业务逻辑、生产数据库或试穿入口，未推送 main。

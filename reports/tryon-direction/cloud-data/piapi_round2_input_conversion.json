@@ -1,0 +1,325 @@
+{
+  "person_apple_front": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-report/img/v9/body_apple_front.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 7426,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/person_apple_front.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 41453,
+    "dst_sha256": "f6f2163466d53f6e717b5642252e815ea54ee5038565988f3527c617d5411896"
+  },
+  "person_pear_front": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-report/img/v9/body_pear_front.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 7438,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/person_pear_front.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 41353,
+    "dst_sha256": "5013b9d70304f60bf905b1559606df06e4b8a6a9038f2552aa86cc4a35833513"
+  },
+  "person_hourglass_front": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-report/img/v9/body_hourglass_front.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 7424,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/person_hourglass_front.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 41248,
+    "dst_sha256": "0d5a85e45543254669801a387efcef14dcabd181dab1cd5443fcaf158e618a9a"
+  },
+  "person_rectangle_front": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-report/img/v9/body_rectangle_front.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 7384,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/person_rectangle_front.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 41007,
+    "dst_sha256": "57a0c43cbe034d3f3fd2e45eacb482b41ae1b4abec77d7fb3f517e42c4b7b8a1"
+  },
+  "person_inverted_front": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-report/img/v9/body_inverted_front.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 7472,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/person_inverted_front.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 41063,
+    "dst_sha256": "63bccb19718945dd51458e6e9481241bc7cd19cf4c118a7ea217db2742424c0b"
+  },
+  "person_bust_up_front": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-report/img/v9/body_bust_up_front.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 7372,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/person_bust_up_front.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 40765,
+    "dst_sha256": "f128880bb976a3686e775aa5212c67e027c5601c77218cf56d344cf2e22f09a8"
+  },
+  "person_waist_up_front": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-report/img/v9/body_waist_up_front.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 7446,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/person_waist_up_front.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 41156,
+    "dst_sha256": "28385df04652dbe17402aee873c71973e7df90101ccc0770ddaaef86b2225750"
+  },
+  "person_hip_up_front": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-report/img/v9/body_hip_up_front.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 7446,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/person_hip_up_front.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 41564,
+    "dst_sha256": "88c50e06c3d7ea3562c051b3fe9dbbe1d9438eba22cee1239740f6940b258cf1"
+  },
+  "person_base_side": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-report/img/v9/body_base_side.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 5946,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/person_base_side.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 33821,
+    "dst_sha256": "3d15827cf0b98f1a31cafd7d1e3929ec04608c765bbba26882a030dcd5fcc302"
+  },
+  "person_base_back": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-report/img/v9/body_base_back.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 7384,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/person_base_back.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 39753,
+    "dst_sha256": "b3bbdc1fdf6a4e56ea2ef21a7bc250348fbce104eeafc245ff168aa419aea691"
+  },
+  "garment_tee": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-test/tee-drop.jpg",
+    "src_format": "JPEG",
+    "src_mode": "RGB",
+    "src_size": [
+      960,
+      960
+    ],
+    "src_bytes": 28807,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/garment_tee.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      960,
+      960
+    ],
+    "dst_bytes": 46149,
+    "dst_sha256": "60d88ddccec0c987aa2e850ef0386ec28994ad0d031bcf10aef8e35cffbf4f83"
+  },
+  "garment_dress_floral": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-test/dress-floral.jpg",
+    "src_format": "JPEG",
+    "src_mode": "RGB",
+    "src_size": [
+      960,
+      960
+    ],
+    "src_bytes": 119827,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/garment_dress_floral.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      960,
+      960
+    ],
+    "dst_bytes": 193399,
+    "dst_sha256": "f88763e698696c82922133e8b915fcf85b4e42c875407b5eb36d2cabf2c04264"
+  },
+  "garment_real_dress": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-test/dress.jpg",
+    "src_format": "JPEG",
+    "src_mode": "RGB",
+    "src_size": [
+      960,
+      1280
+    ],
+    "src_bytes": 298481,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/garment_real_dress.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      960,
+      1280
+    ],
+    "dst_bytes": 451438,
+    "dst_sha256": "2ba71e393d99b05cf998355beb434a10d5d6c284a34c4254bd2e243f0356a8e8"
+  },
+  "garment_sweater": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-test/sweater.jpg",
+    "src_format": "JPEG",
+    "src_mode": "RGB",
+    "src_size": [
+      696,
+      506
+    ],
+    "src_bytes": 218299,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/garment_sweater.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      696,
+      506
+    ],
+    "dst_bytes": 130300,
+    "dst_sha256": "a5b04706059c7be6fb01e55585a2ef2f18b19ea1901a723bf9290854f7254945"
+  },
+  "garment_khaki": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-test/pants-khaki.jpg",
+    "src_format": "JPEG",
+    "src_mode": "RGB",
+    "src_size": [
+      800,
+      1200
+    ],
+    "src_bytes": 164667,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/garment_khaki.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      800,
+      1200
+    ],
+    "dst_bytes": 192363,
+    "dst_sha256": "50fa8b7d42d103a72b42480c109d06031d9219867f34499c293e7106fcb7a319"
+  },
+  "person_base_front": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-report/img/v9/body_base_front.webp",
+    "src_format": "WEBP",
+    "src_mode": "RGB",
+    "src_size": [
+      480,
+      720
+    ],
+    "src_bytes": 7430,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/person_base_front.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      480,
+      720
+    ],
+    "dst_bytes": 40839,
+    "dst_sha256": "9f98f071c8cb3395f205213085b79e2c88bdc63b19f262aabc955e3b965a276f"
+  },
+  "garment_jeans": {
+    "src": "/home/pyt/projects/cloth/project/frontend/public/tryon-test/jeans.jpg",
+    "src_format": "JPEG",
+    "src_mode": "RGB",
+    "src_size": [
+      435,
+      650
+    ],
+    "src_bytes": 100403,
+    "dst": "/home/pyt/workspace/ai-wardrobe/research/v12-piapi-tryon/out/round2/inputs/garment_jeans.jpg",
+    "dst_format": "JPEG",
+    "dst_mode": "RGB",
+    "dst_size": [
+      435,
+      650
+    ],
+    "dst_bytes": 138616,
+    "dst_sha256": "3e3523ebc8c94d90a02a116a15fac3daee4d1eef221aac1a019e9dd0e95d3f12"
+  }
+}
