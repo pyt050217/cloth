@@ -1,0 +1,98 @@
+{
+ "tag": "preview_kr_asia01",
+ "candidate_photo": {
+  "source": "/home/pyt/workspace/ai-wardrobe/research/v15-asia-body/out/candidates/asia_01.jpg",
+  "title": "File:0924 예인 r.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "woolliment",
+  "page": "https://commons.wikimedia.org/wiki/File:0924_%EC%98%88%EC%9D%B8_r.jpg",
+  "original_size": [
+   500,
+   750
+  ],
+  "face_ref": "out/input_packages/preview_kr_asia01/face_ref.jpg",
+  "full_body_ref": "out/input_packages/preview_kr_asia01/full_body_ref.jpg"
+ },
+ "consent_status": "NOT_CONSENTED_FOR_AI_PROCESSING: copyright license verified; portrait rights and third-party AI image processing consent NOT documented; used only as local technical preview input package; NO paid fusion/try-on executed; NOT for public product claim; labels must not present 3D body as real person body.",
+ "user_parameters_estimated": {
+  "height_cm": 160.0,
+  "bust_cm": 84.0,
+  "waist_cm": 66.0,
+  "hip_cm": 91.0,
+  "shoulder_width_cm": 35.0,
+  "leg_length_cm": 77.0,
+  "torso_length_cm": 60.5
+ },
+ "parameter_source": "estimated_for_technical_preview_only (height assumed 160/158; circumference values invented placeholders; NOT measured/real)",
+ "fit": {
+  "method": "C",
+  "all_pass": true,
+  "errors_cm": {
+   "height_cm": -0.099,
+   "bust_cm": -0.542,
+   "waist_cm": -0.343,
+   "hip_cm": -0.038,
+   "shoulder_width_cm": -0.102,
+   "leg_length_cm": 0.147,
+   "torso_length_cm": 0.144
+  },
+  "exact_measurements_cm": {
+   "height_cm": 159.9,
+   "bust_cm": 83.46,
+   "waist_cm": 65.66,
+   "hip_cm": 90.96,
+   "shoulder_width_cm": 34.9,
+   "thigh_cm": 49.21,
+   "leg_length_cm": 77.15,
+   "torso_length_cm": 60.64,
+   "bust_depth_cm": 20.16,
+   "waist_depth_cm": 15.5,
+   "hip_depth_cm": 19.07,
+   "bust_width_cm": 26.85,
+   "waist_width_cm": 24.49,
+   "hip_width_cm": 34.62,
+   "pelvis_width_cm": 34.62
+  },
+  "final_params": {
+   "phenotypes": {
+    "gender": 1.0,
+    "age": 0.6667,
+    "muscle": 0.5605,
+    "weight": 0.4814,
+    "height": 0.4388,
+    "proportions": 0.5416,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "african": 0.0,
+    "asian": 1.0,
+    "caucasian": 0.0
+   },
+   "local_changes": {
+    "measure-bust-circ-incr": -0.0897,
+    "measure-waist-circ-incr": 0.029,
+    "measure-hips-circ-incr": -0.0752,
+    "measure-shoulder-dist-incr": 0.0104,
+    "measure-thigh-circ-incr": -0.0371,
+    "torso-scale-vert-incr": -0.1014,
+    "upperlegs-height-incr": -0.026,
+    "torso-scale-depth-incr": -0.0409,
+    "hip-scale-depth-incr": -0.0515
+   }
+  },
+  "iterations": 95,
+  "elapsed_s": 23.58
+ },
+ "geometry_render_files": [
+  "preview_kr_asia01_front.png",
+  "preview_kr_asia01_side.png",
+  "preview_kr_asia01_back.png"
+ ],
+ "render_uniform": "same camera/focal/composition/grey studio bg/white tee/pants/light as all stage18/19 renders; body NOT scaled; fitted actual mesh",
+ "appearance_config": {
+  "skin": "light",
+  "hair_style": "short",
+  "hair_color": "darkbrown"
+ },
+ "avatar_version": "preview-0 (not saved as confirmed asset)",
+ "paid_calls": 0
+}

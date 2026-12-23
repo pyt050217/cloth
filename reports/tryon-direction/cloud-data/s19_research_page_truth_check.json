@@ -1,0 +1,17 @@
+{
+ "assessment_date": "2026-12-23",
+ "target": "stage18 Stage 18 research prototype web/ + scripts/stage18_server.py",
+ "finding": "Stage 18 appearance UI (3 skin / 4 hair / 4 hair color thumbnails) only updates state.appearance and the saved appearance_config JSON; the 3D stage mesh geometry/material is NOT re-rendered or updated when appearance changes, and the thumbnails are precomputed Blender renders of one sample body. Therefore it is NOT a complete real-time appearance editor. It saves a config for later offline re-render, and labels icons as examples.",
+ "evidence": {
+  "app_js": "lines 133-150: thumbnails only set state.appearance; no mesh material/mesh rebuild call; stage uses fixed matNew (color 0xc9d6e6) independent of skin/hair/color",
+  "server_save": "appearance_config saved with note \"appearance config saved; realistic render not generated locally\"",
+  "stage18_text": "web hint states \"本页暂不实时重渲染\""
+ },
+ "classification": {
+  "real_time_geometry_edit": "partial (body parameter sliders not implemented in stage18 page; stage17/18 fit only via re-fit button)",
+  "real_time_appearance_edit": "not_implemented_config_only",
+  "research_page_maturity": "prototype"
+ },
+ "action_taken_stage19": "Stage 19 pushes further: new product-grade prototype page (out/pages, research only) implements appearance config -> 3D material actually applied client-side (skin color material, hair mesh visible/hidden switch for short/bob/long/ponytail and hair color material) and marks re-render button as mock + dirty flag; no paid rendering. In research report we shall NOT claim stage18 as complete real-time appearance editing; stage19 page has real client-side 3D appearance preview (material/mesh swap) while photoreal re-render remains manual/paid and labeled.",
+ "freeze_note": "Stage 19 freezes Stage 17–18 body fitting version: model_version=anny-0.6.2, calibration_version=aist1991-92-female-marginal-prior-v0 + stage18 exact measurement refinement optional; any further changes require new version."
+}

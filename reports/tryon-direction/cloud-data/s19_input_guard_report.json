@@ -1,0 +1,1766 @@
+{
+ "supported_range_cm": {
+  "height_cm": [
+   140.0,
+   190.0
+  ],
+  "bust_cm": [
+   70.0,
+   125.0
+  ],
+  "waist_cm": [
+   48.0,
+   110.0
+  ],
+  "hip_cm": [
+   75.0,
+   135.0
+  ],
+  "shoulder_width_cm": [
+   30.0,
+   46.0
+  ],
+  "thigh_cm": [
+   38.0,
+   70.0
+  ],
+  "leg_length_cm": [
+   55.0,
+   110.0
+  ],
+  "torso_length_cm": [
+   45.0,
+   85.0
+  ]
+ },
+ "range_basis": "工程支持包络（成年女性常见范围，非人群统计宣称）：身高 140–190 cm 等；基于 AIST 1991-92 青年女性边际统计（身高 159.13±5.30，P5 151.1/P95 169.5）的宽范围与第17/18阶段普通拟合案例（身高152–168）确定；超出范围明确拒绝，不静默裁剪。",
+ "m9_finding": {
+  "raw_target": {
+   "height_cm": 230.0,
+   "bust_cm": 90.0,
+   "waist_cm": 70.0,
+   "hip_cm": 95.0
+  },
+  "old_result": {
+   "all_pass": true,
+   "exact_height_cm": 230.04,
+   "errors": {
+    "height_cm": 0.042,
+    "bust_cm": -0.034,
+    "waist_cm": -0.066,
+    "hip_cm": -1.4
+   },
+   "final_x": [
+    0.95,
+    0.0814,
+    0.4478,
+    0.3163,
+    -0.5508,
+    -0.0737,
+    -0.698,
+    -0.5365,
+    -0.6735,
+    0.677,
+    0.623,
+    -0.3871,
+    -0.4256
+   ]
+  },
+  "why_old_passed": "旧拟合仅检查参数子集边界（height phenotype 0.05–0.95 + local changes bounds）；height=0.95 配合 torso-scale-vert-incr=+0.677 与 upperlegs-height-incr=+0.623 使精确身高达到 230.04 cm，且四项目标误差均在 TOL 内，因此被判 pass。但 230 cm 超出当前对外支持的成年女性身高范围，且伴随极端拉伸/几何畸变，属于“模型参数边界内可达到但用户支持范围外”，不能计为成功拟合。",
+  "new_classification": "rejected_out_of_range",
+  "guard_message": "身高 230 cm 超出当前模型支持范围（140–190 cm）。未修改你的原始输入，也未发起拟合；请核对参数或联系管理员。",
+  "raw_target_modified": false
+ },
+ "m8_finding": {
+  "raw_target": {
+   "height_cm": 160.0,
+   "bust_cm": 125.0,
+   "waist_cm": 55.0,
+   "hip_cm": 130.0
+  },
+  "guard": {
+   "status": "ok",
+   "errors": [],
+   "warnings": [],
+   "message": "",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 125.0,
+    "waist_cm": 55.0,
+    "hip_cm": 130.0
+   }
+  },
+  "old_errors": {
+   "height_cm": 0.135,
+   "bust_cm": -3.207,
+   "waist_cm": 8.006,
+   "hip_cm": -5.994
+  },
+  "new_classification": "valid_in_range_fit_fail",
+  "note": "M8 (125/55/130 cm) 在支持范围内但参数子集不可达（腰围被胸/臀极值夹住），仍为拟合失败而非越界拒绝。"
+ },
+ "m2_h168_finding": {
+  "old_s17_s18_efficiency_result": "pass",
+  "stage18_exact_refine_result": {
+   "after_all_pass": true,
+   "errors_cm": {
+    "height_cm": 0.11,
+    "bust_cm": -0.091,
+    "waist_cm": 0.087,
+    "hip_cm": 0.039
+   }
+  },
+  "new_classification": "valid_in_range_fit_pass"
+ },
+ "case_status_table": [
+  {
+   "case": "M1_a_hourglass",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 88.0,
+    "waist_cm": 64.0,
+    "hip_cm": 94.0,
+    "shoulder_width_cm": 37.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 88.0,
+     "waist_cm": 64.0,
+     "hip_cm": 94.0,
+     "shoulder_width_cm": 37.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.076,
+    "bust_cm": -0.212,
+    "waist_cm": -0.242,
+    "hip_cm": -0.063,
+    "shoulder_width_cm": 0.027
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.08,
+    "bust_cm": 87.79,
+    "waist_cm": 63.76,
+    "hip_cm": 93.94,
+    "shoulder_width_cm": 37.03,
+    "thigh_cm": 51.63,
+    "leg_length_cm": 77.13,
+    "torso_length_cm": 60.86,
+    "bust_depth_cm": 21.21,
+    "waist_depth_cm": 14.47,
+    "hip_depth_cm": 19.56,
+    "bust_width_cm": 28.79,
+    "waist_width_cm": 24.4,
+    "hip_width_cm": 35.66,
+    "pelvis_width_cm": 35.66
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M2_h152",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 152.0,
+    "bust_cm": 84.0,
+    "waist_cm": 68.0,
+    "hip_cm": 92.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 152.0,
+     "bust_cm": 84.0,
+     "waist_cm": 68.0,
+     "hip_cm": 92.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.134,
+    "bust_cm": -0.364,
+    "waist_cm": -0.159,
+    "hip_cm": -0.285
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 152.13,
+    "bust_cm": 83.64,
+    "waist_cm": 67.84,
+    "hip_cm": 91.71,
+    "shoulder_width_cm": 32.31,
+    "thigh_cm": 50.51,
+    "leg_length_cm": 67.58,
+    "torso_length_cm": 58.18,
+    "bust_depth_cm": 20.52,
+    "waist_depth_cm": 16.9,
+    "hip_depth_cm": 19.78,
+    "bust_width_cm": 26.6,
+    "waist_width_cm": 24.68,
+    "hip_width_cm": 34.56,
+    "pelvis_width_cm": 34.56
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M3_mid",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "leg_length_cm": 77.0,
+    "torso_length_cm": 61.5
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "leg_length_cm": 77.0,
+     "torso_length_cm": 61.5
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.022,
+    "leg_length_cm": -0.097,
+    "torso_length_cm": -0.118
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.98,
+    "bust_cm": 84.73,
+    "waist_cm": 62.79,
+    "hip_cm": 85.09,
+    "shoulder_width_cm": 34.8,
+    "thigh_cm": 46.57,
+    "leg_length_cm": 76.9,
+    "torso_length_cm": 61.38,
+    "bust_depth_cm": 20.41,
+    "waist_depth_cm": 15.22,
+    "hip_depth_cm": 16.32,
+    "bust_width_cm": 27.56,
+    "waist_width_cm": 23.49,
+    "hip_width_cm": 32.77,
+    "pelvis_width_cm": 32.77
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M4_narrow_shoulder_wide_hip",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "waist_cm": 72.0,
+    "shoulder_width_cm": 34.0,
+    "hip_cm": 100.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "waist_cm": 72.0,
+     "shoulder_width_cm": 34.0,
+     "hip_cm": 100.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.103,
+    "waist_cm": -0.704,
+    "shoulder_width_cm": -0.064,
+    "hip_cm": -0.007
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.9,
+    "bust_cm": 89.07,
+    "waist_cm": 71.3,
+    "hip_cm": 99.99,
+    "shoulder_width_cm": 33.94,
+    "thigh_cm": 54.67,
+    "leg_length_cm": 77.48,
+    "torso_length_cm": 60.58,
+    "bust_depth_cm": 22.38,
+    "waist_depth_cm": 18.12,
+    "hip_depth_cm": 21.86,
+    "bust_width_cm": 27.76,
+    "waist_width_cm": 25.58,
+    "hip_width_cm": 37.27,
+    "pelvis_width_cm": 37.27
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M5_waist_plus6",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 87.0,
+    "waist_cm": 75.0,
+    "hip_cm": 93.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 87.0,
+     "waist_cm": 75.0,
+     "hip_cm": 93.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.054,
+    "bust_cm": -0.307,
+    "waist_cm": -0.19,
+    "hip_cm": -0.225
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.95,
+    "bust_cm": 86.69,
+    "waist_cm": 74.81,
+    "hip_cm": 92.77,
+    "shoulder_width_cm": 35.02,
+    "thigh_cm": 50.2,
+    "leg_length_cm": 76.1,
+    "torso_length_cm": 61.47,
+    "bust_depth_cm": 22.02,
+    "waist_depth_cm": 19.62,
+    "hip_depth_cm": 19.38,
+    "bust_width_cm": 26.82,
+    "waist_width_cm": 26.62,
+    "hip_width_cm": 35.53,
+    "pelvis_width_cm": 35.53
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M7_apple",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 92.0,
+    "waist_cm": 80.0,
+    "hip_cm": 92.0,
+    "shoulder_width_cm": 38.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 92.0,
+     "waist_cm": 80.0,
+     "hip_cm": 92.0,
+     "shoulder_width_cm": 38.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.25,
+    "bust_cm": -0.809,
+    "waist_cm": -0.885,
+    "hip_cm": -0.143,
+    "shoulder_width_cm": 0.099
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.25,
+    "bust_cm": 91.19,
+    "waist_cm": 79.11,
+    "hip_cm": 91.86,
+    "shoulder_width_cm": 38.1,
+    "thigh_cm": 49.74,
+    "leg_length_cm": 75.38,
+    "torso_length_cm": 62.07,
+    "bust_depth_cm": 23.6,
+    "waist_depth_cm": 21.64,
+    "hip_depth_cm": 18.95,
+    "bust_width_cm": 28.27,
+    "waist_width_cm": 27.46,
+    "hip_width_cm": 35.4,
+    "pelvis_width_cm": 35.4
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M7_inverted",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 92.0,
+    "waist_cm": 72.0,
+    "hip_cm": 88.0,
+    "shoulder_width_cm": 41.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 92.0,
+     "waist_cm": 72.0,
+     "hip_cm": 88.0,
+     "shoulder_width_cm": 41.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.021,
+    "bust_cm": -0.384,
+    "waist_cm": -0.052,
+    "hip_cm": 0.023,
+    "shoulder_width_cm": 0.028
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.02,
+    "bust_cm": 91.62,
+    "waist_cm": 71.95,
+    "hip_cm": 88.02,
+    "shoulder_width_cm": 41.03,
+    "thigh_cm": 49.61,
+    "leg_length_cm": 73.41,
+    "torso_length_cm": 62.69,
+    "bust_depth_cm": 23.12,
+    "waist_depth_cm": 17.89,
+    "hip_depth_cm": 17.0,
+    "bust_width_cm": 30.05,
+    "waist_width_cm": 26.84,
+    "hip_width_cm": 34.39,
+    "pelvis_width_cm": 34.39
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M9_absurd_height",
+   "source_type": "synthetic_unreachable",
+   "raw_targets": {
+    "height_cm": 230.0,
+    "bust_cm": 90.0,
+    "waist_cm": 70.0,
+    "hip_cm": 95.0
+   },
+   "guard": {
+    "status": "rejected_out_of_range",
+    "errors": [
+     {
+      "field": "height_cm",
+      "label": "身高",
+      "value": 230.0,
+      "min": 140.0,
+      "max": 190.0,
+      "message": "身高 230 cm 超出当前模型支持范围（140–190 cm）"
+     }
+    ],
+    "message": "身高 230 cm 超出当前模型支持范围（140–190 cm）。未修改你的原始输入，也未发起拟合；请核对参数或联系管理员。",
+    "raw_targets": {
+     "height_cm": 230.0,
+     "bust_cm": 90.0,
+     "waist_cm": 70.0,
+     "hip_cm": 95.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.042,
+    "bust_cm": -0.034,
+    "waist_cm": -0.066,
+    "hip_cm": -1.4
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 230.04,
+    "bust_cm": 89.97,
+    "waist_cm": 69.93,
+    "hip_cm": 93.6,
+    "shoulder_width_cm": 51.84,
+    "thigh_cm": 42.98,
+    "leg_length_cm": 148.37,
+    "torso_length_cm": 90.27,
+    "bust_depth_cm": 21.03,
+    "waist_depth_cm": 15.18,
+    "hip_depth_cm": 18.04,
+    "bust_width_cm": 29.08,
+    "waist_width_cm": 26.97,
+    "hip_width_cm": 35.5,
+    "pelvis_width_cm": 35.5
+   },
+   "new_classification": "rejected_out_of_range"
+  },
+  {
+   "case": "M1_b_rectangle",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 88.0,
+    "waist_cm": 74.0,
+    "hip_cm": 94.0,
+    "shoulder_width_cm": 37.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 88.0,
+     "waist_cm": 74.0,
+     "hip_cm": 94.0,
+     "shoulder_width_cm": 37.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.019,
+    "bust_cm": -0.748,
+    "waist_cm": -0.701,
+    "hip_cm": -0.625,
+    "shoulder_width_cm": -0.118
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.98,
+    "bust_cm": 87.25,
+    "waist_cm": 73.3,
+    "hip_cm": 93.37,
+    "shoulder_width_cm": 36.88,
+    "thigh_cm": 50.54,
+    "leg_length_cm": 76.27,
+    "torso_length_cm": 61.27,
+    "bust_depth_cm": 21.7,
+    "waist_depth_cm": 19.0,
+    "hip_depth_cm": 19.9,
+    "bust_width_cm": 27.74,
+    "waist_width_cm": 26.16,
+    "hip_width_cm": 35.4,
+    "pelvis_width_cm": 35.4
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M2_h160",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 84.0,
+    "waist_cm": 68.0,
+    "hip_cm": 92.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 84.0,
+     "waist_cm": 68.0,
+     "hip_cm": 92.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.109,
+    "bust_cm": -0.619,
+    "waist_cm": -0.389,
+    "hip_cm": -0.372
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.89,
+    "bust_cm": 83.38,
+    "waist_cm": 67.61,
+    "hip_cm": 91.63,
+    "shoulder_width_cm": 34.88,
+    "thigh_cm": 49.49,
+    "leg_length_cm": 76.42,
+    "torso_length_cm": 61.12,
+    "bust_depth_cm": 20.24,
+    "waist_depth_cm": 16.37,
+    "hip_depth_cm": 19.27,
+    "bust_width_cm": 26.68,
+    "waist_width_cm": 25.0,
+    "hip_width_cm": 34.93,
+    "pelvis_width_cm": 34.93
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M3_long_torso_short_legs",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "leg_length_cm": 74.0,
+    "torso_length_cm": 64.5
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "leg_length_cm": 74.0,
+     "torso_length_cm": 64.5
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.225,
+    "leg_length_cm": -0.389,
+    "torso_length_cm": -1.057
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.22,
+    "bust_cm": 80.04,
+    "waist_cm": 56.14,
+    "hip_cm": 75.13,
+    "shoulder_width_cm": 33.9,
+    "thigh_cm": 36.95,
+    "leg_length_cm": 73.61,
+    "torso_length_cm": 63.44,
+    "bust_depth_cm": 19.52,
+    "waist_depth_cm": 12.98,
+    "hip_depth_cm": 15.53,
+    "bust_width_cm": 25.35,
+    "waist_width_cm": 21.38,
+    "hip_width_cm": 29.04,
+    "pelvis_width_cm": 29.04
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M4_wide_shoulder_narrow_hip",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "waist_cm": 72.0,
+    "shoulder_width_cm": 42.0,
+    "hip_cm": 88.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "waist_cm": 72.0,
+     "shoulder_width_cm": 42.0,
+     "hip_cm": 88.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.218,
+    "waist_cm": -0.226,
+    "shoulder_width_cm": -0.194,
+    "hip_cm": -0.307
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.78,
+    "bust_cm": 98.65,
+    "waist_cm": 71.77,
+    "hip_cm": 87.69,
+    "shoulder_width_cm": 41.81,
+    "thigh_cm": 50.13,
+    "leg_length_cm": 72.99,
+    "torso_length_cm": 62.75,
+    "bust_depth_cm": 26.27,
+    "waist_depth_cm": 17.84,
+    "hip_depth_cm": 16.47,
+    "bust_width_cm": 31.03,
+    "waist_width_cm": 26.54,
+    "hip_width_cm": 34.51,
+    "pelvis_width_cm": 34.51
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M5_hip_plus6",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 87.0,
+    "waist_cm": 69.0,
+    "hip_cm": 99.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 87.0,
+     "waist_cm": 69.0,
+     "hip_cm": 99.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.025,
+    "bust_cm": -0.831,
+    "waist_cm": -0.356,
+    "hip_cm": 0.351
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.02,
+    "bust_cm": 86.17,
+    "waist_cm": 68.64,
+    "hip_cm": 99.35,
+    "shoulder_width_cm": 35.19,
+    "thigh_cm": 54.54,
+    "leg_length_cm": 77.11,
+    "torso_length_cm": 60.8,
+    "bust_depth_cm": 20.85,
+    "waist_depth_cm": 16.6,
+    "hip_depth_cm": 21.66,
+    "bust_width_cm": 27.84,
+    "waist_width_cm": 25.28,
+    "hip_width_cm": 37.08,
+    "pelvis_width_cm": 37.08
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M7_pear",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 84.0,
+    "waist_cm": 68.0,
+    "hip_cm": 100.0,
+    "shoulder_width_cm": 35.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 84.0,
+     "waist_cm": 68.0,
+     "hip_cm": 100.0,
+     "shoulder_width_cm": 35.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.094,
+    "bust_cm": -0.862,
+    "waist_cm": -0.042,
+    "hip_cm": 0.184,
+    "shoulder_width_cm": -0.081
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.91,
+    "bust_cm": 83.14,
+    "waist_cm": 67.96,
+    "hip_cm": 100.18,
+    "shoulder_width_cm": 34.92,
+    "thigh_cm": 55.06,
+    "leg_length_cm": 77.04,
+    "torso_length_cm": 60.71,
+    "bust_depth_cm": 19.84,
+    "waist_depth_cm": 16.1,
+    "hip_depth_cm": 21.81,
+    "bust_width_cm": 26.99,
+    "waist_width_cm": 25.33,
+    "hip_width_cm": 37.4,
+    "pelvis_width_cm": 37.4
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M8_height_only",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 162.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 162.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.067
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 162.07,
+    "bust_cm": 85.13,
+    "waist_cm": 66.53,
+    "hip_cm": 93.47,
+    "shoulder_width_cm": 35.56,
+    "thigh_cm": 50.0,
+    "leg_length_cm": 79.55,
+    "torso_length_cm": 61.46,
+    "bust_depth_cm": 20.58,
+    "waist_depth_cm": 15.9,
+    "hip_depth_cm": 19.78,
+    "bust_width_cm": 27.3,
+    "waist_width_cm": 24.54,
+    "hip_width_cm": 35.54,
+    "pelvis_width_cm": 35.54
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "R_aist_mean_marginals",
+   "source_type": "aist_1991_92_marginal_mean",
+   "raw_targets": {
+    "height_cm": 159.13,
+    "bust_cm": 83.3,
+    "waist_cm": 65.79,
+    "hip_cm": 89.84,
+    "thigh_cm": 52.79
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 159.13,
+     "bust_cm": 83.3,
+     "waist_cm": 65.79,
+     "hip_cm": 89.84,
+     "thigh_cm": 52.79
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.023,
+    "bust_cm": 0.472,
+    "waist_cm": -0.562,
+    "hip_cm": -0.485,
+    "thigh_cm": 0.062
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.15,
+    "bust_cm": 83.77,
+    "waist_cm": 65.23,
+    "hip_cm": 89.35,
+    "shoulder_width_cm": 35.63,
+    "thigh_cm": 52.85,
+    "leg_length_cm": 75.54,
+    "torso_length_cm": 60.97,
+    "bust_depth_cm": 20.28,
+    "waist_depth_cm": 15.7,
+    "hip_depth_cm": 18.0,
+    "bust_width_cm": 27.31,
+    "waist_width_cm": 24.77,
+    "hip_width_cm": 34.19,
+    "pelvis_width_cm": 34.19
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M1_c_pear",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 88.0,
+    "waist_cm": 69.0,
+    "hip_cm": 102.0,
+    "shoulder_width_cm": 36.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 88.0,
+     "waist_cm": 69.0,
+     "hip_cm": 102.0,
+     "shoulder_width_cm": 36.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.278,
+    "bust_cm": -0.742,
+    "waist_cm": -0.444,
+    "hip_cm": -0.295,
+    "shoulder_width_cm": -0.024
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.28,
+    "bust_cm": 87.26,
+    "waist_cm": 68.56,
+    "hip_cm": 101.71,
+    "shoulder_width_cm": 35.98,
+    "thigh_cm": 55.92,
+    "leg_length_cm": 77.74,
+    "torso_length_cm": 60.76,
+    "bust_depth_cm": 21.12,
+    "waist_depth_cm": 16.71,
+    "hip_depth_cm": 22.37,
+    "bust_width_cm": 28.29,
+    "waist_width_cm": 25.1,
+    "hip_width_cm": 37.73,
+    "pelvis_width_cm": 37.73
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M2_h168",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 168.0,
+    "bust_cm": 84.0,
+    "waist_cm": 68.0,
+    "hip_cm": 92.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 168.0,
+     "bust_cm": 84.0,
+     "waist_cm": 68.0,
+     "hip_cm": 92.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.002,
+    "bust_cm": -0.776,
+    "waist_cm": -0.577,
+    "hip_cm": -0.485
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 168.0,
+    "bust_cm": 83.22,
+    "waist_cm": 67.42,
+    "hip_cm": 91.52,
+    "shoulder_width_cm": 37.85,
+    "thigh_cm": 49.12,
+    "leg_length_cm": 84.45,
+    "torso_length_cm": 64.41,
+    "bust_depth_cm": 20.06,
+    "waist_depth_cm": 16.31,
+    "hip_depth_cm": 18.56,
+    "bust_width_cm": 26.85,
+    "waist_width_cm": 25.12,
+    "hip_width_cm": 35.14,
+    "pelvis_width_cm": 35.14
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M4_narrow_shoulder_narrow_hip",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "waist_cm": 72.0,
+    "shoulder_width_cm": 34.0,
+    "hip_cm": 88.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "waist_cm": 72.0,
+     "shoulder_width_cm": 34.0,
+     "hip_cm": 88.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.048,
+    "waist_cm": 0.178,
+    "shoulder_width_cm": -0.079,
+    "hip_cm": -0.226
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.05,
+    "bust_cm": 92.37,
+    "waist_cm": 72.18,
+    "hip_cm": 87.77,
+    "shoulder_width_cm": 33.92,
+    "thigh_cm": 46.11,
+    "leg_length_cm": 76.04,
+    "torso_length_cm": 61.58,
+    "bust_depth_cm": 24.18,
+    "waist_depth_cm": 18.12,
+    "hip_depth_cm": 17.24,
+    "bust_width_cm": 28.02,
+    "waist_width_cm": 26.25,
+    "hip_width_cm": 34.33,
+    "pelvis_width_cm": 34.33
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M5_base",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 87.0,
+    "waist_cm": 69.0,
+    "hip_cm": 93.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 87.0,
+     "waist_cm": 69.0,
+     "hip_cm": 93.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.057,
+    "bust_cm": -0.111,
+    "waist_cm": -0.424,
+    "hip_cm": -0.627
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.06,
+    "bust_cm": 86.89,
+    "waist_cm": 68.58,
+    "hip_cm": 92.37,
+    "shoulder_width_cm": 35.2,
+    "thigh_cm": 50.12,
+    "leg_length_cm": 76.68,
+    "torso_length_cm": 61.15,
+    "bust_depth_cm": 21.58,
+    "waist_depth_cm": 17.21,
+    "hip_depth_cm": 19.66,
+    "bust_width_cm": 27.43,
+    "waist_width_cm": 24.9,
+    "hip_width_cm": 34.86,
+    "pelvis_width_cm": 34.86
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M6_shallow",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_width_cm": 28.0,
+    "waist_width_cm": 25.0,
+    "hip_width_cm": 35.0,
+    "bust_depth_cm": 18.5,
+    "waist_depth_cm": 14.5,
+    "hip_depth_cm": 18.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_width_cm": 28.0,
+     "waist_width_cm": 25.0,
+     "hip_width_cm": 35.0,
+     "bust_depth_cm": 18.5,
+     "waist_depth_cm": 14.5,
+     "hip_depth_cm": 18.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.041,
+    "bust_width_cm": -0.305,
+    "waist_width_cm": -0.208,
+    "hip_width_cm": -0.033,
+    "bust_depth_cm": 0.086,
+    "waist_depth_cm": -0.293,
+    "hip_depth_cm": -0.015
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.04,
+    "bust_cm": 80.6,
+    "waist_cm": 63.94,
+    "hip_cm": 90.38,
+    "shoulder_width_cm": 39.45,
+    "thigh_cm": 50.98,
+    "leg_length_cm": 77.05,
+    "torso_length_cm": 60.91,
+    "bust_depth_cm": 18.59,
+    "waist_depth_cm": 14.21,
+    "hip_depth_cm": 17.99,
+    "bust_width_cm": 27.69,
+    "waist_width_cm": 24.79,
+    "hip_width_cm": 34.97,
+    "pelvis_width_cm": 34.97
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M7_hourglass",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 92.0,
+    "waist_cm": 64.0,
+    "hip_cm": 96.0,
+    "shoulder_width_cm": 37.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 92.0,
+     "waist_cm": 64.0,
+     "hip_cm": 96.0,
+     "shoulder_width_cm": 37.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.089,
+    "bust_cm": -0.412,
+    "waist_cm": -0.131,
+    "hip_cm": -0.111,
+    "shoulder_width_cm": -0.007
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.09,
+    "bust_cm": 91.59,
+    "waist_cm": 63.87,
+    "hip_cm": 95.89,
+    "shoulder_width_cm": 36.99,
+    "thigh_cm": 53.23,
+    "leg_length_cm": 77.57,
+    "torso_length_cm": 60.56,
+    "bust_depth_cm": 22.81,
+    "waist_depth_cm": 14.68,
+    "hip_depth_cm": 19.42,
+    "bust_width_cm": 29.41,
+    "waist_width_cm": 24.23,
+    "hip_width_cm": 36.89,
+    "pelvis_width_cm": 36.89
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M8_height_waist",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 162.0,
+    "waist_cm": 68.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 162.0,
+     "waist_cm": 68.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.116,
+    "waist_cm": -0.45
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 162.12,
+    "bust_cm": 86.31,
+    "waist_cm": 67.55,
+    "hip_cm": 94.18,
+    "shoulder_width_cm": 35.64,
+    "thigh_cm": 50.55,
+    "leg_length_cm": 79.6,
+    "torso_length_cm": 61.47,
+    "bust_depth_cm": 21.04,
+    "waist_depth_cm": 16.45,
+    "hip_depth_cm": 20.11,
+    "bust_width_cm": 27.55,
+    "waist_width_cm": 24.68,
+    "hip_width_cm": 35.65,
+    "pelvis_width_cm": 35.65
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "R_aist_p25_p50_p75",
+   "source_type": "aist_1991_92_marginal_percentile_mix",
+   "raw_targets": {
+    "height_cm": 155.5,
+    "bust_cm": 79.8,
+    "waist_cm": 64.9,
+    "hip_cm": 89.2,
+    "thigh_cm": 52.8
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 155.5,
+     "bust_cm": 79.8,
+     "waist_cm": 64.9,
+     "hip_cm": 89.2,
+     "thigh_cm": 52.8
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.138,
+    "bust_cm": -0.573,
+    "waist_cm": -0.002,
+    "hip_cm": 0.085,
+    "thigh_cm": -0.038
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 155.64,
+    "bust_cm": 79.23,
+    "waist_cm": 64.9,
+    "hip_cm": 89.28,
+    "shoulder_width_cm": 33.51,
+    "thigh_cm": 52.76,
+    "leg_length_cm": 71.23,
+    "torso_length_cm": 59.75,
+    "bust_depth_cm": 19.06,
+    "waist_depth_cm": 15.37,
+    "hip_depth_cm": 18.17,
+    "bust_width_cm": 25.75,
+    "waist_width_cm": 24.58,
+    "hip_width_cm": 34.3,
+    "pelvis_width_cm": 34.3
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M1_d_inverted",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 94.0,
+    "waist_cm": 72.0,
+    "hip_cm": 90.0,
+    "shoulder_width_cm": 41.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 94.0,
+     "waist_cm": 72.0,
+     "hip_cm": 90.0,
+     "shoulder_width_cm": 41.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.07,
+    "bust_cm": -0.403,
+    "waist_cm": -0.009,
+    "hip_cm": -0.347,
+    "shoulder_width_cm": 0.047
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.07,
+    "bust_cm": 93.6,
+    "waist_cm": 71.99,
+    "hip_cm": 89.65,
+    "shoulder_width_cm": 41.05,
+    "thigh_cm": 50.39,
+    "leg_length_cm": 74.4,
+    "torso_length_cm": 62.17,
+    "bust_depth_cm": 23.61,
+    "waist_depth_cm": 17.95,
+    "hip_depth_cm": 17.51,
+    "bust_width_cm": 30.8,
+    "waist_width_cm": 26.82,
+    "hip_width_cm": 34.94,
+    "pelvis_width_cm": 34.94
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M3_short_torso_long_legs",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "leg_length_cm": 80.0,
+    "torso_length_cm": 58.5
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "leg_length_cm": 80.0,
+     "torso_length_cm": 58.5
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.084,
+    "leg_length_cm": 0.089,
+    "torso_length_cm": 0.275
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.92,
+    "bust_cm": 87.73,
+    "waist_cm": 67.23,
+    "hip_cm": 96.36,
+    "shoulder_width_cm": 33.76,
+    "thigh_cm": 51.65,
+    "leg_length_cm": 80.09,
+    "torso_length_cm": 58.78,
+    "bust_depth_cm": 21.21,
+    "waist_depth_cm": 16.16,
+    "hip_depth_cm": 20.53,
+    "bust_width_cm": 28.56,
+    "waist_width_cm": 24.27,
+    "hip_width_cm": 36.2,
+    "pelvis_width_cm": 36.2
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M4_wide_shoulder_wide_hip",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "waist_cm": 72.0,
+    "shoulder_width_cm": 42.0,
+    "hip_cm": 100.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "waist_cm": 72.0,
+     "shoulder_width_cm": 42.0,
+     "hip_cm": 100.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.119,
+    "waist_cm": -0.26,
+    "shoulder_width_cm": 0.028,
+    "hip_cm": 0.208
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.88,
+    "bust_cm": 83.99,
+    "waist_cm": 71.74,
+    "hip_cm": 100.21,
+    "shoulder_width_cm": 42.03,
+    "thigh_cm": 56.44,
+    "leg_length_cm": 71.31,
+    "torso_length_cm": 63.46,
+    "bust_depth_cm": 20.39,
+    "waist_depth_cm": 17.3,
+    "hip_depth_cm": 21.13,
+    "bust_width_cm": 27.78,
+    "waist_width_cm": 27.16,
+    "hip_width_cm": 38.27,
+    "pelvis_width_cm": 38.27
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M5_bust_plus6",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 93.0,
+    "waist_cm": 69.0,
+    "hip_cm": 93.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 93.0,
+     "waist_cm": 69.0,
+     "hip_cm": 93.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.074,
+    "bust_cm": -0.421,
+    "waist_cm": -0.454,
+    "hip_cm": 0.024
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.93,
+    "bust_cm": 92.58,
+    "waist_cm": 68.55,
+    "hip_cm": 93.02,
+    "shoulder_width_cm": 35.68,
+    "thigh_cm": 49.97,
+    "leg_length_cm": 78.1,
+    "torso_length_cm": 60.14,
+    "bust_depth_cm": 23.08,
+    "waist_depth_cm": 16.59,
+    "hip_depth_cm": 19.38,
+    "bust_width_cm": 29.45,
+    "waist_width_cm": 25.11,
+    "hip_width_cm": 35.54,
+    "pelvis_width_cm": 35.54
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M6_deep",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_width_cm": 28.0,
+    "waist_width_cm": 25.0,
+    "hip_width_cm": 35.0,
+    "bust_depth_cm": 25.5,
+    "waist_depth_cm": 19.5,
+    "hip_depth_cm": 24.5
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_width_cm": 28.0,
+     "waist_width_cm": 25.0,
+     "hip_width_cm": 35.0,
+     "bust_depth_cm": 25.5,
+     "waist_depth_cm": 19.5,
+     "hip_depth_cm": 24.5
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.024,
+    "bust_width_cm": 0.431,
+    "waist_width_cm": -0.594,
+    "hip_width_cm": -0.049,
+    "bust_depth_cm": -0.373,
+    "waist_depth_cm": -0.001,
+    "hip_depth_cm": -0.535
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 159.98,
+    "bust_cm": 95.57,
+    "waist_cm": 71.31,
+    "hip_cm": 99.94,
+    "shoulder_width_cm": 33.44,
+    "thigh_cm": 53.4,
+    "leg_length_cm": 77.99,
+    "torso_length_cm": 60.21,
+    "bust_depth_cm": 25.13,
+    "waist_depth_cm": 19.5,
+    "hip_depth_cm": 23.97,
+    "bust_width_cm": 28.43,
+    "waist_width_cm": 24.41,
+    "hip_width_cm": 34.95,
+    "pelvis_width_cm": 34.95
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M7_rectangle",
+   "source_type": "synthetic_controlled",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 86.0,
+    "waist_cm": 76.0,
+    "hip_cm": 88.0,
+    "shoulder_width_cm": 37.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 86.0,
+     "waist_cm": 76.0,
+     "hip_cm": 88.0,
+     "shoulder_width_cm": 37.0
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": 0.019,
+    "bust_cm": -0.449,
+    "waist_cm": -0.622,
+    "hip_cm": -0.221,
+    "shoulder_width_cm": 0.172
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.02,
+    "bust_cm": 85.55,
+    "waist_cm": 75.38,
+    "hip_cm": 87.78,
+    "shoulder_width_cm": 37.17,
+    "thigh_cm": 46.45,
+    "leg_length_cm": 75.09,
+    "torso_length_cm": 61.87,
+    "bust_depth_cm": 22.38,
+    "waist_depth_cm": 20.17,
+    "hip_depth_cm": 17.28,
+    "bust_width_cm": 25.91,
+    "waist_width_cm": 26.51,
+    "hip_width_cm": 34.56,
+    "pelvis_width_cm": 34.56
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  },
+  {
+   "case": "M8_base_bust_exact_unreachable",
+   "source_type": "synthetic_unreachable",
+   "raw_targets": {
+    "height_cm": 160.0,
+    "bust_cm": 125.0,
+    "waist_cm": 55.0,
+    "hip_cm": 130.0
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 160.0,
+     "bust_cm": 125.0,
+     "waist_cm": 55.0,
+     "hip_cm": 130.0
+    }
+   },
+   "old_s17_s18_status": "fail",
+   "old_errors_cm": {
+    "height_cm": 0.135,
+    "bust_cm": -3.207,
+    "waist_cm": 8.006,
+    "hip_cm": -5.994
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 160.13,
+    "bust_cm": 121.79,
+    "waist_cm": 63.01,
+    "hip_cm": 124.01,
+    "shoulder_width_cm": 43.27,
+    "thigh_cm": 75.1,
+    "leg_length_cm": 83.07,
+    "torso_length_cm": 58.74,
+    "bust_depth_cm": 32.01,
+    "waist_depth_cm": 16.42,
+    "hip_depth_cm": 28.04,
+    "bust_width_cm": 40.96,
+    "waist_width_cm": 22.13,
+    "hip_width_cm": 43.6,
+    "pelvis_width_cm": 43.6
+   },
+   "new_classification": "valid_in_range_fit_fail"
+  },
+  {
+   "case": "R_aist_tall_p75",
+   "source_type": "aist_1991_92_marginal_percentile_mix",
+   "raw_targets": {
+    "height_cm": 162.3,
+    "bust_cm": 86.05,
+    "waist_cm": 67.98,
+    "hip_cm": 92.85,
+    "thigh_cm": 54.7
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 162.3,
+     "bust_cm": 86.05,
+     "waist_cm": 67.98,
+     "hip_cm": 92.85,
+     "thigh_cm": 54.7
+    }
+   },
+   "old_s17_s18_status": "pass",
+   "old_errors_cm": {
+    "height_cm": -0.062,
+    "bust_cm": -0.211,
+    "waist_cm": -0.3,
+    "hip_cm": 0.084,
+    "thigh_cm": -0.182
+   },
+   "old_exact_measurements_cm": {
+    "height_cm": 162.24,
+    "bust_cm": 85.84,
+    "waist_cm": 67.68,
+    "hip_cm": 92.93,
+    "shoulder_width_cm": 36.08,
+    "thigh_cm": 54.52,
+    "leg_length_cm": 79.73,
+    "torso_length_cm": 61.59,
+    "bust_depth_cm": 20.74,
+    "waist_depth_cm": 16.28,
+    "hip_depth_cm": 18.6,
+    "bust_width_cm": 27.64,
+    "waist_width_cm": 24.97,
+    "hip_width_cm": 36.33,
+    "pelvis_width_cm": 36.33
+   },
+   "new_classification": "valid_in_range_fit_pass"
+  }
+ ],
+ "summary": {
+  "total": 32,
+  "valid_in_range_fit_pass": 30,
+  "valid_in_range_fit_fail": 1,
+  "rejected_out_of_range": 1
+ },
+ "boundary_tests": [
+  {
+   "case": "height_139",
+   "targets": {
+    "height_cm": 139
+   },
+   "guard": {
+    "status": "rejected_out_of_range",
+    "errors": [
+     {
+      "field": "height_cm",
+      "label": "身高",
+      "value": 139.0,
+      "min": 140.0,
+      "max": 190.0,
+      "message": "身高 139 cm 超出当前模型支持范围（140–190 cm）"
+     }
+    ],
+    "message": "身高 139 cm 超出当前模型支持范围（140–190 cm）。未修改你的原始输入，也未发起拟合；请核对参数或联系管理员。",
+    "raw_targets": {
+     "height_cm": 139
+    }
+   }
+  },
+  {
+   "case": "height_140",
+   "targets": {
+    "height_cm": 140
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 140
+    }
+   }
+  },
+  {
+   "case": "height_190",
+   "targets": {
+    "height_cm": 190
+   },
+   "guard": {
+    "status": "ok",
+    "errors": [],
+    "warnings": [],
+    "message": "",
+    "raw_targets": {
+     "height_cm": 190
+    }
+   }
+  },
+  {
+   "case": "height_191",
+   "targets": {
+    "height_cm": 191
+   },
+   "guard": {
+    "status": "rejected_out_of_range",
+    "errors": [
+     {
+      "field": "height_cm",
+      "label": "身高",
+      "value": 191.0,
+      "min": 140.0,
+      "max": 190.0,
+      "message": "身高 191 cm 超出当前模型支持范围（140–190 cm）"
+     }
+    ],
+    "message": "身高 191 cm 超出当前模型支持范围（140–190 cm）。未修改你的原始输入，也未发起拟合；请核对参数或联系管理员。",
+    "raw_targets": {
+     "height_cm": 191
+    }
+   }
+  },
+  {
+   "case": "height_230",
+   "targets": {
+    "height_cm": 230
+   },
+   "guard": {
+    "status": "rejected_out_of_range",
+    "errors": [
+     {
+      "field": "height_cm",
+      "label": "身高",
+      "value": 230.0,
+      "min": 140.0,
+      "max": 190.0,
+      "message": "身高 230 cm 超出当前模型支持范围（140–190 cm）"
+     }
+    ],
+    "message": "身高 230 cm 超出当前模型支持范围（140–190 cm）。未修改你的原始输入，也未发起拟合；请核对参数或联系管理员。",
+    "raw_targets": {
+     "height_cm": 230
+    }
+   }
+  }
+ ]
+}

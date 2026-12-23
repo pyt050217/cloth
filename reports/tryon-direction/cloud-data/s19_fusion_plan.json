@@ -1,0 +1,85 @@
+{
+ "status": "prepared_not_executed",
+ "budget_usd": 0.12,
+ "calls_planned": 4,
+ "unit_price_usd": 0.03,
+ "model": "gemini / nano-banana-2.1 via PiAPI",
+ "balance_usd": 3.171,
+ "remaining_formal_integration_budget_usd": 0.12,
+ "no_calls_this_round": true,
+ "subjects": [
+  {
+   "tag": "slim_M1_a_hourglass",
+   "selection": "M1_a_hourglass fitted 3D body + licensed real photo slim_front_a face/identity crop",
+   "crop": "face/upper body crop from licensed CC BY 2.0 photo (gcardinal from Norway) + 3D body render from stage18 appearance",
+   "identity_note": "same-person reference is a single licensed photo; no splicing; not claim real measurements"
+  },
+  {
+   "tag": "full_M7_apple",
+   "selection": "M7_apple fitted 3D body + licensed real photo full_front face/identity crop",
+   "crop": "face crop from licensed CC BY 2.0 photo (Michael Oh) + 3D body render",
+   "identity_note": "same-person reference single licensed photo; full photo has soft face detail noted in stage15"
+  }
+ ],
+ "calls": [
+  {
+   "id": "F_slim_avatar",
+   "purpose": "standard realistic avatar fusion (identity photo + 3D body geometry reference)",
+   "inputs": [
+    "face/identity crop",
+    "front 3D body appearance render",
+    "optional side 3D body render"
+   ],
+   "prompt_key": "fusion_prompt_v1",
+   "stop_on_fail": true
+  },
+  {
+   "id": "F_slim_tryon_tee_jeans",
+   "purpose": "try-on on fused avatar with licensed garment photo (top+pants)",
+   "inputs": [
+    "F_slim_avatar output if accepted as identity reference (not raw if failed)",
+    "garment photo(s)"
+   ],
+   "prompt_key": "tryon_prompt_v1",
+   "condition": "only if F_slim_avatar success and owner accepts"
+  },
+  {
+   "id": "F_full_avatar",
+   "purpose": "standard realistic avatar fusion",
+   "inputs": [
+    "face/identity crop",
+    "front 3D body appearance render",
+    "optional side 3D body render"
+   ],
+   "prompt_key": "fusion_prompt_v1",
+   "stop_on_fail": true
+  },
+  {
+   "id": "F_full_tryon_tee_jeans",
+   "purpose": "try-on on fused avatar",
+   "inputs": [
+    "F_full_avatar output",
+    "garment photo(s)"
+   ],
+   "prompt_key": "tryon_prompt_v1",
+   "condition": "only if F_full_avatar success"
+  }
+ ],
+ "fusion_prompt_v1": "Use the attached face/identity photo (first image) as the person identity reference (face, features, skin tone,hair). Use the attached 3D body render (second image) only as body geometry/proportion/pose/background reference: preserve shoulder width, bust/waist/hip contour, leg thickness, height proportions, standing pose, camera angle, studio grey background, lighting. Do not beautify, slim, enlarge, standardize the body, do not change body shape, do not add accessories or garments, keep plain white t-shirt and blue pants from body render. Output one full-body photorealistic standard avatar.",
+ "tryon_prompt_v1": "Replace only the garment shown on the person in first image with the garment in second reference image. Preserve exact face, hairstyle, skin tone, body silhouette/proportions, waist/hip width, leg thickness, pose, camera angle and background. Do not slim or enlarge the body, do not change viewing angle, do not add shoes/accessories/unrelated clothing, keep fit natural.",
+ "acceptance_criteria": [
+  "same person recognizable between face crop and fused standard avatar",
+  "body silhouette/waist-hip-leg proportions preserved vs 3D body render (no slimming/beautification)",
+  "no face/identity drift to generic model",
+  "try-on output uses same person as fused avatar and body proportions preserved",
+  "garment faithful to reference (color/cut/length/neckline/sleeve/print/texture)",
+  "no extra shoes/accessories/unrelated clothing",
+  "view angle preserved"
+ ],
+ "failure_policy": "If a subject standard avatar fusion fails or changes face/body notably, stop try-on call for that subject; keep logs and do not retry beyond budget.",
+ "privacy": "Only licensed Wikimedia Commons photos or owner-supplied private photos with explicit consent; private photos only uploaded via approved secure channel/placeholder; not public static dirs.",
+ "stage19_status": "NOT_EXECUTED_CONSENT_GAP",
+ "stage19_paid_calls": 0,
+ "stage19_cost_usd": 0.0,
+ "stage19_blocker": "No consent-cleared East Asian adult female test persons with documented portrait and third-party AI processing consent; photos require real user-provided measurements (not placeholder estimates)."
+}

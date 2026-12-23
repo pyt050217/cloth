@@ -1,0 +1,20 @@
+{
+ "recorded_at": "2026-12-23",
+ "git_head": "202701f0ab45c2758f34af05405d75ddbc6af506",
+ "branch": "mvp/two-day",
+ "status": "",
+ "deployed_version": "v38",
+ "anny": "0.6.2",
+ "stage18_fit_engine": "research/body-fitting/stage18/scripts/{common.py,fit.py,refine.py}",
+ "piapi_balance_usd": 3.171,
+ "remaining_integration_budget_usd": 0.12,
+ "paid_calls_this_round": 0,
+ "stage18_assets": {
+  "shapes": 12,
+  "variants": 11,
+  "rocketbox_heads": 4
+ },
+ "measure_caliber": "convex-hull outer envelope + true section contour (both recorded)",
+ "contract": "research/body-fitting/stage18/scripts/stage18_server.py + reports/tryon-direction/cloud-data/s18_*",
+ "stage17_18_protected": "not modified; copies only"
+}

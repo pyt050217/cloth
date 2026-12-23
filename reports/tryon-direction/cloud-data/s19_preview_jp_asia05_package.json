@@ -1,0 +1,98 @@
+{
+ "tag": "preview_jp_asia05",
+ "candidate_photo": {
+  "source": "/home/pyt/workspace/ai-wardrobe/research/v15-asia-body/out/candidates/asia_05.jpg",
+  "title": "File:At teamLab Planets (48277798316).jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Big Ben in Japan",
+  "page": "https://commons.wikimedia.org/wiki/File:At_teamLab_Planets_(48277798316).jpg",
+  "original_size": [
+   500,
+   750
+  ],
+  "face_ref": "out/input_packages/preview_jp_asia05/face_ref.jpg",
+  "full_body_ref": "out/input_packages/preview_jp_asia05/full_body_ref.jpg"
+ },
+ "consent_status": "NOT_CONSENTED_FOR_AI_PROCESSING: copyright license verified; portrait rights and third-party AI image processing consent NOT documented; used only as local technical preview input package; NO paid fusion/try-on executed; NOT for public product claim; labels must not present 3D body as real person body.",
+ "user_parameters_estimated": {
+  "height_cm": 158.0,
+  "bust_cm": 86.0,
+  "waist_cm": 68.0,
+  "hip_cm": 93.0,
+  "shoulder_width_cm": 35.0,
+  "leg_length_cm": 76.0,
+  "torso_length_cm": 60.0
+ },
+ "parameter_source": "estimated_for_technical_preview_only (height assumed 160/158; circumference values invented placeholders; NOT measured/real)",
+ "fit": {
+  "method": "C",
+  "all_pass": true,
+  "errors_cm": {
+   "height_cm": 0.062,
+   "bust_cm": -0.588,
+   "waist_cm": -0.227,
+   "hip_cm": -0.195,
+   "shoulder_width_cm": -0.172,
+   "leg_length_cm": -0.104,
+   "torso_length_cm": -0.413
+  },
+  "exact_measurements_cm": {
+   "height_cm": 158.06,
+   "bust_cm": 85.41,
+   "waist_cm": 67.77,
+   "hip_cm": 92.81,
+   "shoulder_width_cm": 34.83,
+   "thigh_cm": 51.75,
+   "leg_length_cm": 75.9,
+   "torso_length_cm": 59.59,
+   "bust_depth_cm": 21.07,
+   "waist_depth_cm": 17.09,
+   "hip_depth_cm": 19.36,
+   "bust_width_cm": 27.17,
+   "waist_width_cm": 24.47,
+   "hip_width_cm": 35.5,
+   "pelvis_width_cm": 35.5
+  },
+  "final_params": {
+   "phenotypes": {
+    "gender": 1.0,
+    "age": 0.6667,
+    "muscle": 0.5843,
+    "weight": 0.5127,
+    "height": 0.4287,
+    "proportions": 0.4879,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "african": 0.0,
+    "asian": 1.0,
+    "caucasian": 0.0
+   },
+   "local_changes": {
+    "measure-bust-circ-incr": -0.1153,
+    "measure-waist-circ-incr": 0.1206,
+    "measure-hips-circ-incr": -0.0311,
+    "measure-shoulder-dist-incr": 0.1552,
+    "measure-thigh-circ-incr": 0.103,
+    "torso-scale-vert-incr": -0.1587,
+    "upperlegs-height-incr": -0.1025,
+    "torso-scale-depth-incr": 0.139,
+    "hip-scale-depth-incr": 0.0929
+   }
+  },
+  "iterations": 87,
+  "elapsed_s": 17.95
+ },
+ "geometry_render_files": [
+  "preview_jp_asia05_front.png",
+  "preview_jp_asia05_side.png",
+  "preview_jp_asia05_back.png"
+ ],
+ "render_uniform": "same camera/focal/composition/grey studio bg/white tee/pants/light as all stage18/19 renders; body NOT scaled; fitted actual mesh",
+ "appearance_config": {
+  "skin": "light",
+  "hair_style": "short",
+  "hair_color": "darkbrown"
+ },
+ "avatar_version": "preview-0 (not saved as confirmed asset)",
+ "paid_calls": 0
+}

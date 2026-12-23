@@ -1,0 +1,110 @@
+{
+ "date": "2026-12-23",
+ "task": "19.2 prepare real identity test material for East Asian adult women",
+ "requirement": "priority 1: explicit consent to participate (daily full-body photos + body params); priority 2: clear population source + portrait usage permission + image processing authorization; priority 3: other compliant material only as technical reference. Copyright license is not equivalent to portrait third-party AI processing consent.",
+ "searched": [
+  {
+   "source": "Wikimedia Commons categories Women of South Korea / China / Japan / Hong Kong / Taiwan + Female models categories",
+   "result": "found candidate portrait/full-body photos with CC0/CC BY/CC BY-SA",
+   "method": "Commons API search + categorymembers, manual preview"
+  },
+  {
+   "source": "stage15/16 local licensed photo pool (v14-photo-avatar, v15-asia-body asia_00..06)",
+   "result": "7 East Asian candidate portrait/full-body photos already downloaded, see table",
+   "method": "local review"
+  },
+  {
+   "source": "prior stage: no user-consent photos supplied",
+   "result": "none in workspace or repo"
+  }
+ ],
+ "candidates": [
+  {
+   "file": "asia_00.jpg",
+   "title": "File:A Woman in Hong Kong.jpg",
+   "license": "CC BY 2.0",
+   "artist": "Pingz Man",
+   "size": "3779x5039",
+   "population_record": "Category:Women of Hong Kong (Commons cat; photo description 一位女士，香港)",
+   "content": "head-and-shoulders portrait in cafe, no full body",
+   "portrait_rights_flag": "Template:Personality rights warning present; no model release/consent template",
+   "use": "not usable for full-body identity fusion"
+  },
+  {
+   "file": "asia_01.jpg",
+   "title": "File:0924 예인 r.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "woolliment (blog.naver.com/muzmon)",
+   "size": "3840x5760",
+   "population_record": "Category:Women of South Korea (Commons cat; Korean blog photo)",
+   "content": "outdoor full-body/three-quarter woman in striped top and shorts on blue stairs with balloons; face clear but stylized makeup, legs crossed, hands/arms raised, background props",
+   "portrait_rights_flag": "no personality rights/consent template; photographer blog copyright only; portrait/AI processing consent not documented",
+   "use": "candidate only for technical reference, NOT for paid third-party AI processing without portrait consent"
+  },
+  {
+   "file": "asia_02.jpg",
+   "title": "File:2015년 10월 경기도 과천시 20151025 DSC04612 최광모 Sony RX10.JPG",
+   "license": "CC0",
+   "artist": "최광모 (Choe Kwangmo)",
+   "size": "3648x5472",
+   "population_record": "Category:Women of South Korea (Commons cat; location Gwacheon, Gyeonggi, Korea)",
+   "content": "two older women sitting on bench in park (not full-body, not single person)",
+   "portrait_rights_flag": "CC0 copyright waiver covers copyright; consent for AI processing not documented",
+   "use": "not usable (two people, seated, no full body)"
+  },
+  {
+   "file": "asia_03.jpg",
+   "title": "File:20090823 Promocja Samsunga na ulicy Szanghaju 0930 3933.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Jakub Hałun",
+   "size": "1931x2903",
+   "population_record": "Category:Women of China, Female promotional models from Shanghai street event (Commons cat/desc)",
+   "content": "three promotional models (plus partial fourth) in Shanghai street, full body with hats; multiple people in frame",
+   "portrait_rights_flag": "Template:Personality rights warning; no consent/release",
+   "use": "not usable (multiple people, not single subject)"
+  },
+  {
+   "file": "asia_04.jpg",
+   "title": "File:Akari-Lisa Ishii.jpg",
+   "license": "CC BY-SA 4.0",
+   "artist": "Audrey ICON",
+   "size": "3744x5616",
+   "population_record": "Category:Women of Japan (lighting designer)",
+   "content": "portrait/waist-up, no full body",
+   "portrait_rights_flag": "no consent template",
+   "use": "not usable for full-body"
+  },
+  {
+   "file": "asia_05.jpg",
+   "title": "File:At teamLab Planets (48277798316).jpg",
+   "license": "CC BY-SA 2.0",
+   "artist": "Big Ben in Japan",
+   "size": "5304x7952",
+   "population_record": "Category:Women of Japan / image photographed at teamLab Planets (Japan)",
+   "content": "full-body woman in striped top and black capris standing barefoot in mirror room, face visible; classic full body standing pose, but mirror reflections duplicate the body, complex lighting/background",
+   "portrait_rights_flag": "no personality rights/consent template; portrait/AI processing consent not documented",
+   "use": "technical reference candidate only if permission obtained; currently lacks portrait AI consent"
+  },
+  {
+   "file": "asia_06.jpg",
+   "title": "File:0B6X8339 (8272950378).jpg",
+   "license": "CC BY 2.0",
+   "artist": "The United States Army Band",
+   "size": "3389x4742",
+   "population_record": "Category:Female train attendants from China (Commons cat)",
+   "content": "waist-up train attendant in uniform, no full body",
+   "portrait_rights_flag": "no consent template",
+   "use": "not usable for full-body"
+  }
+ ],
+ "additional_search": {
+  "commons_model_release_consent": "Commons has Template:Personality rights warning (a warning, not consent); no model-release/consent categories; search for explicit consent/model release found no applicable East Asian adult female full-body photo with documented portrait + AI processing consent.",
+  "no_user_supplied": "no private user photos or consent forms found in repo/workspace"
+ },
+ "gap_conclusion": "未能取得两名满足“明确许可或本人明确同意参与测试”的东亚成年女性测试人物（清晰人脸 + 完整正面全身 + 允许第三方 AI 处理肖像）。公开照片的 CC 版权许可不等于肖像/第三方 AI 处理授权；Commons 上可用的候选要么不是单人/非全身/遮挡/多人，要么仅有版权许可而无肖像及AI处理同意记录。按任务要求先汇报缺口，等待用户提供照片/授权或决定备用方案；因此本阶段不发起任何 Nano Banana 2.1 付费融合调用（0 次，$0.00）。",
+ "fallback_options": [
+  "Option A (recommended): user provides 2 consenting East Asian adult female test persons (clear face, full front body, optional side, height/weight/optional measurements) or photos with documented consent — then run 4-call E1–E4 chain.",
+  "Option B (technical-only, lower product validity): use existing Anny synthetic 3D bodies + style-transfer of Commons photos as appearance reference only with explicit disclosure and not claiming same-person real body; still requires portrait consent for AI processing → not recommended without permission.",
+  "Option C: user supplies 2 publicly licensed photos and confirms they accept limited portrait/AI-processing risk for internal research only (not published) — not recommended without explicit legal permission."
+ ]
+}

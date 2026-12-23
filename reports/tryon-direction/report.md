@@ -1758,3 +1758,91 @@ CPU 无 GPU；单案例 Method C 平均 12.8 s；32 案例约 30 分钟；`scrip
 
 - 下一轮 4 次 Nano Banana 2.1（$0.12）计划已准备未执行；融合失败即停对应人物试穿。
 
+## 19. 真实个人身份融合与统一虚拟试穿闭环验证（2026-12-23）
+
+> 本阶段完成人体建模最后一次必要检查、输入守卫/越界重分类、测量口径披露、普通范围检查、研究页真实性核查、个人形象/虚拟试穿研究原型与版本契约验证；真实东亚女性授权素材缺口导致 19.5 付费实验 E1–E4 未执行（0 次调用，$0.00，PiAPI 余额 $3.171，预算 $0.12 未动）。
+
+### 19.1 越界输入复核（M9_absurd_height）
+
+- 旧判定原因：内部参数子集边界内 height=0.95 + torso-scale-vert-incr=+0.677 + upperlegs-height-incr=+0.623 达到 230.04 cm，四项目标误差在 TOL 内故旧判 pass；但 230 cm 超出当前支持范围，重新归类为 rejected_out_of_range，不计成功拟合。
+- 新增 input_guard.py：支持范围见下表；不静默裁剪/不修改原始输入；HTTP 实测已拒绝并提示。
+
+| 字段 | 支持范围 cm | 说明 |
+|---|---|---|
+| height_cm | 140.0–190.0 | 工程支持包络（成年女性常见范围，非人群统计宣称）：身高 140–190 cm 等；基于 AIST 1991-92 青年女性边际统计（身高 159.13±5.30，P5 151.1/P95 169.5）的宽范围与第17/18阶段普通拟合案例（身高152–168）确定；超出范围明确拒绝，不静默裁剪。 |
+| bust_cm | 70.0–125.0 | 超出范围明确拒绝，不静默修改 |
+| waist_cm | 48.0–110.0 | 超出范围明确拒绝，不静默修改 |
+| hip_cm | 75.0–135.0 | 超出范围明确拒绝，不静默修改 |
+| shoulder_width_cm | 30.0–46.0 | 超出范围明确拒绝，不静默修改 |
+| thigh_cm | 38.0–70.0 | 超出范围明确拒绝，不静默修改 |
+| leg_length_cm | 55.0–110.0 | 超出范围明确拒绝，不静默修改 |
+| torso_length_cm | 45.0–85.0 | 超出范围明确拒绝，不静默修改 |
+
+32 案例新分类：{"total": 32, "valid_in_range_fit_pass": 30, "valid_in_range_fit_fail": 1, "rejected_out_of_range": 1}
+
+### 19.2 围度测量定义（凸包 vs 真实轮廓）
+
+| 案例 | 胸 凸包/轮廓/差 | 腰 凸包/轮廓/差 | 臀 凸包/轮廓/差 |
+|---|---|---|---|
+| neutral_female | 92.11/93.65/-1.54 | 71.62/71.68/-0.06 | 101.35/107.10/-5.75 |
+| height0.6 | 95.61/97.20/-1.59 | 74.48/74.54/-0.06 | 105.21/111.57/-6.36 |
+| weight0.1 | 89.64/90.91/-1.27 | 67.14/67.21/-0.07 | 95.21/98.19/-2.98 |
+| weight0.9 | 96.73/98.68/-1.95 | 76.30/76.37/-0.07 | 108.05/113.34/-5.29 |
+| muscle0.9 | 94.49/95.66/-1.17 | 68.92/69.07/-0.15 | 98.70/117.53/-18.83 |
+| cup1 | 100.53/106.80/-6.27 | 71.63/71.69/-0.06 | 101.35/107.10/-5.75 |
+| hips+0.8 | 92.11/93.65/-1.54 | 71.62/71.68/-0.06 | 115.72/119.93/-4.21 |
+
+- 结论：真实截面折线轮廓更接近软尺围度；腰几乎一致；胸常规差约1.2–1.95cm（cup1 6.27cm）；臀常规差3.0–7.5cm，muscle0.9 达 18.83cm（凸包跨过臀沟/会阴深凹，不能当软尺臀围）。第17–18节拟合用凸包口径；资产契约新增 measurement_caliber 并单列两种口径。
+
+### 19.3 普通范围网格/外观检查
+
+| 案例 | 水密 | 自交对 | 边长比P99/最大 | 局部拉伸P99/最大 | 拟合误差 cm |
+|---|---|---|---|---|---|
+| M1_a_hourglass | True | 40 | 1.055/1.347 | 1.027/1.183 | height_cm +0.08; bust_cm -0.21; waist_cm -0.24; hip_cm -0.06; shoulder_width_cm +0.03 |
+| M1_b_rectangle | True | 40 | 1.082/1.189 | 1.057/1.114 | height_cm -0.02; bust_cm -0.75; waist_cm -0.70; hip_cm -0.62; shoulder_width_cm -0.12 |
+| M1_c_pear | True | 44 | 1.082/1.293 | 1.047/1.19 | height_cm +0.28; bust_cm -0.74; waist_cm -0.44; hip_cm -0.29; shoulder_width_cm -0.02 |
+| M2_h160 | True | 40 | 1.015/1.232 | 0.996/1.051 | height_cm -0.11; bust_cm -0.62; waist_cm -0.39; hip_cm -0.37 |
+| M5_base | True | 40 | 1.031/1.247 | 1.01/1.086 | height_cm +0.06; bust_cm -0.11; waist_cm -0.42; hip_cm -0.63 |
+| M5_hip_plus6 | True | 40 | 1.043/1.122 | 1.017/1.077 | height_cm +0.03; bust_cm -0.83; waist_cm -0.36; hip_cm +0.35 |
+| M7_apple | True | 40 | 1.147/1.355 | 1.097/1.201 | height_cm +0.25; bust_cm -0.81; waist_cm -0.89; hip_cm -0.14; shoulder_width_cm +0.10 |
+| M7_hourglass | True | 40 | 1.085/1.302 | 1.052/1.153 | height_cm +0.09; bust_cm -0.41; waist_cm -0.13; hip_cm -0.11; shoulder_width_cm -0.01 |
+
+- 8 个普通范围案例全部水密、Euler=2、退化面0；脚趾固有自交40–44对（源网格已知限制）；无新增躯干/腋下/胯自交；边长比最大1.12–1.36；头颈比例17.1%为切颈工程设定；CC0 tee/pants 外移后无破洞；外观变体真实渲染保留。
+
+### 19.4 研究页真实性
+- Stage18 外观缩略图仅保存配置、不更新模型（如实标注为仅配置）；Stage19 avatar.html 已实现肤色/发色材质实时变化 + 发型真实网格切换；写实重生成不自动发起付费。
+
+### 19.5 真实素材与授权缺口
+
+| 文件 | 标题 | 许可/作者 | 人群来源 | 内容 | 肖像/同意 | 结论 |
+|---|---|---|---|---|---|---|
+| asia_00.jpg | File:A Woman in Hong Kong.jpg | CC BY 2.0 / Pingz Man | Category:Women of Hong Kong (Commons cat; photo description 一位女士，香港) | head-and-shoulders portrait in cafe, no full body | Template:Personality rights warning present; no model release/consent template | not usable for full-body identity fusion |
+| asia_01.jpg | File:0924 예인 r.jpg | CC BY-SA 4.0 / woolliment (blog.naver.com/muzmon) | Category:Women of South Korea (Commons cat; Korean blog photo) | outdoor full-body/three-quarter woman in striped top and shorts on blue stairs with balloons; face clear but stylized makeup, legs crossed, hands/arms raised, background props | no personality rights/consent template; photographer blog copyright only; portrait/AI processing consent not documented | candidate only for technical reference, NOT for paid third-party AI processing without portrait consent |
+| asia_02.jpg | File:2015년 10월 경기도 과천시 20151025 DSC04612 최광모 Sony RX10.JPG | CC0 / 최광모 (Choe Kwangmo) | Category:Women of South Korea (Commons cat; location Gwacheon, Gyeonggi, Korea) | two older women sitting on bench in park (not full-body, not single person) | CC0 copyright waiver covers copyright; consent for AI processing not documented | not usable (two people, seated, no full body) |
+| asia_03.jpg | File:20090823 Promocja Samsunga na ulicy Szanghaju 0930 3933.jpg | CC BY-SA 4.0 / Jakub Hałun | Category:Women of China, Female promotional models from Shanghai street event (Commons cat/desc) | three promotional models (plus partial fourth) in Shanghai street, full body with hats; multiple people in frame | Template:Personality rights warning; no consent/release | not usable (multiple people, not single subject) |
+| asia_04.jpg | File:Akari-Lisa Ishii.jpg | CC BY-SA 4.0 / Audrey ICON | Category:Women of Japan (lighting designer) | portrait/waist-up, no full body | no consent template | not usable for full-body |
+| asia_05.jpg | File:At teamLab Planets (48277798316).jpg | CC BY-SA 2.0 / Big Ben in Japan | Category:Women of Japan / image photographed at teamLab Planets (Japan) | full-body woman in striped top and black capris standing barefoot in mirror room, face visible; classic full body standing pose, but mirror reflections duplicate the body, complex lighting/background | no personality rights/consent template; portrait/AI processing consent not documented | technical reference candidate only if permission obtained; currently lacks portrait AI consent |
+| asia_06.jpg | File:0B6X8339 (8272950378).jpg | CC BY 2.0 / The United States Army Band | Category:Female train attendants from China (Commons cat) | waist-up train attendant in uniform, no full body | no consent template | not usable for full-body |
+
+结论：未能取得两名满足“明确许可或本人明确同意参与测试”的东亚成年女性测试人物（清晰人脸 + 完整正面全身 + 允许第三方 AI 处理肖像）。公开照片的 CC 版权许可不等于肖像/第三方 AI 处理授权；Commons 上可用的候选要么不是单人/非全身/遮挡/多人，要么仅有版权许可而无肖像及AI处理同意记录。按任务要求先汇报缺口，等待用户提供照片/授权或决定备用方案；因此本阶段不发起任何 Nano Banana 2.1 付费融合调用（0 次，$0.00）。
+
+### 19.6 付费实验与费用
+- 计划 4 次 Nano Banana 2.1（E1–E4，$0.12）；前置条件“测试人物授权明确”不满足，实际 0 次调用 $0.00；无失败 API 任务，无重试/充值/会员。
+
+### 19.7 页面与版本契约
+
+| 场景 | 结果 |
+|---|---|
+| 新请求（v1，tee-banfu2+jeans，front） | True / cache_hit=False / mock_ready / 付费调用 0 |
+| 重复相同请求 | ok=True / cache_hit=True（幂等复用） |
+| 旧/错误 avatar_version 请求 | 拒绝：avatar_version=0 不是当前版本（当前 v1）；不得复用旧版本人物参考，请在新版本上重新试穿 |
+| 以上一次试穿结果作为人物参考 | 拒绝：禁止以上一次试穿结果作为下一次人物参考；必须使用当前 avatar_version 的标准人物图 |
+| 保存新版本 v2 后再次用 v1 | stale_avatar_version：avatar_version=1 不是当前版本（当前 v2）；不得复用旧版本人物参考，请在新版本上重新试穿 |
+| 新版本 v2 请求相同服装 | ok=True / cache_hit=False / 新缓存键 ca96727ee2ef…（不同于 v1） |
+| v2 更换服装组合 | ok=True / cache_hit=False（新键） |
+
+- avatar.html 两模式（我的个人形象 / 三维身材编辑），tryon.html 共享唯一资产+版本/缓存/禁止链式输入；avatar v1→v2 版本递增、旧版本拒绝通过。
+
+### 19.8 未完成/下一步
+- 19.6 真实视觉验收（四列对照的写实形象列与试穿结果列）因 19.5 未执行而无真实图，不伪造不冒用旧图；等待用户提供2名同意参与测试的东亚成年女性素材/授权或指定备用方案，再执行 ≤4 次 ≤$0.12 最小实验。
+

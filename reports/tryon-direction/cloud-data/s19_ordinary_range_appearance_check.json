@@ -1,0 +1,1108 @@
+{
+ "ordinary_cases": {
+  "M1_a_hourglass": {
+   "watertight": true,
+   "self_intersections": 40,
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.906,
+     0.974,
+     1.055,
+     1.347
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.926,
+     1.027,
+     1.183
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.6,
+     36.79
+    ]
+   },
+   "normals": {
+    "signed_volume_m3": 0.049647,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5759,
+    "degenerate_area_faces": 0
+   },
+   "geometry_target_errors": {
+    "height_cm": 0.076,
+    "bust_cm": -0.212,
+    "waist_cm": -0.242,
+    "hip_cm": -0.063,
+    "shoulder_width_cm": 0.027
+   }
+  },
+  "M1_b_rectangle": {
+   "watertight": true,
+   "self_intersections": 40,
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.907,
+     0.989,
+     1.082,
+     1.189
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.925,
+     1.057,
+     1.114
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.76,
+     5.58,
+     36.77
+    ]
+   },
+   "normals": {
+    "signed_volume_m3": 0.053382,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5827,
+    "degenerate_area_faces": 0
+   },
+   "geometry_target_errors": {
+    "height_cm": -0.019,
+    "bust_cm": -0.748,
+    "waist_cm": -0.701,
+    "hip_cm": -0.625,
+    "shoulder_width_cm": -0.118
+   }
+  },
+  "M1_c_pear": {
+   "watertight": true,
+   "self_intersections": 44,
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.929,
+     0.972,
+     1.082,
+     1.293
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.951,
+     1.047,
+     1.19
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.76,
+     5.61,
+     36.82
+    ]
+   },
+   "normals": {
+    "signed_volume_m3": 0.054625,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5813,
+    "degenerate_area_faces": 0
+   },
+   "geometry_target_errors": {
+    "height_cm": 0.278,
+    "bust_cm": -0.742,
+    "waist_cm": -0.444,
+    "hip_cm": -0.295,
+    "shoulder_width_cm": -0.024
+   }
+  },
+  "M2_h160": {
+   "watertight": true,
+   "self_intersections": 40,
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.913,
+     0.979,
+     1.015,
+     1.232
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.922,
+     0.996,
+     1.051
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.6,
+     36.7
+    ]
+   },
+   "normals": {
+    "signed_volume_m3": 0.048272,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5798,
+    "degenerate_area_faces": 0
+   },
+   "geometry_target_errors": {
+    "height_cm": -0.109,
+    "bust_cm": -0.619,
+    "waist_cm": -0.389,
+    "hip_cm": -0.372
+   }
+  },
+  "M5_base": {
+   "watertight": true,
+   "self_intersections": 40,
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.906,
+     0.982,
+     1.031,
+     1.247
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.918,
+     1.01,
+     1.086
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.59,
+     36.35
+    ]
+   },
+   "normals": {
+    "signed_volume_m3": 0.04961,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5804,
+    "degenerate_area_faces": 0
+   },
+   "geometry_target_errors": {
+    "height_cm": 0.057,
+    "bust_cm": -0.111,
+    "waist_cm": -0.424,
+    "hip_cm": -0.627
+   }
+  },
+  "M5_hip_plus6": {
+   "watertight": true,
+   "self_intersections": 40,
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.928,
+     0.974,
+     1.043,
+     1.122
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.947,
+     1.017,
+     1.077
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.61,
+     36.79
+    ]
+   },
+   "normals": {
+    "signed_volume_m3": 0.052235,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5801,
+    "degenerate_area_faces": 0
+   },
+   "geometry_target_errors": {
+    "height_cm": 0.025,
+    "bust_cm": -0.831,
+    "waist_cm": -0.356,
+    "hip_cm": 0.351
+   }
+  },
+  "M7_apple": {
+   "watertight": true,
+   "self_intersections": 40,
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.898,
+     0.989,
+     1.147,
+     1.355
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.918,
+     1.097,
+     1.201
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.76,
+     5.56,
+     37.19
+    ]
+   },
+   "normals": {
+    "signed_volume_m3": 0.055132,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.583,
+    "degenerate_area_faces": 0
+   },
+   "geometry_target_errors": {
+    "height_cm": 0.25,
+    "bust_cm": -0.809,
+    "waist_cm": -0.885,
+    "hip_cm": -0.143,
+    "shoulder_width_cm": 0.099
+   }
+  },
+  "M7_hourglass": {
+   "watertight": true,
+   "self_intersections": 40,
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.91,
+     0.967,
+     1.085,
+     1.302
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.93,
+     1.052,
+     1.153
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.62,
+     36.89
+    ]
+   },
+   "normals": {
+    "signed_volume_m3": 0.051348,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5756,
+    "degenerate_area_faces": 0
+   },
+   "geometry_target_errors": {
+    "height_cm": 0.089,
+    "bust_cm": -0.412,
+    "waist_cm": -0.131,
+    "hip_cm": -0.111,
+    "shoulder_width_cm": -0.007
+   }
+  }
+ },
+ "view_stats": {
+  "M1_a_hourglass": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.2,
+     172.7,
+     176.1
+    ],
+    "min": 23.0,
+    "max": 225.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.1,
+     172.0,
+     174.3
+    ],
+    "min": 6.0,
+    "max": 225.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     169.9,
+     171.5,
+     175.0
+    ],
+    "min": 11.0,
+    "max": 218.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.3,
+     171.8,
+     175.1
+    ],
+    "min": 15.0,
+    "max": 225.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     167.8,
+     156.2,
+     149.8
+    ],
+    "min": 14.0,
+    "max": 226.0
+   }
+  },
+  "M1_c_pear": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.1,
+     172.7,
+     176.1
+    ],
+    "min": 23.0,
+    "max": 225.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.1,
+     172.0,
+     174.4
+    ],
+    "min": 6.0,
+    "max": 225.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     169.6,
+     171.3,
+     174.9
+    ],
+    "min": 11.0,
+    "max": 218.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.2,
+     171.8,
+     175.2
+    ],
+    "min": 15.0,
+    "max": 225.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     167.3,
+     155.5,
+     149.1
+    ],
+    "min": 10.0,
+    "max": 226.0
+   }
+  },
+  "M1_d_inverted": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.5,
+     172.9,
+     176.2
+    ],
+    "min": 23.0,
+    "max": 225.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.4,
+     172.2,
+     174.5
+    ],
+    "min": 7.0,
+    "max": 224.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.1,
+     171.7,
+     175.1
+    ],
+    "min": 10.0,
+    "max": 219.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.5,
+     172.0,
+     175.3
+    ],
+    "min": 16.0,
+    "max": 225.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     169.3,
+     157.4,
+     150.9
+    ],
+    "min": 12.0,
+    "max": 226.0
+   }
+  },
+  "M2_h152": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.3,
+     172.8,
+     176.2
+    ],
+    "min": 24.0,
+    "max": 224.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.4,
+     172.2,
+     174.6
+    ],
+    "min": 6.0,
+    "max": 224.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     169.7,
+     171.4,
+     174.9
+    ],
+    "min": 10.0,
+    "max": 218.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.5,
+     172.0,
+     175.3
+    ],
+    "min": 15.0,
+    "max": 224.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     168.8,
+     157.4,
+     151.3
+    ],
+    "min": 16.0,
+    "max": 226.0
+   }
+  },
+  "M2_h168": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.0,
+     172.4,
+     175.7
+    ],
+    "min": 23.0,
+    "max": 225.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.0,
+     171.9,
+     174.2
+    ],
+    "min": 7.0,
+    "max": 224.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.0,
+     171.6,
+     175.0
+    ],
+    "min": 12.0,
+    "max": 218.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.1,
+     171.6,
+     174.8
+    ],
+    "min": 17.0,
+    "max": 225.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     167.0,
+     155.3,
+     149.0
+    ],
+    "min": 14.0,
+    "max": 226.0
+   }
+  },
+  "M3_short_torso_long_legs": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.0,
+     172.5,
+     176.0
+    ],
+    "min": 23.0,
+    "max": 225.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.1,
+     172.0,
+     174.4
+    ],
+    "min": 7.0,
+    "max": 225.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     169.6,
+     171.3,
+     174.9
+    ],
+    "min": 10.0,
+    "max": 218.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.1,
+     171.7,
+     175.1
+    ],
+    "min": 15.0,
+    "max": 225.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     167.0,
+     155.5,
+     149.2
+    ],
+    "min": 16.0,
+    "max": 226.0
+   }
+  },
+  "M4_wide_shoulder_wide_hip": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.5,
+     173.1,
+     176.6
+    ],
+    "min": 23.0,
+    "max": 225.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.1,
+     172.0,
+     174.5
+    ],
+    "min": 7.0,
+    "max": 224.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     169.7,
+     171.5,
+     175.1
+    ],
+    "min": 11.0,
+    "max": 219.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.5,
+     172.1,
+     175.5
+    ],
+    "min": 15.0,
+    "max": 225.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     168.9,
+     157.1,
+     150.5
+    ],
+    "min": 15.0,
+    "max": 226.0
+   }
+  },
+  "M5_bust_plus6": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.2,
+     172.7,
+     176.1
+    ],
+    "min": 22.0,
+    "max": 225.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.3,
+     172.1,
+     174.4
+    ],
+    "min": 6.0,
+    "max": 224.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     169.8,
+     171.5,
+     175.0
+    ],
+    "min": 11.0,
+    "max": 218.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.3,
+     171.8,
+     175.2
+    ],
+    "min": 15.0,
+    "max": 225.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     167.6,
+     156.1,
+     149.9
+    ],
+    "min": 15.0,
+    "max": 226.0
+   }
+  },
+  "M5_hip_plus6": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.1,
+     172.6,
+     176.1
+    ],
+    "min": 23.0,
+    "max": 225.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.1,
+     172.0,
+     174.4
+    ],
+    "min": 7.0,
+    "max": 225.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     169.6,
+     171.3,
+     174.9
+    ],
+    "min": 11.0,
+    "max": 218.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.2,
+     171.8,
+     175.2
+    ],
+    "min": 15.0,
+    "max": 225.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     167.4,
+     155.7,
+     149.3
+    ],
+    "min": 14.0,
+    "max": 226.0
+   }
+  },
+  "M6_deep": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.9,
+     172.4,
+     175.8
+    ],
+    "min": 23.0,
+    "max": 225.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.3,
+     172.2,
+     174.6
+    ],
+    "min": 6.0,
+    "max": 224.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     169.8,
+     171.4,
+     174.8
+    ],
+    "min": 11.0,
+    "max": 218.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.1,
+     171.7,
+     175.1
+    ],
+    "min": 16.0,
+    "max": 225.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     167.3,
+     155.4,
+     148.9
+    ],
+    "min": 15.0,
+    "max": 226.0
+   }
+  },
+  "M7_apple": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.4,
+     172.8,
+     176.2
+    ],
+    "min": 23.0,
+    "max": 225.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.5,
+     172.3,
+     174.6
+    ],
+    "min": 6.0,
+    "max": 225.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     169.9,
+     171.6,
+     175.1
+    ],
+    "min": 11.0,
+    "max": 219.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.6,
+     172.1,
+     175.3
+    ],
+    "min": 16.0,
+    "max": 225.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     168.0,
+     156.5,
+     150.2
+    ],
+    "min": 14.0,
+    "max": 226.0
+   }
+  },
+  "M7_hourglass": {
+   "front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.2,
+     172.7,
+     176.1
+    ],
+    "min": 23.0,
+    "max": 225.0
+   },
+   "side": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     171.1,
+     172.0,
+     174.4
+    ],
+    "min": 7.0,
+    "max": 225.0
+   },
+   "back": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     169.8,
+     171.5,
+     175.0
+    ],
+    "min": 11.0,
+    "max": 218.0
+   },
+   "quarter": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     170.3,
+     171.8,
+     175.1
+    ],
+    "min": 16.0,
+    "max": 225.0
+   },
+   "face_front": {
+    "size": [
+     300,
+     450
+    ],
+    "mean_rgb": [
+     167.9,
+     156.2,
+     149.9
+    ],
+    "min": 14.0,
+    "max": 226.0
+   }
+  }
+ },
+ "notes": [
+  "Ordinary range cases are within supported height 152–168 cm and bust 83–93/waist 64–80/hip 88–100 cm; stage18 images for 12 shapes include 5 views each (360x540/300x450) from the same 3D mesh (by construction same geometry).",
+  "Head/neck ratio fixed by stage18 head cut (17.1% above cut plane, engineering convention, no scaling of body); chest/abdomen/hip naturalness visually checked in report section 18/19 images; base clothing holes/penetration not visible after normal offset (stage18).",
+  "Hair-body penetration: MPFB hair meshes were fitted by mhclо onto full Anny body; no automated collision detection; visual check shows hair outside head/skull, no visible hair entering chest/face."
+ ]
+}
