@@ -1,0 +1,78 @@
+{
+ "test_flow": [
+  {
+   "step": "save confirmed v1",
+   "result": {
+    "ok": true,
+    "avatar_id": "version_test",
+    "avatar_version": 1,
+    "saved_path": "out/avatars/research/version_test.json"
+   }
+  },
+  {
+   "step": "modify appearance + bust -> save v2",
+   "result": {
+    "ok": true,
+    "avatar_id": "version_test",
+    "avatar_version": 2,
+    "saved_path": "out/avatars/research/version_test.json"
+   }
+  },
+  {
+   "step": "unconfirmed save rejected",
+   "result": {
+    "http_status": 400,
+    "error": "必须用户确认后才能保存唯一人物资产"
+   }
+  }
+ ],
+ "stored": {
+  "avatar_id": "version_test",
+  "avatar_version": 2,
+  "versions_in_history": [
+   1,
+   2
+  ],
+  "v1_appearance": {
+   "skin": "light",
+   "hair_style": "short",
+   "hair_color": "black",
+   "note": "appearance config saved; realistic render not generated locally (paid fusion pending)"
+  },
+  "v2_appearance": {
+   "skin": "light",
+   "hair_style": "long",
+   "hair_color": "black",
+   "note": "appearance config saved; realistic render not generated locally (paid fusion pending)"
+  },
+  "v2_user_inputs": {
+   "height_cm": 160.0,
+   "bust_cm": 89.0,
+   "waist_cm": 69.0,
+   "hip_cm": 93.0
+  },
+  "v2_fitted": {
+   "height_cm": 159.99,
+   "bust_cm": 87.62,
+   "waist_cm": 68.21,
+   "hip_cm": 93.1,
+   "shoulder_width_cm": 36.87,
+   "thigh_cm": 51.5,
+   "leg_length_cm": 73.94,
+   "bust_width_cm": 27.66,
+   "bust_depth_cm": 21.95,
+   "waist_width_cm": 25.31,
+   "waist_depth_cm": 16.6,
+   "hip_width_cm": 35.71,
+   "hip_depth_cm": 19.34,
+   "pelvis_width_cm": 35.71
+  },
+  "v2_errors": {
+   "height_cm": -0.01,
+   "bust_cm": -0.38,
+   "waist_cm": -0.79,
+   "hip_cm": 0.1
+  },
+  "note": "Two versions stored; current=v2; v1 preserved in history; unconfirmed save rejected with HTTP 400. Research-only file out/avatars/research/version_test.json; production DB untouched."
+ }
+}

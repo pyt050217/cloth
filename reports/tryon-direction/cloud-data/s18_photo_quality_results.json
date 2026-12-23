@@ -1,0 +1,777 @@
+{
+ "slim_front_a_raw.jpg": {
+  "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/source_photos/slim_front_a_raw.jpg",
+  "image_size": [
+   1365,
+   2048
+  ],
+  "checks": {
+   "is_single_person_heuristic": {
+    "value": 1,
+    "ok": true,
+    "note": "foreground component count heuristic; fails for complex/cluttered backgrounds"
+   },
+   "full_body_in_frame": {
+    "value": true,
+    "top_frac": 0.006,
+    "bottom_frac": 0.992,
+    "ok": true,
+    "note": "requires foreground reaching near top and bottom; full-body check unreliable for sitting/cropped/close-up photos"
+   },
+   "occlusion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no occlusion detector in this light prototype; must be confirmed by user"
+   },
+   "camera_angle": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires manual/user confirmation or pose estimation model (not installed)"
+   },
+   "pose": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "standing/arms/legs check requires pose model; manual confirmation only"
+   },
+   "clothing_looseness": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires segmentation/pose; warn user to wear fitted clothing; not measured"
+   },
+   "sharpness": {
+    "value": 228.9,
+    "ok": true,
+    "note": "Laplacian variance on <=512px image; threshold heuristic"
+   },
+   "face_visible_heuristic": {
+    "value": 0.2069,
+    "ok": true,
+    "note": "YCbCr skin-color area in upper center, NOT face detection/recognition"
+   },
+   "perspective_distortion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no lens/pose model; user should use eye-level camera, full body, minimal tilt"
+   },
+   "resolution": {
+    "value": [
+     1365,
+     2048
+    ],
+    "ok": true,
+    "note": "min side >= 400 px heuristic"
+   },
+   "brightness": {
+    "value": 200.7,
+    "ok": true
+   },
+   "border_uniformity_std": {
+    "value": 28.6,
+    "ok": true,
+    "note": "plain background likely if low"
+   },
+   "colorfulness": {
+    "value": 17.6
+   },
+   "main_foreground_fraction": 0.3939,
+   "foreground_height_width_aspect": 1.55,
+   "skin_fraction": 0.085,
+   "edge_strength": 4.27
+  },
+  "warnings": [
+   "遮挡/拍摄角度/姿态/衣物宽松度/透视畸变：本轻量原型未自动检测，需用户确认"
+  ],
+  "summary": "pass",
+  "allowed_use": "full_body_proportion_assist",
+  "auto_reject": false
+ },
+ "full_front_raw.jpg": {
+  "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/source_photos/full_front_raw.jpg",
+  "image_size": [
+   2592,
+   3888
+  ],
+  "checks": {
+   "is_single_person_heuristic": {
+    "value": 1,
+    "ok": true,
+    "note": "foreground component count heuristic; fails for complex/cluttered backgrounds"
+   },
+   "full_body_in_frame": {
+    "value": true,
+    "top_frac": 0.006,
+    "bottom_frac": 0.992,
+    "ok": true,
+    "note": "requires foreground reaching near top and bottom; full-body check unreliable for sitting/cropped/close-up photos"
+   },
+   "occlusion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no occlusion detector in this light prototype; must be confirmed by user"
+   },
+   "camera_angle": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires manual/user confirmation or pose estimation model (not installed)"
+   },
+   "pose": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "standing/arms/legs check requires pose model; manual confirmation only"
+   },
+   "clothing_looseness": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires segmentation/pose; warn user to wear fitted clothing; not measured"
+   },
+   "sharpness": {
+    "value": 131.5,
+    "ok": true,
+    "note": "Laplacian variance on <=512px image; threshold heuristic"
+   },
+   "face_visible_heuristic": {
+    "value": 0.6653,
+    "ok": true,
+    "note": "YCbCr skin-color area in upper center, NOT face detection/recognition"
+   },
+   "perspective_distortion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no lens/pose model; user should use eye-level camera, full body, minimal tilt"
+   },
+   "resolution": {
+    "value": [
+     2592,
+     3888
+    ],
+    "ok": true,
+    "note": "min side >= 400 px heuristic"
+   },
+   "brightness": {
+    "value": 104.5,
+    "ok": true
+   },
+   "border_uniformity_std": {
+    "value": 32.3,
+    "ok": true,
+    "note": "plain background likely if low"
+   },
+   "colorfulness": {
+    "value": 35.1
+   },
+   "main_foreground_fraction": 0.5991,
+   "foreground_height_width_aspect": 1.51,
+   "skin_fraction": 0.806,
+   "edge_strength": 6.31
+  },
+  "warnings": [
+   "遮挡/拍摄角度/姿态/衣物宽松度/透视畸变：本轻量原型未自动检测，需用户确认"
+  ],
+  "summary": "pass",
+  "allowed_use": "full_body_proportion_assist",
+  "auto_reject": false
+ },
+ "asia_00.jpg": {
+  "path": "/home/pyt/workspace/ai-wardrobe/research/v15-asia-body/out/candidates/asia_00.jpg",
+  "image_size": [
+   500,
+   667
+  ],
+  "checks": {
+   "is_single_person_heuristic": {
+    "value": 1,
+    "ok": true,
+    "note": "foreground component count heuristic; fails for complex/cluttered backgrounds"
+   },
+   "full_body_in_frame": {
+    "value": true,
+    "top_frac": 0.006,
+    "bottom_frac": 0.992,
+    "ok": true,
+    "note": "requires foreground reaching near top and bottom; full-body check unreliable for sitting/cropped/close-up photos"
+   },
+   "occlusion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no occlusion detector in this light prototype; must be confirmed by user"
+   },
+   "camera_angle": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires manual/user confirmation or pose estimation model (not installed)"
+   },
+   "pose": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "standing/arms/legs check requires pose model; manual confirmation only"
+   },
+   "clothing_looseness": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires segmentation/pose; warn user to wear fitted clothing; not measured"
+   },
+   "sharpness": {
+    "value": 217.5,
+    "ok": true,
+    "note": "Laplacian variance on <=512px image; threshold heuristic"
+   },
+   "face_visible_heuristic": {
+    "value": 0.6176,
+    "ok": true,
+    "note": "YCbCr skin-color area in upper center, NOT face detection/recognition"
+   },
+   "perspective_distortion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no lens/pose model; user should use eye-level camera, full body, minimal tilt"
+   },
+   "resolution": {
+    "value": [
+     500,
+     667
+    ],
+    "ok": true,
+    "note": "min side >= 400 px heuristic"
+   },
+   "brightness": {
+    "value": 157.8,
+    "ok": true
+   },
+   "border_uniformity_std": {
+    "value": 43.7,
+    "ok": true,
+    "note": "plain background likely if low"
+   },
+   "colorfulness": {
+    "value": 42.1
+   },
+   "main_foreground_fraction": 0.8545,
+   "foreground_height_width_aspect": 1.34,
+   "skin_fraction": 0.5714,
+   "edge_strength": 7.32
+  },
+  "warnings": [
+   "遮挡/拍摄角度/姿态/衣物宽松度/透视畸变：本轻量原型未自动检测，需用户确认"
+  ],
+  "summary": "pass",
+  "allowed_use": "full_body_proportion_assist",
+  "auto_reject": false
+ },
+ "asia_01.jpg": {
+  "path": "/home/pyt/workspace/ai-wardrobe/research/v15-asia-body/out/candidates/asia_01.jpg",
+  "image_size": [
+   500,
+   750
+  ],
+  "checks": {
+   "is_single_person_heuristic": {
+    "value": 1,
+    "ok": true,
+    "note": "foreground component count heuristic; fails for complex/cluttered backgrounds"
+   },
+   "full_body_in_frame": {
+    "value": true,
+    "top_frac": 0.006,
+    "bottom_frac": 0.992,
+    "ok": true,
+    "note": "requires foreground reaching near top and bottom; full-body check unreliable for sitting/cropped/close-up photos"
+   },
+   "occlusion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no occlusion detector in this light prototype; must be confirmed by user"
+   },
+   "camera_angle": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires manual/user confirmation or pose estimation model (not installed)"
+   },
+   "pose": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "standing/arms/legs check requires pose model; manual confirmation only"
+   },
+   "clothing_looseness": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires segmentation/pose; warn user to wear fitted clothing; not measured"
+   },
+   "sharpness": {
+    "value": 2538.9,
+    "ok": true,
+    "note": "Laplacian variance on <=512px image; threshold heuristic"
+   },
+   "face_visible_heuristic": {
+    "value": 0.1284,
+    "ok": true,
+    "note": "YCbCr skin-color area in upper center, NOT face detection/recognition"
+   },
+   "perspective_distortion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no lens/pose model; user should use eye-level camera, full body, minimal tilt"
+   },
+   "resolution": {
+    "value": [
+     500,
+     750
+    ],
+    "ok": true,
+    "note": "min side >= 400 px heuristic"
+   },
+   "brightness": {
+    "value": 136.7,
+    "ok": true
+   },
+   "border_uniformity_std": {
+    "value": 53.0,
+    "ok": false,
+    "note": "plain background likely if low"
+   },
+   "colorfulness": {
+    "value": 99.1
+   },
+   "main_foreground_fraction": 0.8389,
+   "foreground_height_width_aspect": 1.51,
+   "skin_fraction": 0.1591,
+   "edge_strength": 23.92
+  },
+  "warnings": [
+   "遮挡/拍摄角度/姿态/衣物宽松度/透视畸变：本轻量原型未自动检测，需用户确认"
+  ],
+  "summary": "pass",
+  "allowed_use": "full_body_proportion_assist",
+  "auto_reject": false
+ },
+ "asia_02.jpg": {
+  "path": "/home/pyt/workspace/ai-wardrobe/research/v15-asia-body/out/candidates/asia_02.jpg",
+  "image_size": [
+   500,
+   750
+  ],
+  "checks": {
+   "is_single_person_heuristic": {
+    "value": 1,
+    "ok": true,
+    "note": "foreground component count heuristic; fails for complex/cluttered backgrounds"
+   },
+   "full_body_in_frame": {
+    "value": true,
+    "top_frac": 0.006,
+    "bottom_frac": 0.992,
+    "ok": true,
+    "note": "requires foreground reaching near top and bottom; full-body check unreliable for sitting/cropped/close-up photos"
+   },
+   "occlusion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no occlusion detector in this light prototype; must be confirmed by user"
+   },
+   "camera_angle": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires manual/user confirmation or pose estimation model (not installed)"
+   },
+   "pose": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "standing/arms/legs check requires pose model; manual confirmation only"
+   },
+   "clothing_looseness": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires segmentation/pose; warn user to wear fitted clothing; not measured"
+   },
+   "sharpness": {
+    "value": 1059.8,
+    "ok": true,
+    "note": "Laplacian variance on <=512px image; threshold heuristic"
+   },
+   "face_visible_heuristic": {
+    "value": 0.2663,
+    "ok": true,
+    "note": "YCbCr skin-color area in upper center, NOT face detection/recognition"
+   },
+   "perspective_distortion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no lens/pose model; user should use eye-level camera, full body, minimal tilt"
+   },
+   "resolution": {
+    "value": [
+     500,
+     750
+    ],
+    "ok": true,
+    "note": "min side >= 400 px heuristic"
+   },
+   "brightness": {
+    "value": 104.6,
+    "ok": true
+   },
+   "border_uniformity_std": {
+    "value": 41.8,
+    "ok": true,
+    "note": "plain background likely if low"
+   },
+   "colorfulness": {
+    "value": 40.2
+   },
+   "main_foreground_fraction": 0.8047,
+   "foreground_height_width_aspect": 1.51,
+   "skin_fraction": 0.3675,
+   "edge_strength": 16.82
+  },
+  "warnings": [
+   "遮挡/拍摄角度/姿态/衣物宽松度/透视畸变：本轻量原型未自动检测，需用户确认"
+  ],
+  "summary": "pass",
+  "allowed_use": "full_body_proportion_assist",
+  "auto_reject": false
+ },
+ "asia_03.jpg": {
+  "path": "/home/pyt/workspace/ai-wardrobe/research/v15-asia-body/out/candidates/asia_03.jpg",
+  "image_size": [
+   500,
+   752
+  ],
+  "checks": {
+   "is_single_person_heuristic": {
+    "value": 1,
+    "ok": true,
+    "note": "foreground component count heuristic; fails for complex/cluttered backgrounds"
+   },
+   "full_body_in_frame": {
+    "value": true,
+    "top_frac": 0.006,
+    "bottom_frac": 0.992,
+    "ok": true,
+    "note": "requires foreground reaching near top and bottom; full-body check unreliable for sitting/cropped/close-up photos"
+   },
+   "occlusion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no occlusion detector in this light prototype; must be confirmed by user"
+   },
+   "camera_angle": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires manual/user confirmation or pose estimation model (not installed)"
+   },
+   "pose": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "standing/arms/legs check requires pose model; manual confirmation only"
+   },
+   "clothing_looseness": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires segmentation/pose; warn user to wear fitted clothing; not measured"
+   },
+   "sharpness": {
+    "value": 2067.5,
+    "ok": true,
+    "note": "Laplacian variance on <=512px image; threshold heuristic"
+   },
+   "face_visible_heuristic": {
+    "value": 0.4003,
+    "ok": true,
+    "note": "YCbCr skin-color area in upper center, NOT face detection/recognition"
+   },
+   "perspective_distortion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no lens/pose model; user should use eye-level camera, full body, minimal tilt"
+   },
+   "resolution": {
+    "value": [
+     500,
+     752
+    ],
+    "ok": true,
+    "note": "min side >= 400 px heuristic"
+   },
+   "brightness": {
+    "value": 128.8,
+    "ok": true
+   },
+   "border_uniformity_std": {
+    "value": 42.7,
+    "ok": true,
+    "note": "plain background likely if low"
+   },
+   "colorfulness": {
+    "value": 34.9
+   },
+   "main_foreground_fraction": 0.7255,
+   "foreground_height_width_aspect": 1.51,
+   "skin_fraction": 0.3763,
+   "edge_strength": 19.05
+  },
+  "warnings": [
+   "遮挡/拍摄角度/姿态/衣物宽松度/透视畸变：本轻量原型未自动检测，需用户确认"
+  ],
+  "summary": "pass",
+  "allowed_use": "full_body_proportion_assist",
+  "auto_reject": false
+ },
+ "asia_04.jpg": {
+  "path": "/home/pyt/workspace/ai-wardrobe/research/v15-asia-body/out/candidates/asia_04.jpg",
+  "image_size": [
+   500,
+   750
+  ],
+  "checks": {
+   "is_single_person_heuristic": {
+    "value": 1,
+    "ok": true,
+    "note": "foreground component count heuristic; fails for complex/cluttered backgrounds"
+   },
+   "full_body_in_frame": {
+    "value": true,
+    "top_frac": 0.006,
+    "bottom_frac": 0.992,
+    "ok": true,
+    "note": "requires foreground reaching near top and bottom; full-body check unreliable for sitting/cropped/close-up photos"
+   },
+   "occlusion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no occlusion detector in this light prototype; must be confirmed by user"
+   },
+   "camera_angle": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires manual/user confirmation or pose estimation model (not installed)"
+   },
+   "pose": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "standing/arms/legs check requires pose model; manual confirmation only"
+   },
+   "clothing_looseness": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires segmentation/pose; warn user to wear fitted clothing; not measured"
+   },
+   "sharpness": {
+    "value": 385.1,
+    "ok": true,
+    "note": "Laplacian variance on <=512px image; threshold heuristic"
+   },
+   "face_visible_heuristic": {
+    "value": 0.3688,
+    "ok": true,
+    "note": "YCbCr skin-color area in upper center, NOT face detection/recognition"
+   },
+   "perspective_distortion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no lens/pose model; user should use eye-level camera, full body, minimal tilt"
+   },
+   "resolution": {
+    "value": [
+     500,
+     750
+    ],
+    "ok": true,
+    "note": "min side >= 400 px heuristic"
+   },
+   "brightness": {
+    "value": 143.7,
+    "ok": true
+   },
+   "border_uniformity_std": {
+    "value": 99.5,
+    "ok": false,
+    "note": "plain background likely if low"
+   },
+   "colorfulness": {
+    "value": 16.4
+   },
+   "main_foreground_fraction": 0.9279,
+   "foreground_height_width_aspect": 1.51,
+   "skin_fraction": 0.1468,
+   "edge_strength": 5.79
+  },
+  "warnings": [
+   "遮挡/拍摄角度/姿态/衣物宽松度/透视畸变：本轻量原型未自动检测，需用户确认"
+  ],
+  "summary": "pass",
+  "allowed_use": "full_body_proportion_assist",
+  "auto_reject": false
+ },
+ "asia_05.jpg": {
+  "path": "/home/pyt/workspace/ai-wardrobe/research/v15-asia-body/out/candidates/asia_05.jpg",
+  "image_size": [
+   500,
+   750
+  ],
+  "checks": {
+   "is_single_person_heuristic": {
+    "value": 1,
+    "ok": true,
+    "note": "foreground component count heuristic; fails for complex/cluttered backgrounds"
+   },
+   "full_body_in_frame": {
+    "value": true,
+    "top_frac": 0.006,
+    "bottom_frac": 0.992,
+    "ok": true,
+    "note": "requires foreground reaching near top and bottom; full-body check unreliable for sitting/cropped/close-up photos"
+   },
+   "occlusion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no occlusion detector in this light prototype; must be confirmed by user"
+   },
+   "camera_angle": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires manual/user confirmation or pose estimation model (not installed)"
+   },
+   "pose": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "standing/arms/legs check requires pose model; manual confirmation only"
+   },
+   "clothing_looseness": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires segmentation/pose; warn user to wear fitted clothing; not measured"
+   },
+   "sharpness": {
+    "value": 2812.5,
+    "ok": true,
+    "note": "Laplacian variance on <=512px image; threshold heuristic"
+   },
+   "face_visible_heuristic": {
+    "value": 0.0006,
+    "ok": false,
+    "note": "YCbCr skin-color area in upper center, NOT face detection/recognition"
+   },
+   "perspective_distortion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no lens/pose model; user should use eye-level camera, full body, minimal tilt"
+   },
+   "resolution": {
+    "value": [
+     500,
+     750
+    ],
+    "ok": true,
+    "note": "min side >= 400 px heuristic"
+   },
+   "brightness": {
+    "value": 158.0,
+    "ok": true
+   },
+   "border_uniformity_std": {
+    "value": 36.8,
+    "ok": true,
+    "note": "plain background likely if low"
+   },
+   "colorfulness": {
+    "value": 22.8
+   },
+   "main_foreground_fraction": 0.4018,
+   "foreground_height_width_aspect": 1.51,
+   "skin_fraction": 0.0002,
+   "edge_strength": 33.03
+  },
+  "warnings": [
+   "上半身中央未检测到肤色区域（人脸可能不可见或非正面）",
+   "遮挡/拍摄角度/姿态/衣物宽松度/透视畸变：本轻量原型未自动检测，需用户确认"
+  ],
+  "summary": "pass",
+  "allowed_use": "full_body_proportion_assist",
+  "auto_reject": false
+ },
+ "asia_06.jpg": {
+  "path": "/home/pyt/workspace/ai-wardrobe/research/v15-asia-body/out/candidates/asia_06.jpg",
+  "image_size": [
+   500,
+   700
+  ],
+  "checks": {
+   "is_single_person_heuristic": {
+    "value": 1,
+    "ok": true,
+    "note": "foreground component count heuristic; fails for complex/cluttered backgrounds"
+   },
+   "full_body_in_frame": {
+    "value": true,
+    "top_frac": 0.006,
+    "bottom_frac": 0.992,
+    "ok": true,
+    "note": "requires foreground reaching near top and bottom; full-body check unreliable for sitting/cropped/close-up photos"
+   },
+   "occlusion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no occlusion detector in this light prototype; must be confirmed by user"
+   },
+   "camera_angle": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires manual/user confirmation or pose estimation model (not installed)"
+   },
+   "pose": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "standing/arms/legs check requires pose model; manual confirmation only"
+   },
+   "clothing_looseness": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "requires segmentation/pose; warn user to wear fitted clothing; not measured"
+   },
+   "sharpness": {
+    "value": 475.1,
+    "ok": true,
+    "note": "Laplacian variance on <=512px image; threshold heuristic"
+   },
+   "face_visible_heuristic": {
+    "value": 0.1937,
+    "ok": true,
+    "note": "YCbCr skin-color area in upper center, NOT face detection/recognition"
+   },
+   "perspective_distortion": {
+    "value": "not_detected",
+    "ok": true,
+    "note": "no lens/pose model; user should use eye-level camera, full body, minimal tilt"
+   },
+   "resolution": {
+    "value": [
+     500,
+     700
+    ],
+    "ok": true,
+    "note": "min side >= 400 px heuristic"
+   },
+   "brightness": {
+    "value": 88.3,
+    "ok": true
+   },
+   "border_uniformity_std": {
+    "value": 92.9,
+    "ok": false,
+    "note": "plain background likely if low"
+   },
+   "colorfulness": {
+    "value": 23.9
+   },
+   "main_foreground_fraction": 0.9395,
+   "foreground_height_width_aspect": 1.41,
+   "skin_fraction": 0.2002,
+   "edge_strength": 8.44
+  },
+  "warnings": [
+   "遮挡/拍摄角度/姿态/衣物宽松度/透视畸变：本轻量原型未自动检测，需用户确认"
+  ],
+  "summary": "pass",
+  "allowed_use": "full_body_proportion_assist",
+  "auto_reject": false
+ }
+}

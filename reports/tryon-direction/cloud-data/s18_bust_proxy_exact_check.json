@@ -1,0 +1,1839 @@
+{
+ "n_cases": 22,
+ "max_abs_diff_cm": {
+  "height_cm": 0.0,
+  "bust_cm": 0.45,
+  "waist_cm": 0.38,
+  "hip_cm": 0.24,
+  "shoulder_width_cm": 0.06,
+  "thigh_cm": 0.25,
+  "bust_width_cm": 0.11,
+  "bust_depth_cm": 0.19,
+  "waist_width_cm": 0.1,
+  "waist_depth_cm": 0.26,
+  "hip_width_cm": 0.24,
+  "hip_depth_cm": 0.5
+ },
+ "worst_bust_cases": [
+  {
+   "name": "cup0",
+   "bust": {
+    "exact": 84.66,
+    "proxy": 85.11,
+    "diff": 0.45
+   },
+   "frac": 0.725
+  },
+  {
+   "name": "bust-0.5",
+   "bust": {
+    "exact": 83.54,
+    "proxy": 83.99,
+    "diff": 0.45
+   },
+   "frac": 0.73
+  },
+  {
+   "name": "torso-depth+0.8",
+   "bust": {
+    "exact": 98.5,
+    "proxy": 98.94,
+    "diff": 0.44
+   },
+   "frac": 0.73
+  },
+  {
+   "name": "height0.4",
+   "bust": {
+    "exact": 87.72,
+    "proxy": 88.14,
+    "diff": 0.42
+   },
+   "frac": 0.725
+  },
+  {
+   "name": "asian1",
+   "bust": {
+    "exact": 87.42,
+    "proxy": 87.84,
+    "diff": 0.42
+   },
+   "frac": 0.735
+  }
+ ],
+ "cases": [
+  {
+   "name": "base",
+   "ph": {},
+   "lc": {},
+   "bust_frac": 0.735,
+   "waist_frac": 0.645,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 92.11,
+    "proxy": 92.5,
+    "diff": 0.4
+   },
+   "waist_cm": {
+    "exact": 71.62,
+    "proxy": 71.92,
+    "diff": 0.3
+   },
+   "hip_cm": {
+    "exact": 101.35,
+    "proxy": 101.55,
+    "diff": 0.2
+   },
+   "shoulder_width_cm": {
+    "exact": 39.98,
+    "proxy": 39.99,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 53.55,
+    "proxy": 53.74,
+    "diff": 0.2
+   },
+   "bust_width_cm": {
+    "exact": 29.67,
+    "proxy": 29.76,
+    "diff": 0.09
+   },
+   "bust_depth_cm": {
+    "exact": 22.22,
+    "proxy": 22.39,
+    "diff": 0.17
+   },
+   "waist_width_cm": {
+    "exact": 26.39,
+    "proxy": 26.44,
+    "diff": 0.05
+   },
+   "waist_depth_cm": {
+    "exact": 17.21,
+    "proxy": 17.37,
+    "diff": 0.17
+   },
+   "hip_width_cm": {
+    "exact": 38.66,
+    "proxy": 38.71,
+    "diff": 0.05
+   },
+   "hip_depth_cm": {
+    "exact": 21.45,
+    "proxy": 21.55,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 93.65,
+    "waist_contour_cm": 71.68,
+    "hip_contour_cm": 107.1
+   },
+   "hull_minus_contour": {
+    "bust": -1.54,
+    "waist": -0.06,
+    "hip": -5.75
+   }
+  },
+  {
+   "name": "height0.4",
+   "ph": {
+    "height": 0.4
+   },
+   "lc": {},
+   "bust_frac": 0.725,
+   "waist_frac": 0.64,
+   "hip_frac": 0.485,
+   "height_cm": {
+    "exact": 165.97,
+    "proxy": 165.97,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 87.72,
+    "proxy": 88.14,
+    "diff": 0.42
+   },
+   "waist_cm": {
+    "exact": 68.77,
+    "proxy": 69.09,
+    "diff": 0.31
+   },
+   "hip_cm": {
+    "exact": 97.43,
+    "proxy": 97.62,
+    "diff": 0.19
+   },
+   "shoulder_width_cm": {
+    "exact": 35.87,
+    "proxy": 35.93,
+    "diff": 0.06
+   },
+   "thigh_cm": {
+    "exact": 52.43,
+    "proxy": 52.68,
+    "diff": 0.25
+   },
+   "bust_width_cm": {
+    "exact": 28.21,
+    "proxy": 28.32,
+    "diff": 0.11
+   },
+   "bust_depth_cm": {
+    "exact": 21.21,
+    "proxy": 21.4,
+    "diff": 0.18
+   },
+   "waist_width_cm": {
+    "exact": 25.33,
+    "proxy": 25.35,
+    "diff": 0.02
+   },
+   "waist_depth_cm": {
+    "exact": 16.54,
+    "proxy": 16.71,
+    "diff": 0.17
+   },
+   "hip_width_cm": {
+    "exact": 37.32,
+    "proxy": 37.24,
+    "diff": -0.08
+   },
+   "hip_depth_cm": {
+    "exact": 20.48,
+    "proxy": 20.77,
+    "diff": 0.29
+   },
+   "contour_cm": {
+    "bust_contour_cm": 89.29,
+    "waist_contour_cm": 68.84,
+    "hip_contour_cm": 103.5
+   },
+   "hull_minus_contour": {
+    "bust": -1.57,
+    "waist": -0.07,
+    "hip": -6.08
+   }
+  },
+  {
+   "name": "height0.6",
+   "ph": {
+    "height": 0.6
+   },
+   "lc": {},
+   "bust_frac": 0.74,
+   "waist_frac": 0.655,
+   "hip_frac": 0.5,
+   "height_cm": {
+    "exact": 187.76,
+    "proxy": 187.76,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 95.61,
+    "proxy": 96.0,
+    "diff": 0.39
+   },
+   "waist_cm": {
+    "exact": 74.48,
+    "proxy": 74.77,
+    "diff": 0.29
+   },
+   "hip_cm": {
+    "exact": 105.21,
+    "proxy": 105.35,
+    "diff": 0.14
+   },
+   "shoulder_width_cm": {
+    "exact": 43.5,
+    "proxy": 43.52,
+    "diff": 0.02
+   },
+   "thigh_cm": {
+    "exact": 54.7,
+    "proxy": 54.85,
+    "diff": 0.15
+   },
+   "bust_width_cm": {
+    "exact": 30.83,
+    "proxy": 30.93,
+    "diff": 0.1
+   },
+   "bust_depth_cm": {
+    "exact": 23.09,
+    "proxy": 23.24,
+    "diff": 0.15
+   },
+   "waist_width_cm": {
+    "exact": 27.39,
+    "proxy": 27.49,
+    "diff": 0.1
+   },
+   "waist_depth_cm": {
+    "exact": 18.03,
+    "proxy": 18.06,
+    "diff": 0.03
+   },
+   "hip_width_cm": {
+    "exact": 40.18,
+    "proxy": 40.2,
+    "diff": 0.02
+   },
+   "hip_depth_cm": {
+    "exact": 22.17,
+    "proxy": 22.26,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 97.2,
+    "waist_contour_cm": 74.54,
+    "hip_contour_cm": 111.57
+   },
+   "hull_minus_contour": {
+    "bust": -1.59,
+    "waist": -0.06,
+    "hip": -6.35
+   }
+  },
+  {
+   "name": "height0.7",
+   "ph": {
+    "height": 0.7
+   },
+   "lc": {},
+   "bust_frac": 0.745,
+   "waist_frac": 0.66,
+   "hip_frac": 0.51,
+   "height_cm": {
+    "exact": 198.65,
+    "proxy": 198.65,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 99.19,
+    "proxy": 99.6,
+    "diff": 0.41
+   },
+   "waist_cm": {
+    "exact": 77.31,
+    "proxy": 77.6,
+    "diff": 0.28
+   },
+   "hip_cm": {
+    "exact": 109.08,
+    "proxy": 109.24,
+    "diff": 0.16
+   },
+   "shoulder_width_cm": {
+    "exact": 46.85,
+    "proxy": 46.86,
+    "diff": 0.0
+   },
+   "thigh_cm": {
+    "exact": 55.93,
+    "proxy": 56.12,
+    "diff": 0.19
+   },
+   "bust_width_cm": {
+    "exact": 32.04,
+    "proxy": 32.15,
+    "diff": 0.1
+   },
+   "bust_depth_cm": {
+    "exact": 23.94,
+    "proxy": 24.1,
+    "diff": 0.16
+   },
+   "waist_width_cm": {
+    "exact": 28.43,
+    "proxy": 28.43,
+    "diff": 0.0
+   },
+   "waist_depth_cm": {
+    "exact": 18.74,
+    "proxy": 18.9,
+    "diff": 0.17
+   },
+   "hip_width_cm": {
+    "exact": 41.42,
+    "proxy": 41.46,
+    "diff": 0.03
+   },
+   "hip_depth_cm": {
+    "exact": 23.19,
+    "proxy": 23.3,
+    "diff": 0.11
+   },
+   "contour_cm": {
+    "bust_contour_cm": 100.8,
+    "waist_contour_cm": 77.38,
+    "hip_contour_cm": 114.64
+   },
+   "hull_minus_contour": {
+    "bust": -1.61,
+    "waist": -0.06,
+    "hip": -5.56
+   }
+  },
+  {
+   "name": "height0.35",
+   "ph": {
+    "height": 0.35
+   },
+   "lc": {},
+   "bust_frac": 0.725,
+   "waist_frac": 0.635,
+   "hip_frac": 0.485,
+   "height_cm": {
+    "exact": 160.52,
+    "proxy": 160.52,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 86.74,
+    "proxy": 87.15,
+    "diff": 0.41
+   },
+   "waist_cm": {
+    "exact": 67.37,
+    "proxy": 67.69,
+    "diff": 0.33
+   },
+   "hip_cm": {
+    "exact": 95.48,
+    "proxy": 95.73,
+    "diff": 0.24
+   },
+   "shoulder_width_cm": {
+    "exact": 33.67,
+    "proxy": 33.69,
+    "diff": 0.03
+   },
+   "thigh_cm": {
+    "exact": 51.79,
+    "proxy": 51.97,
+    "diff": 0.19
+   },
+   "bust_width_cm": {
+    "exact": 27.85,
+    "proxy": 27.92,
+    "diff": 0.07
+   },
+   "bust_depth_cm": {
+    "exact": 20.97,
+    "proxy": 21.12,
+    "diff": 0.15
+   },
+   "waist_width_cm": {
+    "exact": 24.82,
+    "proxy": 24.92,
+    "diff": 0.09
+   },
+   "waist_depth_cm": {
+    "exact": 16.15,
+    "proxy": 16.32,
+    "diff": 0.17
+   },
+   "hip_width_cm": {
+    "exact": 36.43,
+    "proxy": 36.55,
+    "diff": 0.12
+   },
+   "hip_depth_cm": {
+    "exact": 20.22,
+    "proxy": 20.35,
+    "diff": 0.13
+   },
+   "contour_cm": {
+    "bust_contour_cm": 88.27,
+    "waist_contour_cm": 67.43,
+    "hip_contour_cm": 100.51
+   },
+   "hull_minus_contour": {
+    "bust": -1.53,
+    "waist": -0.07,
+    "hip": -5.03
+   }
+  },
+  {
+   "name": "weight0.1",
+   "ph": {
+    "weight": 0.1
+   },
+   "lc": {},
+   "bust_frac": 0.735,
+   "waist_frac": 0.635,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 89.64,
+    "proxy": 90.03,
+    "diff": 0.38
+   },
+   "waist_cm": {
+    "exact": 67.14,
+    "proxy": 67.49,
+    "diff": 0.35
+   },
+   "hip_cm": {
+    "exact": 95.21,
+    "proxy": 95.38,
+    "diff": 0.17
+   },
+   "shoulder_width_cm": {
+    "exact": 37.6,
+    "proxy": 37.61,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 48.26,
+    "proxy": 48.49,
+    "diff": 0.23
+   },
+   "bust_width_cm": {
+    "exact": 28.34,
+    "proxy": 28.38,
+    "diff": 0.04
+   },
+   "bust_depth_cm": {
+    "exact": 21.49,
+    "proxy": 21.67,
+    "diff": 0.18
+   },
+   "waist_width_cm": {
+    "exact": 24.69,
+    "proxy": 24.74,
+    "diff": 0.05
+   },
+   "waist_depth_cm": {
+    "exact": 16.56,
+    "proxy": 16.72,
+    "diff": 0.17
+   },
+   "hip_width_cm": {
+    "exact": 35.05,
+    "proxy": 35.12,
+    "diff": 0.07
+   },
+   "hip_depth_cm": {
+    "exact": 19.95,
+    "proxy": 20.04,
+    "diff": 0.09
+   },
+   "contour_cm": {
+    "bust_contour_cm": 90.91,
+    "waist_contour_cm": 67.21,
+    "hip_contour_cm": 98.19
+   },
+   "hull_minus_contour": {
+    "bust": -1.27,
+    "waist": -0.08,
+    "hip": -2.98
+   }
+  },
+  {
+   "name": "weight0.9",
+   "ph": {
+    "weight": 0.9
+   },
+   "lc": {},
+   "bust_frac": 0.735,
+   "waist_frac": 0.655,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 96.73,
+    "proxy": 97.06,
+    "diff": 0.34
+   },
+   "waist_cm": {
+    "exact": 76.3,
+    "proxy": 76.57,
+    "diff": 0.26
+   },
+   "hip_cm": {
+    "exact": 108.05,
+    "proxy": 108.27,
+    "diff": 0.22
+   },
+   "shoulder_width_cm": {
+    "exact": 40.49,
+    "proxy": 40.5,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 58.78,
+    "proxy": 58.97,
+    "diff": 0.19
+   },
+   "bust_width_cm": {
+    "exact": 31.09,
+    "proxy": 31.1,
+    "diff": 0.0
+   },
+   "bust_depth_cm": {
+    "exact": 23.49,
+    "proxy": 23.63,
+    "diff": 0.14
+   },
+   "waist_width_cm": {
+    "exact": 28.18,
+    "proxy": 28.26,
+    "diff": 0.09
+   },
+   "waist_depth_cm": {
+    "exact": 18.49,
+    "proxy": 18.63,
+    "diff": 0.15
+   },
+   "hip_width_cm": {
+    "exact": 40.71,
+    "proxy": 40.79,
+    "diff": 0.08
+   },
+   "hip_depth_cm": {
+    "exact": 22.92,
+    "proxy": 23.02,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 98.68,
+    "waist_contour_cm": 76.37,
+    "hip_contour_cm": 113.34
+   },
+   "hull_minus_contour": {
+    "bust": -1.95,
+    "waist": -0.07,
+    "hip": -5.29
+   }
+  },
+  {
+   "name": "muscle0.1",
+   "ph": {
+    "muscle": 0.1
+   },
+   "lc": {},
+   "bust_frac": 0.735,
+   "waist_frac": 0.65,
+   "hip_frac": 0.485,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 93.09,
+    "proxy": 93.46,
+    "diff": 0.37
+   },
+   "waist_cm": {
+    "exact": 75.63,
+    "proxy": 75.91,
+    "diff": 0.28
+   },
+   "hip_cm": {
+    "exact": 107.44,
+    "proxy": 107.6,
+    "diff": 0.16
+   },
+   "shoulder_width_cm": {
+    "exact": 39.9,
+    "proxy": 39.91,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 58.13,
+    "proxy": 58.31,
+    "diff": 0.18
+   },
+   "bust_width_cm": {
+    "exact": 30.53,
+    "proxy": 30.57,
+    "diff": 0.04
+   },
+   "bust_depth_cm": {
+    "exact": 22.51,
+    "proxy": 22.67,
+    "diff": 0.16
+   },
+   "waist_width_cm": {
+    "exact": 28.26,
+    "proxy": 28.36,
+    "diff": 0.1
+   },
+   "waist_depth_cm": {
+    "exact": 17.48,
+    "proxy": 17.67,
+    "diff": 0.19
+   },
+   "hip_width_cm": {
+    "exact": 41.28,
+    "proxy": 41.3,
+    "diff": 0.03
+   },
+   "hip_depth_cm": {
+    "exact": 21.97,
+    "proxy": 22.05,
+    "diff": 0.08
+   },
+   "contour_cm": {
+    "bust_contour_cm": 94.68,
+    "waist_contour_cm": 75.7,
+    "hip_contour_cm": 116.12
+   },
+   "hull_minus_contour": {
+    "bust": -1.59,
+    "waist": -0.07,
+    "hip": -8.68
+   }
+  },
+  {
+   "name": "muscle0.9",
+   "ph": {
+    "muscle": 0.9
+   },
+   "lc": {},
+   "bust_frac": 0.735,
+   "waist_frac": 0.63,
+   "hip_frac": 0.475,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 94.49,
+    "proxy": 94.87,
+    "diff": 0.38
+   },
+   "waist_cm": {
+    "exact": 68.92,
+    "proxy": 69.21,
+    "diff": 0.29
+   },
+   "hip_cm": {
+    "exact": 98.7,
+    "proxy": 98.84,
+    "diff": 0.14
+   },
+   "shoulder_width_cm": {
+    "exact": 41.12,
+    "proxy": 41.19,
+    "diff": 0.06
+   },
+   "thigh_cm": {
+    "exact": 55.57,
+    "proxy": 55.76,
+    "diff": 0.19
+   },
+   "bust_width_cm": {
+    "exact": 30.83,
+    "proxy": 30.83,
+    "diff": 0.0
+   },
+   "bust_depth_cm": {
+    "exact": 22.87,
+    "proxy": 23.03,
+    "diff": 0.16
+   },
+   "waist_width_cm": {
+    "exact": 26.18,
+    "proxy": 26.22,
+    "diff": 0.03
+   },
+   "waist_depth_cm": {
+    "exact": 16.55,
+    "proxy": 16.69,
+    "diff": 0.14
+   },
+   "hip_width_cm": {
+    "exact": 37.95,
+    "proxy": 37.71,
+    "diff": -0.24
+   },
+   "hip_depth_cm": {
+    "exact": 19.37,
+    "proxy": 19.87,
+    "diff": 0.5
+   },
+   "contour_cm": {
+    "bust_contour_cm": 95.66,
+    "waist_contour_cm": 69.07,
+    "hip_contour_cm": 117.53
+   },
+   "hull_minus_contour": {
+    "bust": -1.18,
+    "waist": -0.15,
+    "hip": -18.83
+   }
+  },
+  {
+   "name": "cup1",
+   "ph": {
+    "cupsize": 1.0
+   },
+   "lc": {},
+   "bust_frac": 0.71,
+   "waist_frac": 0.645,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 100.53,
+    "proxy": 100.8,
+    "diff": 0.27
+   },
+   "waist_cm": {
+    "exact": 71.63,
+    "proxy": 71.93,
+    "diff": 0.31
+   },
+   "hip_cm": {
+    "exact": 101.35,
+    "proxy": 101.55,
+    "diff": 0.2
+   },
+   "shoulder_width_cm": {
+    "exact": 39.98,
+    "proxy": 39.99,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 53.55,
+    "proxy": 53.74,
+    "diff": 0.2
+   },
+   "bust_width_cm": {
+    "exact": 33.8,
+    "proxy": 33.8,
+    "diff": 0.0
+   },
+   "bust_depth_cm": {
+    "exact": 25.25,
+    "proxy": 25.38,
+    "diff": 0.13
+   },
+   "waist_width_cm": {
+    "exact": 26.39,
+    "proxy": 26.44,
+    "diff": 0.05
+   },
+   "waist_depth_cm": {
+    "exact": 17.21,
+    "proxy": 17.37,
+    "diff": 0.17
+   },
+   "hip_width_cm": {
+    "exact": 38.66,
+    "proxy": 38.71,
+    "diff": 0.05
+   },
+   "hip_depth_cm": {
+    "exact": 21.45,
+    "proxy": 21.55,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 106.8,
+    "waist_contour_cm": 71.69,
+    "hip_contour_cm": 107.1
+   },
+   "hull_minus_contour": {
+    "bust": -6.27,
+    "waist": -0.06,
+    "hip": -5.75
+   }
+  },
+  {
+   "name": "cup0",
+   "ph": {
+    "cupsize": 0.0
+   },
+   "lc": {},
+   "bust_frac": 0.725,
+   "waist_frac": 0.645,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 84.66,
+    "proxy": 85.11,
+    "diff": 0.45
+   },
+   "waist_cm": {
+    "exact": 71.62,
+    "proxy": 71.92,
+    "diff": 0.3
+   },
+   "hip_cm": {
+    "exact": 101.35,
+    "proxy": 101.55,
+    "diff": 0.2
+   },
+   "shoulder_width_cm": {
+    "exact": 39.98,
+    "proxy": 39.99,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 53.55,
+    "proxy": 53.74,
+    "diff": 0.2
+   },
+   "bust_width_cm": {
+    "exact": 28.91,
+    "proxy": 28.98,
+    "diff": 0.07
+   },
+   "bust_depth_cm": {
+    "exact": 20.54,
+    "proxy": 20.69,
+    "diff": 0.15
+   },
+   "waist_width_cm": {
+    "exact": 26.39,
+    "proxy": 26.44,
+    "diff": 0.05
+   },
+   "waist_depth_cm": {
+    "exact": 17.21,
+    "proxy": 17.37,
+    "diff": 0.17
+   },
+   "hip_width_cm": {
+    "exact": 38.66,
+    "proxy": 38.71,
+    "diff": 0.05
+   },
+   "hip_depth_cm": {
+    "exact": 21.45,
+    "proxy": 21.55,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 85.04,
+    "waist_contour_cm": 71.68,
+    "hip_contour_cm": 107.1
+   },
+   "hull_minus_contour": {
+    "bust": -0.38,
+    "waist": -0.06,
+    "hip": -5.75
+   }
+  },
+  {
+   "name": "proportions0.1",
+   "ph": {
+    "proportions": 0.1
+   },
+   "lc": {},
+   "bust_frac": 0.73,
+   "waist_frac": 0.645,
+   "hip_frac": 0.505,
+   "height_cm": {
+    "exact": 177.5,
+    "proxy": 177.5,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 92.58,
+    "proxy": 92.93,
+    "diff": 0.35
+   },
+   "waist_cm": {
+    "exact": 69.28,
+    "proxy": 69.58,
+    "diff": 0.3
+   },
+   "hip_cm": {
+    "exact": 100.15,
+    "proxy": 100.32,
+    "diff": 0.17
+   },
+   "shoulder_width_cm": {
+    "exact": 39.43,
+    "proxy": 39.45,
+    "diff": 0.03
+   },
+   "thigh_cm": {
+    "exact": 52.5,
+    "proxy": 52.68,
+    "diff": 0.18
+   },
+   "bust_width_cm": {
+    "exact": 29.79,
+    "proxy": 29.82,
+    "diff": 0.03
+   },
+   "bust_depth_cm": {
+    "exact": 22.15,
+    "proxy": 22.28,
+    "diff": 0.14
+   },
+   "waist_width_cm": {
+    "exact": 24.92,
+    "proxy": 25.0,
+    "diff": 0.08
+   },
+   "waist_depth_cm": {
+    "exact": 16.83,
+    "proxy": 16.99,
+    "diff": 0.16
+   },
+   "hip_width_cm": {
+    "exact": 37.78,
+    "proxy": 37.81,
+    "diff": 0.04
+   },
+   "hip_depth_cm": {
+    "exact": 21.49,
+    "proxy": 21.6,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 94.2,
+    "waist_contour_cm": 69.34,
+    "hip_contour_cm": 105.48
+   },
+   "hull_minus_contour": {
+    "bust": -1.62,
+    "waist": -0.06,
+    "hip": -5.33
+   }
+  },
+  {
+   "name": "asian1",
+   "ph": {
+    "asian": 1.0,
+    "caucasian": 0.0,
+    "african": 0.0
+   },
+   "lc": {},
+   "bust_frac": 0.735,
+   "waist_frac": 0.645,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 167.26,
+    "proxy": 167.26,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 87.42,
+    "proxy": 87.84,
+    "diff": 0.42
+   },
+   "waist_cm": {
+    "exact": 67.75,
+    "proxy": 68.06,
+    "diff": 0.31
+   },
+   "hip_cm": {
+    "exact": 95.22,
+    "proxy": 95.44,
+    "diff": 0.22
+   },
+   "shoulder_width_cm": {
+    "exact": 37.65,
+    "proxy": 37.66,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 50.55,
+    "proxy": 50.75,
+    "diff": 0.2
+   },
+   "bust_width_cm": {
+    "exact": 28.06,
+    "proxy": 28.09,
+    "diff": 0.03
+   },
+   "bust_depth_cm": {
+    "exact": 21.12,
+    "proxy": 21.28,
+    "diff": 0.16
+   },
+   "waist_width_cm": {
+    "exact": 24.97,
+    "proxy": 25.0,
+    "diff": 0.03
+   },
+   "waist_depth_cm": {
+    "exact": 16.19,
+    "proxy": 16.36,
+    "diff": 0.17
+   },
+   "hip_width_cm": {
+    "exact": 36.11,
+    "proxy": 36.17,
+    "diff": 0.07
+   },
+   "hip_depth_cm": {
+    "exact": 20.26,
+    "proxy": 20.36,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 89.14,
+    "waist_contour_cm": 67.8,
+    "hip_contour_cm": 100.93
+   },
+   "hull_minus_contour": {
+    "bust": -1.72,
+    "waist": -0.05,
+    "hip": -5.71
+   }
+  },
+  {
+   "name": "caucasian1",
+   "ph": {
+    "asian": 0.0,
+    "caucasian": 1.0,
+    "african": 0.0
+   },
+   "lc": {},
+   "bust_frac": 0.735,
+   "waist_frac": 0.645,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 178.43,
+    "proxy": 178.43,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 92.79,
+    "proxy": 93.16,
+    "diff": 0.37
+   },
+   "waist_cm": {
+    "exact": 72.21,
+    "proxy": 72.51,
+    "diff": 0.3
+   },
+   "hip_cm": {
+    "exact": 102.52,
+    "proxy": 102.71,
+    "diff": 0.19
+   },
+   "shoulder_width_cm": {
+    "exact": 40.53,
+    "proxy": 40.53,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 54.04,
+    "proxy": 54.23,
+    "diff": 0.2
+   },
+   "bust_width_cm": {
+    "exact": 30.26,
+    "proxy": 30.33,
+    "diff": 0.07
+   },
+   "bust_depth_cm": {
+    "exact": 22.39,
+    "proxy": 22.54,
+    "diff": 0.15
+   },
+   "waist_width_cm": {
+    "exact": 26.63,
+    "proxy": 26.69,
+    "diff": 0.06
+   },
+   "waist_depth_cm": {
+    "exact": 17.36,
+    "proxy": 17.51,
+    "diff": 0.15
+   },
+   "hip_width_cm": {
+    "exact": 39.21,
+    "proxy": 39.24,
+    "diff": 0.04
+   },
+   "hip_depth_cm": {
+    "exact": 21.64,
+    "proxy": 21.75,
+    "diff": 0.11
+   },
+   "contour_cm": {
+    "bust_contour_cm": 94.4,
+    "waist_contour_cm": 72.31,
+    "hip_contour_cm": 108.24
+   },
+   "hull_minus_contour": {
+    "bust": -1.61,
+    "waist": -0.1,
+    "hip": -5.72
+   }
+  },
+  {
+   "name": "bust+0.8",
+   "ph": {},
+   "lc": {
+    "measure-bust-circ-incr": 0.8
+   },
+   "bust_frac": 0.73,
+   "waist_frac": 0.64,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 104.7,
+    "proxy": 105.1,
+    "diff": 0.41
+   },
+   "waist_cm": {
+    "exact": 72.31,
+    "proxy": 72.59,
+    "diff": 0.28
+   },
+   "hip_cm": {
+    "exact": 101.35,
+    "proxy": 101.55,
+    "diff": 0.2
+   },
+   "shoulder_width_cm": {
+    "exact": 39.98,
+    "proxy": 39.99,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 53.55,
+    "proxy": 53.74,
+    "diff": 0.2
+   },
+   "bust_width_cm": {
+    "exact": 34.0,
+    "proxy": 34.07,
+    "diff": 0.07
+   },
+   "bust_depth_cm": {
+    "exact": 26.44,
+    "proxy": 26.61,
+    "diff": 0.17
+   },
+   "waist_width_cm": {
+    "exact": 26.72,
+    "proxy": 26.74,
+    "diff": 0.02
+   },
+   "waist_depth_cm": {
+    "exact": 17.11,
+    "proxy": 17.28,
+    "diff": 0.17
+   },
+   "hip_width_cm": {
+    "exact": 38.66,
+    "proxy": 38.71,
+    "diff": 0.05
+   },
+   "hip_depth_cm": {
+    "exact": 21.45,
+    "proxy": 21.55,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 106.48,
+    "waist_contour_cm": 72.36,
+    "hip_contour_cm": 107.1
+   },
+   "hull_minus_contour": {
+    "bust": -1.79,
+    "waist": -0.05,
+    "hip": -5.75
+   }
+  },
+  {
+   "name": "bust-0.5",
+   "ph": {},
+   "lc": {
+    "measure-bust-circ-incr": -0.5
+   },
+   "bust_frac": 0.73,
+   "waist_frac": 0.645,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 83.54,
+    "proxy": 83.99,
+    "diff": 0.45
+   },
+   "waist_cm": {
+    "exact": 71.62,
+    "proxy": 71.92,
+    "diff": 0.3
+   },
+   "hip_cm": {
+    "exact": 101.35,
+    "proxy": 101.55,
+    "diff": 0.2
+   },
+   "shoulder_width_cm": {
+    "exact": 39.92,
+    "proxy": 39.92,
+    "diff": 0.0
+   },
+   "thigh_cm": {
+    "exact": 53.55,
+    "proxy": 53.74,
+    "diff": 0.2
+   },
+   "bust_width_cm": {
+    "exact": 26.83,
+    "proxy": 26.93,
+    "diff": 0.1
+   },
+   "bust_depth_cm": {
+    "exact": 20.23,
+    "proxy": 20.4,
+    "diff": 0.18
+   },
+   "waist_width_cm": {
+    "exact": 26.39,
+    "proxy": 26.44,
+    "diff": 0.05
+   },
+   "waist_depth_cm": {
+    "exact": 17.2,
+    "proxy": 17.37,
+    "diff": 0.17
+   },
+   "hip_width_cm": {
+    "exact": 38.66,
+    "proxy": 38.71,
+    "diff": 0.05
+   },
+   "hip_depth_cm": {
+    "exact": 21.45,
+    "proxy": 21.55,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 84.98,
+    "waist_contour_cm": 71.68,
+    "hip_contour_cm": 107.1
+   },
+   "hull_minus_contour": {
+    "bust": -1.45,
+    "waist": -0.06,
+    "hip": -5.75
+   }
+  },
+  {
+   "name": "waist+0.8",
+   "ph": {},
+   "lc": {
+    "measure-waist-circ-incr": 0.8
+   },
+   "bust_frac": 0.67,
+   "waist_frac": 0.65,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 79.68,
+    "proxy": 79.97,
+    "diff": 0.29
+   },
+   "waist_cm": {
+    "exact": 79.24,
+    "proxy": 79.53,
+    "diff": 0.29
+   },
+   "hip_cm": {
+    "exact": 101.35,
+    "proxy": 101.55,
+    "diff": 0.2
+   },
+   "shoulder_width_cm": {
+    "exact": 39.98,
+    "proxy": 39.99,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 53.55,
+    "proxy": 53.74,
+    "diff": 0.2
+   },
+   "bust_width_cm": {
+    "exact": 27.68,
+    "proxy": 27.7,
+    "diff": 0.01
+   },
+   "bust_depth_cm": {
+    "exact": 21.03,
+    "proxy": 21.14,
+    "diff": 0.11
+   },
+   "waist_width_cm": {
+    "exact": 27.65,
+    "proxy": 27.64,
+    "diff": -0.02
+   },
+   "waist_depth_cm": {
+    "exact": 21.12,
+    "proxy": 21.27,
+    "diff": 0.15
+   },
+   "hip_width_cm": {
+    "exact": 38.66,
+    "proxy": 38.71,
+    "diff": 0.05
+   },
+   "hip_depth_cm": {
+    "exact": 21.45,
+    "proxy": 21.55,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 79.78,
+    "waist_contour_cm": 79.3,
+    "hip_contour_cm": 107.1
+   },
+   "hull_minus_contour": {
+    "bust": -0.1,
+    "waist": -0.06,
+    "hip": -5.75
+   }
+  },
+  {
+   "name": "hips+0.8",
+   "ph": {},
+   "lc": {
+    "measure-hips-circ-incr": 0.8
+   },
+   "bust_frac": 0.735,
+   "waist_frac": 0.645,
+   "hip_frac": 0.505,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 92.11,
+    "proxy": 92.5,
+    "diff": 0.4
+   },
+   "waist_cm": {
+    "exact": 71.62,
+    "proxy": 71.92,
+    "diff": 0.3
+   },
+   "hip_cm": {
+    "exact": 115.72,
+    "proxy": 115.84,
+    "diff": 0.12
+   },
+   "shoulder_width_cm": {
+    "exact": 39.98,
+    "proxy": 39.99,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 55.28,
+    "proxy": 55.47,
+    "diff": 0.19
+   },
+   "bust_width_cm": {
+    "exact": 29.67,
+    "proxy": 29.76,
+    "diff": 0.09
+   },
+   "bust_depth_cm": {
+    "exact": 22.22,
+    "proxy": 22.39,
+    "diff": 0.17
+   },
+   "waist_width_cm": {
+    "exact": 26.39,
+    "proxy": 26.44,
+    "diff": 0.05
+   },
+   "waist_depth_cm": {
+    "exact": 17.21,
+    "proxy": 17.37,
+    "diff": 0.17
+   },
+   "hip_width_cm": {
+    "exact": 43.5,
+    "proxy": 43.55,
+    "diff": 0.06
+   },
+   "hip_depth_cm": {
+    "exact": 25.1,
+    "proxy": 25.2,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 93.65,
+    "waist_contour_cm": 71.68,
+    "hip_contour_cm": 119.93
+   },
+   "hull_minus_contour": {
+    "bust": -1.54,
+    "waist": -0.06,
+    "hip": -4.21
+   }
+  },
+  {
+   "name": "torso-depth+0.8",
+   "ph": {},
+   "lc": {
+    "torso-scale-depth-incr": 0.8
+   },
+   "bust_frac": 0.73,
+   "waist_frac": 0.63,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 98.5,
+    "proxy": 98.94,
+    "diff": 0.44
+   },
+   "waist_cm": {
+    "exact": 76.11,
+    "proxy": 76.4,
+    "diff": 0.29
+   },
+   "hip_cm": {
+    "exact": 101.35,
+    "proxy": 101.55,
+    "diff": 0.2
+   },
+   "shoulder_width_cm": {
+    "exact": 39.98,
+    "proxy": 39.99,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 53.55,
+    "proxy": 53.74,
+    "diff": 0.2
+   },
+   "bust_width_cm": {
+    "exact": 29.3,
+    "proxy": 29.41,
+    "diff": 0.11
+   },
+   "bust_depth_cm": {
+    "exact": 26.23,
+    "proxy": 26.42,
+    "diff": 0.19
+   },
+   "waist_width_cm": {
+    "exact": 26.96,
+    "proxy": 27.01,
+    "diff": 0.05
+   },
+   "waist_depth_cm": {
+    "exact": 19.73,
+    "proxy": 19.87,
+    "diff": 0.14
+   },
+   "hip_width_cm": {
+    "exact": 38.66,
+    "proxy": 38.71,
+    "diff": 0.05
+   },
+   "hip_depth_cm": {
+    "exact": 21.45,
+    "proxy": 21.55,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 100.06,
+    "waist_contour_cm": 76.16,
+    "hip_contour_cm": 107.1
+   },
+   "hull_minus_contour": {
+    "bust": -1.56,
+    "waist": -0.04,
+    "hip": -5.75
+   }
+  },
+  {
+   "name": "hip-depth+0.8",
+   "ph": {},
+   "lc": {
+    "hip-scale-depth-incr": 0.8
+   },
+   "bust_frac": 0.735,
+   "waist_frac": 0.65,
+   "hip_frac": 0.495,
+   "height_cm": {
+    "exact": 176.86,
+    "proxy": 176.86,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 92.11,
+    "proxy": 92.5,
+    "diff": 0.4
+   },
+   "waist_cm": {
+    "exact": 75.7,
+    "proxy": 76.0,
+    "diff": 0.3
+   },
+   "hip_cm": {
+    "exact": 109.46,
+    "proxy": 109.65,
+    "diff": 0.19
+   },
+   "shoulder_width_cm": {
+    "exact": 39.98,
+    "proxy": 39.99,
+    "diff": 0.01
+   },
+   "thigh_cm": {
+    "exact": 59.62,
+    "proxy": 59.81,
+    "diff": 0.19
+   },
+   "bust_width_cm": {
+    "exact": 29.67,
+    "proxy": 29.76,
+    "diff": 0.09
+   },
+   "bust_depth_cm": {
+    "exact": 22.22,
+    "proxy": 22.39,
+    "diff": 0.17
+   },
+   "waist_width_cm": {
+    "exact": 26.35,
+    "proxy": 26.38,
+    "diff": 0.03
+   },
+   "waist_depth_cm": {
+    "exact": 20.17,
+    "proxy": 20.23,
+    "diff": 0.05
+   },
+   "hip_width_cm": {
+    "exact": 38.66,
+    "proxy": 38.71,
+    "diff": 0.05
+   },
+   "hip_depth_cm": {
+    "exact": 26.49,
+    "proxy": 26.59,
+    "diff": 0.1
+   },
+   "contour_cm": {
+    "bust_contour_cm": 93.65,
+    "waist_contour_cm": 75.81,
+    "hip_contour_cm": 116.98
+   },
+   "hull_minus_contour": {
+    "bust": -1.54,
+    "waist": -0.12,
+    "hip": -7.52
+   }
+  },
+  {
+   "name": "comboA",
+   "ph": {
+    "height": 0.6,
+    "weight": 0.3
+   },
+   "lc": {
+    "measure-bust-circ-incr": 0.4,
+    "measure-waist-circ-incr": -0.3,
+    "measure-hips-circ-incr": 0.4
+   },
+   "bust_frac": 0.74,
+   "waist_frac": 0.64,
+   "hip_frac": 0.505,
+   "height_cm": {
+    "exact": 187.76,
+    "proxy": 187.76,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 101.05,
+    "proxy": 101.43,
+    "diff": 0.37
+   },
+   "waist_cm": {
+    "exact": 69.57,
+    "proxy": 69.88,
+    "diff": 0.31
+   },
+   "hip_cm": {
+    "exact": 109.24,
+    "proxy": 109.39,
+    "diff": 0.15
+   },
+   "shoulder_width_cm": {
+    "exact": 42.41,
+    "proxy": 42.44,
+    "diff": 0.03
+   },
+   "thigh_cm": {
+    "exact": 52.68,
+    "proxy": 52.84,
+    "diff": 0.16
+   },
+   "bust_width_cm": {
+    "exact": 32.39,
+    "proxy": 32.43,
+    "diff": 0.03
+   },
+   "bust_depth_cm": {
+    "exact": 24.9,
+    "proxy": 25.09,
+    "diff": 0.19
+   },
+   "waist_width_cm": {
+    "exact": 26.24,
+    "proxy": 26.23,
+    "diff": -0.02
+   },
+   "waist_depth_cm": {
+    "exact": 15.95,
+    "proxy": 16.21,
+    "diff": 0.26
+   },
+   "hip_width_cm": {
+    "exact": 40.66,
+    "proxy": 40.69,
+    "diff": 0.03
+   },
+   "hip_depth_cm": {
+    "exact": 23.3,
+    "proxy": 23.4,
+    "diff": 0.11
+   },
+   "contour_cm": {
+    "bust_contour_cm": 102.58,
+    "waist_contour_cm": 69.58,
+    "hip_contour_cm": 113.26
+   },
+   "hull_minus_contour": {
+    "bust": -1.53,
+    "waist": -0.01,
+    "hip": -4.01
+   }
+  },
+  {
+   "name": "comboB",
+   "ph": {
+    "height": 0.35,
+    "weight": 0.8,
+    "muscle": 0.3
+   },
+   "lc": {
+    "measure-bust-circ-incr": -0.3,
+    "torso-scale-depth-incr": 0.5
+   },
+   "bust_frac": 0.72,
+   "waist_frac": 0.66,
+   "hip_frac": 0.485,
+   "height_cm": {
+    "exact": 160.52,
+    "proxy": 160.52,
+    "diff": 0.0
+   },
+   "bust_cm": {
+    "exact": 94.14,
+    "proxy": 94.53,
+    "diff": 0.39
+   },
+   "waist_cm": {
+    "exact": 80.86,
+    "proxy": 81.24,
+    "diff": 0.38
+   },
+   "hip_cm": {
+    "exact": 104.22,
+    "proxy": 104.44,
+    "diff": 0.22
+   },
+   "shoulder_width_cm": {
+    "exact": 35.51,
+    "proxy": 35.54,
+    "diff": 0.02
+   },
+   "thigh_cm": {
+    "exact": 58.75,
+    "proxy": 58.93,
+    "diff": 0.19
+   },
+   "bust_width_cm": {
+    "exact": 28.06,
+    "proxy": 28.08,
+    "diff": 0.02
+   },
+   "bust_depth_cm": {
+    "exact": 24.96,
+    "proxy": 25.1,
+    "diff": 0.14
+   },
+   "waist_width_cm": {
+    "exact": 27.84,
+    "proxy": 27.89,
+    "diff": 0.05
+   },
+   "waist_depth_cm": {
+    "exact": 22.55,
+    "proxy": 22.68,
+    "diff": 0.13
+   },
+   "hip_width_cm": {
+    "exact": 39.42,
+    "proxy": 39.46,
+    "diff": 0.04
+   },
+   "hip_depth_cm": {
+    "exact": 22.55,
+    "proxy": 22.68,
+    "diff": 0.13
+   },
+   "contour_cm": {
+    "bust_contour_cm": 95.85,
+    "waist_contour_cm": 80.92,
+    "hip_contour_cm": 107.74
+   },
+   "hull_minus_contour": {
+    "bust": -1.71,
+    "waist": -0.05,
+    "hip": -3.52
+   }
+  }
+ ],
+ "note": "Stage 18.1: exact and proxy now use identical level grid (BUST_LEVELS 0.670..0.775 step 0.005; WAIST 0.570..0.660; HIP 0.470..0.560) and same torso geometric filter; residual difference is support-function smoothing (beta=1500) vs scipy hull, ~0.2-0.5 cm. bust_contour_cm is the true closed-section polyline length; convex hull overestimates bust contour by ~1.5 cm at the upper bust/axillary level, concentrated near arm/axilla fold; hull remains the consistent tape-like outer bound used for fitting/acceptance."
+}

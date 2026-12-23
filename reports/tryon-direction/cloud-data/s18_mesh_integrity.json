@@ -1,0 +1,2160 @@
+{
+ "results": [
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.063344,
+   "finite": true,
+   "self_intersection_pairs": 30,
+   "self_intersection_candidates": 10321,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11569,
+     12638
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.063344,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5781,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.57,
+     14.35
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4367,
+     "bbox_min": [
+      -0.09,
+      -0.234,
+      0.553
+     ],
+     "bbox_max": [
+      0.09,
+      -0.018,
+      0.836
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 828,
+     "bbox_min": [
+      -0.33,
+      -0.238,
+      0.341
+     ],
+     "bbox_max": [
+      0.33,
+      0.002,
+      0.562
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 1011,
+     "bbox_min": [
+      -0.179,
+      -0.238,
+      0.025
+     ],
+     "bbox_max": [
+      0.179,
+      0.024,
+      0.411
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 390,
+     "bbox_min": [
+      -0.198,
+      -0.209,
+      -0.257
+     ],
+     "bbox_max": [
+      0.198,
+      0.02,
+      -0.049
+     ]
+    }
+   },
+   "elapsed_s": 28.26,
+   "name": "neutral_female",
+   "phenotypes": {},
+   "local_changes": {}
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.047134,
+   "finite": true,
+   "self_intersection_pairs": 30,
+   "self_intersection_candidates": 10391,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11569,
+     13066
+    ],
+    [
+     11569,
+     13069
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.047134,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5807,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.801,
+     0.909,
+     0.947,
+     1.0
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.833,
+     0.938,
+     0.957
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.76,
+     5.58,
+     16.04
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4316,
+     "bbox_min": [
+      -0.082,
+      -0.215,
+      0.509
+     ],
+     "bbox_max": [
+      0.082,
+      -0.016,
+      0.757
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 660,
+     "bbox_min": [
+      -0.281,
+      -0.22,
+      0.323
+     ],
+     "bbox_max": [
+      0.281,
+      -0.001,
+      0.501
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 1069,
+     "bbox_min": [
+      -0.178,
+      -0.22,
+      0.046
+     ],
+     "bbox_max": [
+      0.178,
+      0.011,
+      0.385
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 415,
+     "bbox_min": [
+      -0.183,
+      -0.193,
+      -0.203
+     ],
+     "bbox_max": [
+      0.183,
+      0.026,
+      -0.018
+     ]
+    }
+   },
+   "elapsed_s": 32.16,
+   "name": "height_low_0.3",
+   "phenotypes": {
+    "height": 0.3
+   },
+   "local_changes": {}
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.082824,
+   "finite": true,
+   "self_intersection_pairs": 36,
+   "self_intersection_candidates": 10440,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11091,
+     13068
+    ],
+    [
+     11091,
+     13069
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.082824,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5739,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     1.054,
+     1.091,
+     1.202,
+     1.307
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     1.062,
+     1.17,
+     1.203
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.78,
+     5.58,
+     14.75
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4407,
+     "bbox_min": [
+      -0.161,
+      -0.253,
+      0.598
+     ],
+     "bbox_max": [
+      0.161,
+      -0.02,
+      0.915
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 926,
+     "bbox_min": [
+      -0.379,
+      -0.256,
+      0.359
+     ],
+     "bbox_max": [
+      0.379,
+      0.002,
+      0.622
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 942,
+     "bbox_min": [
+      -0.179,
+      -0.256,
+      0.002
+     ],
+     "bbox_max": [
+      0.179,
+      0.03,
+      0.436
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 368,
+     "bbox_min": [
+      -0.214,
+      -0.225,
+      -0.315
+     ],
+     "bbox_max": [
+      0.214,
+      0.005,
+      -0.079
+     ]
+    }
+   },
+   "elapsed_s": 25.88,
+   "name": "height_high_0.7",
+   "phenotypes": {
+    "height": 0.7
+   },
+   "local_changes": {}
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.112222,
+   "finite": true,
+   "self_intersection_pairs": 36,
+   "self_intersection_candidates": 10547,
+   "self_intersection_examples": [
+    [
+     11086,
+     12507
+    ],
+    [
+     11086,
+     13068
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11091,
+     13068
+    ],
+    [
+     11091,
+     13069
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.112222,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.57,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     1.122,
+     1.204,
+     1.458,
+     1.692
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     1.141,
+     1.386,
+     1.457
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.78,
+     5.59,
+     14.82
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4463,
+     "bbox_min": [
+      -0.215,
+      -0.278,
+      0.652
+     ],
+     "bbox_max": [
+      0.215,
+      -0.023,
+      1.014
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 994,
+     "bbox_min": [
+      -0.438,
+      -0.279,
+      0.381
+     ],
+     "bbox_max": [
+      0.438,
+      0.002,
+      0.695
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 866,
+     "bbox_min": [
+      -0.18,
+      -0.279,
+      -0.024
+     ],
+     "bbox_max": [
+      0.18,
+      0.036,
+      0.471
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 314,
+     "bbox_min": [
+      -0.233,
+      -0.244,
+      -0.387
+     ],
+     "bbox_max": [
+      0.233,
+      -0.018,
+      -0.116
+     ]
+    }
+   },
+   "elapsed_s": 21.19,
+   "name": "height_absurd_0.95",
+   "phenotypes": {
+    "height": 0.95
+   },
+   "local_changes": {}
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.056072,
+   "finite": true,
+   "self_intersection_pairs": 30,
+   "self_intersection_candidates": 10709,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11569,
+     12638
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.056072,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.569,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.805,
+     1.0,
+     1.149,
+     2.261
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.888,
+     1.069,
+     1.282
+    ],
+    "n_edges_stretch_gt_2x": 2,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.65,
+     14.35
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4353,
+     "bbox_min": [
+      -0.089,
+      -0.232,
+      0.555
+     ],
+     "bbox_max": [
+      0.089,
+      -0.016,
+      0.836
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 832,
+     "bbox_min": [
+      -0.328,
+      -0.228,
+      0.341
+     ],
+     "bbox_max": [
+      0.328,
+      0.004,
+      0.555
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 1012,
+     "bbox_min": [
+      -0.179,
+      -0.228,
+      0.024
+     ],
+     "bbox_max": [
+      0.179,
+      0.019,
+      0.412
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 388,
+     "bbox_min": [
+      -0.186,
+      -0.193,
+      -0.257
+     ],
+     "bbox_max": [
+      0.186,
+      0.013,
+      -0.048
+     ]
+    }
+   },
+   "elapsed_s": 26.81,
+   "name": "weight0.1",
+   "phenotypes": {
+    "weight": 0.1
+   },
+   "local_changes": {}
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.070539,
+   "finite": true,
+   "self_intersection_pairs": 30,
+   "self_intersection_candidates": 10228,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11569,
+     12638
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.070539,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5792,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.96,
+     1.0,
+     1.134,
+     1.47
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.985,
+     1.084,
+     1.224
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.61,
+     14.35
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4367,
+     "bbox_min": [
+      -0.09,
+      -0.239,
+      0.553
+     ],
+     "bbox_max": [
+      0.09,
+      -0.023,
+      0.836
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 822,
+     "bbox_min": [
+      -0.33,
+      -0.254,
+      0.341
+     ],
+     "bbox_max": [
+      0.33,
+      -0.001,
+      0.562
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 1017,
+     "bbox_min": [
+      -0.179,
+      -0.254,
+      0.025
+     ],
+     "bbox_max": [
+      0.179,
+      0.023,
+      0.411
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 394,
+     "bbox_min": [
+      -0.207,
+      -0.225,
+      -0.258
+     ],
+     "bbox_max": [
+      0.207,
+      0.02,
+      -0.049
+     ]
+    }
+   },
+   "elapsed_s": 30.05,
+   "name": "weight0.95",
+   "phenotypes": {
+    "weight": 0.95
+   },
+   "local_changes": {}
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.065151,
+   "finite": true,
+   "self_intersection_pairs": 30,
+   "self_intersection_candidates": 10588,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11569,
+     12638
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.065151,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.58,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     1.0,
+     1.0,
+     1.551,
+     4.037
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     1.0,
+     1.565,
+     3.371
+    ],
+    "n_edges_stretch_gt_2x": 188,
+    "n_vertices_stretch_gt_2x": 56,
+    "face_aspect_p50_p99_max": [
+     1.78,
+     5.62,
+     14.35
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4367,
+     "bbox_min": [
+      -0.09,
+      -0.234,
+      0.553
+     ],
+     "bbox_max": [
+      0.09,
+      -0.018,
+      0.836
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 700,
+     "bbox_min": [
+      -0.33,
+      -0.268,
+      0.341
+     ],
+     "bbox_max": [
+      0.33,
+      0.002,
+      0.562
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 1017,
+     "bbox_min": [
+      -0.179,
+      -0.283,
+      0.025
+     ],
+     "bbox_max": [
+      0.179,
+      0.024,
+      0.411
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 390,
+     "bbox_min": [
+      -0.198,
+      -0.209,
+      -0.257
+     ],
+     "bbox_max": [
+      0.198,
+      0.02,
+      -0.049
+     ]
+    }
+   },
+   "elapsed_s": 28.04,
+   "name": "cup1",
+   "phenotypes": {
+    "cupsize": 1.0
+   },
+   "local_changes": {}
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.06833,
+   "finite": true,
+   "self_intersection_pairs": 30,
+   "self_intersection_candidates": 10376,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11569,
+     12638
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.06833,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5789,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.971,
+     1.0,
+     1.116,
+     1.515
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.986,
+     1.083,
+     1.233
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.62,
+     14.35
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4367,
+     "bbox_min": [
+      -0.09,
+      -0.243,
+      0.556
+     ],
+     "bbox_max": [
+      0.09,
+      -0.027,
+      0.839
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 818,
+     "bbox_min": [
+      -0.329,
+      -0.247,
+      0.344
+     ],
+     "bbox_max": [
+      0.329,
+      -0.004,
+      0.565
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 1001,
+     "bbox_min": [
+      -0.179,
+      -0.247,
+      0.026
+     ],
+     "bbox_max": [
+      0.179,
+      0.021,
+      0.413
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 394,
+     "bbox_min": [
+      -0.208,
+      -0.218,
+      -0.255
+     ],
+     "bbox_max": [
+      0.208,
+      0.019,
+      -0.046
+     ]
+    }
+   },
+   "elapsed_s": 29.08,
+   "name": "muscle0.05",
+   "phenotypes": {
+    "muscle": 0.05
+   },
+   "local_changes": {}
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.068843,
+   "finite": true,
+   "self_intersection_pairs": 30,
+   "self_intersection_candidates": 10455,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11569,
+     12638
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.068843,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5796,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.979,
+     1.0,
+     1.289,
+     1.776
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.996,
+     1.256,
+     1.445
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.57,
+     14.35
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4370,
+     "bbox_min": [
+      -0.09,
+      -0.234,
+      0.553
+     ],
+     "bbox_max": [
+      0.09,
+      -0.018,
+      0.836
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 812,
+     "bbox_min": [
+      -0.33,
+      -0.25,
+      0.341
+     ],
+     "bbox_max": [
+      0.33,
+      0.034,
+      0.562
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 1006,
+     "bbox_min": [
+      -0.18,
+      -0.25,
+      0.025
+     ],
+     "bbox_max": [
+      0.18,
+      0.035,
+      0.412
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 390,
+     "bbox_min": [
+      -0.198,
+      -0.209,
+      -0.257
+     ],
+     "bbox_max": [
+      0.198,
+      0.02,
+      -0.049
+     ]
+    }
+   },
+   "elapsed_s": 21.89,
+   "name": "bust_plus_1",
+   "phenotypes": {},
+   "local_changes": {
+    "measure-bust-circ-incr": 1.0
+   }
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.066353,
+   "finite": true,
+   "self_intersection_pairs": 30,
+   "self_intersection_candidates": 10344,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11569,
+     12638
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.066353,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5792,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.986,
+     1.0,
+     1.078,
+     1.288
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.988,
+     1.066,
+     1.158
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.57,
+     14.35
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4367,
+     "bbox_min": [
+      -0.09,
+      -0.234,
+      0.553
+     ],
+     "bbox_max": [
+      0.09,
+      -0.018,
+      0.836
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 828,
+     "bbox_min": [
+      -0.33,
+      -0.239,
+      0.341
+     ],
+     "bbox_max": [
+      0.33,
+      0.002,
+      0.562
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 1011,
+     "bbox_min": [
+      -0.179,
+      -0.245,
+      0.025
+     ],
+     "bbox_max": [
+      0.179,
+      0.026,
+      0.411
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 390,
+     "bbox_min": [
+      -0.198,
+      -0.209,
+      -0.257
+     ],
+     "bbox_max": [
+      0.198,
+      0.02,
+      -0.049
+     ]
+    }
+   },
+   "elapsed_s": 27.84,
+   "name": "waist_plus_1",
+   "phenotypes": {},
+   "local_changes": {
+    "measure-waist-circ-incr": 1.0
+   }
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.068607,
+   "finite": true,
+   "self_intersection_pairs": 30,
+   "self_intersection_candidates": 10256,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11569,
+     12638
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.068607,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.58,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     1.0,
+     1.0,
+     1.133,
+     1.414
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     1.0,
+     1.111,
+     1.188
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.57,
+     14.35
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4367,
+     "bbox_min": [
+      -0.09,
+      -0.251,
+      0.553
+     ],
+     "bbox_max": [
+      0.09,
+      -0.035,
+      0.836
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 828,
+     "bbox_min": [
+      -0.33,
+      -0.255,
+      0.341
+     ],
+     "bbox_max": [
+      0.33,
+      -0.015,
+      0.562
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 995,
+     "bbox_min": [
+      -0.179,
+      -0.255,
+      0.025
+     ],
+     "bbox_max": [
+      0.179,
+      0.024,
+      0.411
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 390,
+     "bbox_min": [
+      -0.224,
+      -0.235,
+      -0.257
+     ],
+     "bbox_max": [
+      0.224,
+      0.024,
+      -0.049
+     ]
+    }
+   },
+   "elapsed_s": 26.93,
+   "name": "hips_plus_1",
+   "phenotypes": {},
+   "local_changes": {
+    "measure-hips-circ-incr": 1.0
+   }
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.064404,
+   "finite": true,
+   "self_intersection_pairs": 30,
+   "self_intersection_candidates": 10287,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11569,
+     12638
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.064404,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5748,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     1.0,
+     1.0,
+     1.097,
+     1.427
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     1.0,
+     1.103,
+     1.245
+    ],
+    "n_edges_stretch_gt_2x": 0,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.59,
+     14.35
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4367,
+     "bbox_min": [
+      -0.094,
+      -0.234,
+      0.553
+     ],
+     "bbox_max": [
+      0.094,
+      -0.018,
+      0.836
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 828,
+     "bbox_min": [
+      -0.355,
+      -0.238,
+      0.341
+     ],
+     "bbox_max": [
+      0.355,
+      0.002,
+      0.562
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 989,
+     "bbox_min": [
+      -0.179,
+      -0.238,
+      0.025
+     ],
+     "bbox_max": [
+      0.179,
+      0.024,
+      0.411
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 390,
+     "bbox_min": [
+      -0.198,
+      -0.209,
+      -0.257
+     ],
+     "bbox_max": [
+      0.198,
+      0.02,
+      -0.049
+     ]
+    }
+   },
+   "elapsed_s": 31.44,
+   "name": "shoulder_plus_1",
+   "phenotypes": {},
+   "local_changes": {
+    "measure-shoulder-dist-incr": 1.0
+   }
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.157644,
+   "finite": true,
+   "self_intersection_pairs": 36,
+   "self_intersection_candidates": 9919,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11091,
+     13068
+    ],
+    [
+     11091,
+     13069
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.157644,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5957,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.915,
+     1.119,
+     1.929,
+     6.256
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     1.044,
+     1.639,
+     3.364
+    ],
+    "n_edges_stretch_gt_2x": 307,
+    "n_vertices_stretch_gt_2x": 16,
+    "face_aspect_p50_p99_max": [
+     1.75,
+     5.55,
+     17.63
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4457,
+     "bbox_min": [
+      -0.206,
+      -0.327,
+      0.586
+     ],
+     "bbox_max": [
+      0.205,
+      -0.033,
+      0.911
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 921,
+     "bbox_min": [
+      -0.429,
+      -0.361,
+      0.34
+     ],
+     "bbox_max": [
+      0.428,
+      0.02,
+      0.625
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 700,
+     "bbox_min": [
+      -0.18,
+      -0.394,
+      -0.028
+     ],
+     "bbox_max": [
+      0.18,
+      0.029,
+      0.421
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 348,
+     "bbox_min": [
+      -0.272,
+      -0.342,
+      -0.354
+     ],
+     "bbox_max": [
+      0.271,
+      -0.054,
+      -0.11
+     ]
+    }
+   },
+   "elapsed_s": 14.6,
+   "name": "combo_extreme",
+   "phenotypes": {
+    "weight": 0.95,
+    "muscle": 0.0,
+    "height": 0.75
+   },
+   "local_changes": {
+    "measure-bust-circ-incr": 1.0,
+    "measure-waist-circ-incr": 1.0,
+    "measure-hips-circ-incr": 1.0
+   }
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.049425,
+   "finite": true,
+   "self_intersection_pairs": 30,
+   "self_intersection_candidates": 10631,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11569,
+     12638
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.049425,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5597,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.741,
+     1.0,
+     1.192,
+     2.029
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.816,
+     1.101,
+     1.342
+    ],
+    "n_edges_stretch_gt_2x": 2,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.67,
+     14.35
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4357,
+     "bbox_min": [
+      -0.096,
+      -0.216,
+      0.55
+     ],
+     "bbox_max": [
+      0.096,
+      0.0,
+      0.833
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 806,
+     "bbox_min": [
+      -0.327,
+      -0.195,
+      0.337
+     ],
+     "bbox_max": [
+      0.327,
+      0.005,
+      0.555
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 1020,
+     "bbox_min": [
+      -0.173,
+      -0.195,
+      0.021
+     ],
+     "bbox_max": [
+      0.173,
+      0.017,
+      0.408
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 378,
+     "bbox_min": [
+      -0.187,
+      -0.179,
+      -0.262
+     ],
+     "bbox_max": [
+      0.187,
+      -0.001,
+      -0.052
+     ]
+    }
+   },
+   "elapsed_s": 7.79,
+   "name": "combo_thin",
+   "phenotypes": {
+    "weight": 0.05,
+    "muscle": 0.95
+   },
+   "local_changes": {
+    "measure-bust-circ-incr": -0.8,
+    "measure-waist-circ-incr": -0.8,
+    "measure-hips-circ-incr": -0.8
+   }
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.085253,
+   "finite": true,
+   "self_intersection_pairs": 36,
+   "self_intersection_candidates": 11616,
+   "self_intersection_examples": [
+    [
+     11086,
+     13068
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ],
+    [
+     11091,
+     13068
+    ],
+    [
+     11091,
+     13069
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.085253,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.5507,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.793,
+     1.138,
+     1.616,
+     5.12
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.92,
+     1.44,
+     1.826
+    ],
+    "n_edges_stretch_gt_2x": 20,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.82,
+     5.77,
+     19.02
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4507,
+     "bbox_min": [
+      -0.227,
+      -0.238,
+      0.662
+     ],
+     "bbox_max": [
+      0.227,
+      0.029,
+      1.029
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 1090,
+     "bbox_min": [
+      -0.459,
+      -0.237,
+      0.385
+     ],
+     "bbox_max": [
+      0.459,
+      0.045,
+      0.704
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 780,
+     "bbox_min": [
+      -0.173,
+      -0.235,
+      -0.027
+     ],
+     "bbox_max": [
+      0.173,
+      0.022,
+      0.477
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 256,
+     "bbox_min": [
+      -0.214,
+      -0.181,
+      -0.391
+     ],
+     "bbox_max": [
+      0.214,
+      -0.023,
+      -0.123
+     ]
+    }
+   },
+   "elapsed_s": 6.37,
+   "name": "M9_absurd_height_C_s17"
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.052236,
+   "finite": true,
+   "self_intersection_pairs": 32,
+   "self_intersection_candidates": 11238,
+   "self_intersection_examples": [
+    [
+     724,
+     6713
+    ],
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.052236,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.577,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.689,
+     0.95,
+     1.245,
+     5.362
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.778,
+     1.123,
+     1.773
+    ],
+    "n_edges_stretch_gt_2x": 14,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.58,
+     33.81
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4388,
+     "bbox_min": [
+      -0.116,
+      -0.216,
+      0.531
+     ],
+     "bbox_max": [
+      0.116,
+      -0.017,
+      0.8
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 836,
+     "bbox_min": [
+      -0.321,
+      -0.217,
+      0.329
+     ],
+     "bbox_max": [
+      0.321,
+      0.006,
+      0.547
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 985,
+     "bbox_min": [
+      -0.179,
+      -0.217,
+      0.028
+     ],
+     "bbox_max": [
+      0.179,
+      0.023,
+      0.396
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 387,
+     "bbox_min": [
+      -0.183,
+      -0.19,
+      -0.241
+     ],
+     "bbox_max": [
+      0.183,
+      0.018,
+      -0.042
+     ]
+    }
+   },
+   "elapsed_s": 7.55,
+   "name": "M2_h168_C_s17"
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.052297,
+   "finite": true,
+   "self_intersection_pairs": 32,
+   "self_intersection_candidates": 11225,
+   "self_intersection_examples": [
+    [
+     724,
+     6713
+    ],
+    [
+     11086,
+     13068
+    ],
+    [
+     11086,
+     13069
+    ],
+    [
+     11087,
+     12507
+    ],
+    [
+     11087,
+     13068
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.052297,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.578,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.689,
+     0.956,
+     1.244,
+     5.362
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.778,
+     1.123,
+     1.773
+    ],
+    "n_edges_stretch_gt_2x": 14,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.77,
+     5.6,
+     33.81
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4390,
+     "bbox_min": [
+      -0.115,
+      -0.216,
+      0.535
+     ],
+     "bbox_max": [
+      0.115,
+      -0.018,
+      0.804
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 836,
+     "bbox_min": [
+      -0.32,
+      -0.217,
+      0.333
+     ],
+     "bbox_max": [
+      0.32,
+      0.002,
+      0.55
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 969,
+     "bbox_min": [
+      -0.179,
+      -0.217,
+      0.03
+     ],
+     "bbox_max": [
+      0.179,
+      0.023,
+      0.4
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 389,
+     "bbox_min": [
+      -0.182,
+      -0.188,
+      -0.233
+     ],
+     "bbox_max": [
+      0.182,
+      0.018,
+      -0.037
+     ]
+    }
+   },
+   "elapsed_s": 7.56,
+   "name": "M2_h168_C_refined"
+  },
+  {
+   "n_vertices": 13380,
+   "n_faces": 26756,
+   "watertight": true,
+   "euler": 2,
+   "volume_m3": 0.077197,
+   "finite": true,
+   "self_intersection_pairs": 46,
+   "self_intersection_candidates": 11327,
+   "self_intersection_examples": [
+    [
+     724,
+     6713
+    ],
+    [
+     2624,
+     2714
+    ],
+    [
+     2625,
+     2714
+    ],
+    [
+     2625,
+     2732
+    ],
+    [
+     2632,
+     2674
+    ]
+   ],
+   "normals": {
+    "signed_volume_m3": 0.077197,
+    "faces_with_positive_signed_vol": true,
+    "fraction_normals_pointing_away_from_centroid": 0.575,
+    "degenerate_area_faces": 0
+   },
+   "stretch": {
+    "edge_ratio_p01_p50_p99_max": [
+     0.663,
+     0.919,
+     1.57,
+     5.36
+    ],
+    "local_vertex_stretch_p01_p99_max": [
+     0.771,
+     1.334,
+     1.773
+    ],
+    "n_edges_stretch_gt_2x": 48,
+    "n_vertices_stretch_gt_2x": 0,
+    "face_aspect_p50_p99_max": [
+     1.78,
+     5.83,
+     33.57
+    ]
+   },
+   "regions": {
+    "head_neck": {
+     "n_verts": 4351,
+     "bbox_min": [
+      -0.139,
+      -0.267,
+      0.504
+     ],
+     "bbox_max": [
+      0.139,
+      -0.045,
+      0.761
+     ]
+    },
+    "armpit_shoulder": {
+     "n_verts": 680,
+     "bbox_min": [
+      -0.333,
+      -0.291,
+      0.313
+     ],
+     "bbox_max": [
+      0.333,
+      0.017,
+      0.534
+     ]
+    },
+    "chest_abdomen": {
+     "n_verts": 985,
+     "bbox_min": [
+      -0.178,
+      -0.291,
+      0.024
+     ],
+     "bbox_max": [
+      0.178,
+      0.029,
+      0.376
+     ]
+    },
+    "crotch_thigh": {
+     "n_verts": 426,
+     "bbox_min": [
+      -0.223,
+      -0.29,
+      -0.232
+     ],
+     "bbox_max": [
+      0.223,
+      0.029,
+      -0.041
+     ]
+    }
+   },
+   "elapsed_s": 7.68,
+   "name": "M8_unreachable_C_s17"
+  }
+ ],
+ "cloth_penetration": {
+  "neutral_female": {
+   "cloth_verts": 15900,
+   "cloth_faces": 5300,
+   "penetrating_verts_gt_3mm": 1765,
+   "penetrating_frac": 0.111,
+   "nearest_dist_mm_p1_p50_p99": [
+    6.39,
+    203.34,
+    710.84
+   ],
+   "note": "signed by nearest body vertex normal; approximate screening metric for basic clothing (helper-tights), not a full collision solver."
+  },
+  "weight0.95": {
+   "cloth_verts": 15900,
+   "cloth_faces": 5300,
+   "penetrating_verts_gt_3mm": 2059,
+   "penetrating_frac": 0.1295,
+   "nearest_dist_mm_p1_p50_p99": [
+    6.68,
+    209.03,
+    711.11
+   ],
+   "note": "signed by nearest body vertex normal; approximate screening metric for basic clothing (helper-tights), not a full collision solver."
+  },
+  "weight0.1": {
+   "cloth_verts": 15900,
+   "cloth_faces": 5300,
+   "penetrating_verts_gt_3mm": 1359,
+   "penetrating_frac": 0.0855,
+   "nearest_dist_mm_p1_p50_p99": [
+    6.35,
+    199.05,
+    709.49
+   ],
+   "note": "signed by nearest body vertex normal; approximate screening metric for basic clothing (helper-tights), not a full collision solver."
+  }
+ },
+ "note": "AABB-grid candidate pairs + vectorized SAT triangle-triangle intersection; shared-vertex pairs excluded by construction (adjacent triangles). Degenerate faces reported separately. Basic clothing = Anny helper-tights (indices 15328..18001)."
+}

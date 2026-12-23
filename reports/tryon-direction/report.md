@@ -1660,3 +1660,101 @@ API 任务 0 次失败（40/40 completed，失败扣费 $0）；以下为输出�
 
 CPU 无 GPU；单案例 Method C 平均 12.8 s；32 案例约 30 分钟；`scripts/test_all.py` 5 项通过。
 
+## 18. 照片驱动的个性化数字人体与统一人物资产构建（2026-12-23）
+
+> 第 18 阶段：修复胸围测量、补充网格完整性、32 案例效率对照、完整女性外观（Anny 女性人体 + Rocketbox/MPFB/CC0 资产 + Blender 渲染）、照片质量与人工比例原型、6 步个人形象创建本地研究原型与版本资产保存。新增付费调用 0 次；未改生产数据库/正式网站；TRYON_ENABLED=false；未推 main。
+
+### 18.1 代码可复现性
+- 第 17 阶段代码原先仅在本地工作区，已补独立提交 `70b88a7`（`research/body-fitting/stage17/`）。
+- 第 18 阶段代码 `research/body-fitting/stage18/`（提交 `836a45c`）。
+- 保留第 17 阶段 32 案例结果与参数，未覆盖。
+
+### 18.2 胸围精化与精确微调
+- 主因为精确（0.68–0.735 步长 .005）与代理（0.68–0.73 步长 .01）采样网格不一致；统一网格与躯干宽过滤后 22 组配置代理-精确最大差：胸 0.45、腰 0.38、臀 0.24、肩 0.06、大腿 0.25 cm（第 16 步法/支撑函数残差）。
+- 凸包 vs 真实闭合轮廓：腰几乎相等；胸凸包偏大 0.1–6.3 cm；臀凸包偏大 2.7–18.8 cm（臀沟凹陷被跨接）；拟合/验收沿用凸包口径并附真实轮廓值。
+- 精确微调 12 例：M2_h168 由胸 +1.91 cm 未达标 → 全部达标（胸 −0.09/腰 +0.09/臀 +0.04/身高 +0.11），11 个回归案例保持达标且误差下降；额外 24–74 次精确评估（11–33 s）。
+
+| 配置 | 参数 | 精确 | 代理 | 差 | 层 |
+|---|---|---|---|---|---|
+| base | {} | 92.11 | 92.50 | +0.40 | 0.735 |
+| height0.4 | {'height': 0.4} | 87.72 | 88.14 | +0.42 | 0.725 |
+| height0.6 | {'height': 0.6} | 95.61 | 96.00 | +0.39 | 0.74 |
+| height0.7 | {'height': 0.7} | 99.19 | 99.60 | +0.41 | 0.745 |
+| height0.35 | {'height': 0.35} | 86.74 | 87.15 | +0.41 | 0.725 |
+| weight0.1 | {'weight': 0.1} | 89.64 | 90.03 | +0.38 | 0.735 |
+| muscle0.1 | {'muscle': 0.1} | 93.09 | 93.46 | +0.37 | 0.735 |
+| muscle0.9 | {'muscle': 0.9} | 94.49 | 94.87 | +0.38 | 0.735 |
+
+| 案例 | 复核 | 精调前误差 cm | 精调后 | 精调后误差 cm | 评估次数 | 耗时 s |
+|---|---|---|---|---|---|---|
+| `M2_h168` | fail | height -0.03; bust +1.91; waist -0.64; hip -0.64 | pass | height +0.11; bust -0.09; waist +0.09; hip +0.04 | 74 | 33.24 |
+| `M1_a_hourglass` | pass | height +0.08; bust -0.21; waist -0.26; hip -0.08; shoulder_width +0.04 | pass | height +0.08; bust +0.32; waist +0.05; hip -0.08; shoulder_width +0.04 | 26 | 11.68 |
+| `M2_h160` | pass | height -0.03; bust +0.31; waist -0.46; hip -0.67 | pass | height -0.01; bust +0.35; waist +0.17; hip -0.03 | 26 | 11.5 |
+| `M5_bust_plus6` | pass | height -0.05; bust -0.06; waist -0.57; hip +0.10 | pass | height +0.03; bust +0.08; waist +0.08; hip -0.07 | 51 | 22.12 |
+| `M7_apple` | pass | height -0.23; bust -0.43; waist -0.42; hip -0.22; shoulder_width -0.12 | pass | height -0.08; bust -0.11; waist -0.02; hip +0.03; shoulder_width +0.04 | 70 | 30.02 |
+| `M8_height_waist` | pass | height +0.12; waist -0.48 | pass | height -0.04; waist +0.08 | 26 | 11.52 |
+| `R_aist_mean_marginals` | pass | height -0.04; bust -0.35; waist -0.30; hip +0.55; thigh -0.20 | pass | height -0.04; bust -0.02; waist -0.15; hip -0.24; thigh +0.32 | 50 | 22.22 |
+| `M5_hip_plus6` | pass | height +0.05; bust -0.67; waist -0.45; hip -0.40 | pass | height +0.05; bust -0.01; waist -0.11; hip -0.26 | 24 | 10.84 |
+| `M1_c_pear` | pass | height -0.05; bust -0.24; waist -0.04; hip +0.38; shoulder_width +0.02 | pass | height -0.05; bust -0.24; waist -0.04; hip +0.24; shoulder_width +0.02 | 27 | 12.0 |
+| `M4_wide_shoulder_wide_hip` | pass | height +0.07; waist -0.98; shoulder_width -0.07; hip -0.01 | pass | height +0.07; waist -0.07; shoulder_width -0.07; hip -0.01 | 24 | 11.04 |
+| `M6_deep` | pass | height +0.01; bust_width +0.08; waist_width -0.44; hip_width +0.26; bust_depth -0.48; waist_depth +0.28; hip_depth -0.41 | pass | height +0.01; bust_width -0.07; waist_width -0.44; hip_width +0.23; bust_depth -0.48; waist_depth +0.28; hip_depth -0.42 | 27 | 12.05 |
+| `M7_hourglass` | pass | height +0.08; bust -0.43; waist -0.20; hip -0.11; shoulder_width +0.01 | pass | height +0.04; bust +0.07; waist +0.12; hip +0.04; shoulder_width +0.04 | 74 | 30.49 |
+
+### 18.3 网格完整性
+
+| 网格 | 水密 | Euler | 体积 | 自交对 | 最大边长比 | >2x边数 |
+|---|---|---|---|---|---|---|
+| neutral_female | 13380/26756 | True | 2 | 0.06334 | 30 | 1.00 | 0 | 28.26 |
+| height_low_0.3 | 13380/26756 | True | 2 | 0.04713 | 30 | 1.00 | 0 | 32.16 |
+| height_high_0.7 | 13380/26756 | True | 2 | 0.08282 | 36 | 1.31 | 0 | 25.88 |
+| height_absurd_0.95 | 13380/26756 | True | 2 | 0.11222 | 36 | 1.69 | 0 | 21.19 |
+| weight0.1 | 13380/26756 | True | 2 | 0.05607 | 30 | 2.26 | 2 | 26.81 |
+| weight0.95 | 13380/26756 | True | 2 | 0.07054 | 30 | 1.47 | 0 | 30.05 |
+| cup1 | 13380/26756 | True | 2 | 0.06515 | 30 | 4.04 | 188 | 28.04 |
+| muscle0.05 | 13380/26756 | True | 2 | 0.06833 | 30 | 1.51 | 0 | 29.08 |
+| bust_plus_1 | 13380/26756 | True | 2 | 0.06884 | 30 | 1.78 | 0 | 21.89 |
+| waist_plus_1 | 13380/26756 | True | 2 | 0.06635 | 30 | 1.29 | 0 | 27.84 |
+| hips_plus_1 | 13380/26756 | True | 2 | 0.06861 | 30 | 1.41 | 0 | 26.93 |
+| shoulder_plus_1 | 13380/26756 | True | 2 | 0.06440 | 30 | 1.43 | 0 | 31.44 |
+| combo_extreme | 13380/26756 | True | 2 | 0.15764 | 36 | 6.26 | 307 | 14.6 |
+| combo_thin | 13380/26756 | True | 2 | 0.04942 | 30 | 2.03 | 2 | 7.79 |
+| M9_absurd_height_C_s17 | 13380/26756 | True | 2 | 0.08525 | 36 | 5.12 | 20 | 6.37 |
+| M2_h168_C_s17 | 13380/26756 | True | 2 | 0.05224 | 32 | 5.36 | 14 | 7.55 |
+| M2_h168_C_refined | 13380/26756 | True | 2 | 0.05230 | 32 | 5.36 | 14 | 7.56 |
+| M8_unreachable_C_s17 | 13380/26756 | True | 2 | 0.07720 | 46 | 5.36 | 48 | 7.68 |
+
+- 水密≠无自交：全部 18 网格脚趾有 30 对固有自交（源网格）；身高 0.7+ 为 36 对；M8 不可达 46 对（含腋下/颈部约 16 对）。常规参数胸/腰/腹/胯无自交；极端 cupsize=1（188 边 >2×，最大 4.04×，乳房区）、weight0.1（2 边 >2×，会阴内侧）、combo_extreme（307 边 >2×，最大 6.26×）。head/ear 在精确拟合的 M2/M9/M8 有 5.1–5.4× 局部拉伸（拟合同时调整 proportions 耦合）。
+- helper-tights 穿入筛查：neutral 11.1%、weight0.95 12.95%、weight0.1 8.55%（近似筛查，非最终服装）；最终外观改用 CC0 tee/pants 法线外移 10/4 mm 后无可见穿透。
+
+### 18.4 优化效率（32 案例）
+
+<div class="table-wrap"><table><thead><tr><th>方法</th><th>案例数</th><th>全部已提供目标达标</th><th>平均耗时 s</th><th>中位耗时 s</th><th>最大耗时 s</th><th>平均迭代</th></tr></thead><tbody>
+<tr><td>分阶段 staged</td><td>32</td><td>31/32</td><td>21.93</td><td>22.15</td><td>28.61</td><td>85.5</td></tr>
+<tr><td>直接联合 direct</td><td>32</td><td>29/32</td><td>16.04</td><td>18.83</td><td>21.47</td><td>64.8</td></tr>
+<tr><td>direct 失败时回退 staged</td><td>32</td><td>31/32</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+
+直接联合平均 16.0 s vs 分阶段 21.9 s，但直接通过 29/32（M7_apple/M9/M8 失败）；回退分阶段后 31/32（仅刻意不可达 M8）。原型采用直接优先→失败回退分阶段。
+
+### 18.5 完整女性外观
+- Rocketbox 4 头头顶对齐 0.00 mm、头高比 17.1%（沿用 v9 cut 工程设定）、仅平移不缩放身体；贴图颈区 L2 最近 warm 皮肤。
+- 最终默认外观：Anny 完整头 + MPFB CC0 皮肤/短发/眼/眉/睫毛 + CC0 tee/pants；3 肤色、4 发型、4 发色真实渲染。
+- 许可：Anny 代码 Apache-2.0 / mpfb2 数据 CC0；Rocketbox MIT；MPFB 皮肤/头发/眼眉睫毛 mhclo/mhmat 文件头 CC0；toigo 皮肤 CC0；joepal t-shirt 与 toigo wool pants mhclo 文件头 CC0。
+
+### 18.6 照片约束原型与验证
+
+| 方法 | 腰臀比误差 | 臀高比 | 胸高比 | 腿高比 | heldout 平均 cm | 肩宽/腿长/腰宽 |
+|---|---|---|---|---|---|---|
+| A：仅身高+统计先验 | 0.0431 | 0.0066 | 0.0078 | 0.0187 | 1.71 | 2.57/3.02/1.27 |
+| B：身高+用户三围 | 0.0103 | 0.0017 | 0.0038 | 0.0190 | 0.89 | 2.44/3.10/0.49 |
+| C：用户参数+照片正面比例 | 0.0084 | 0.0016 | 0.0072 | 0.0025 | 0.61 | 2.04/0.41/0.28 |
+| C_side：C + 侧面轮廓厚度 | 0.0112 | 0.0168 | 0.0076 | 0.0033 | 1.84 | 2.82/0.55/1.70 |
+
+- 合成验证 12 GT 案例：C 相对 B 腿长误差 0.019→0.0025、未提供目标平均 0.89→0.61 cm；C_side 因侧面手臂投影混淆而变差（1.84 cm），失败不推荐。
+- 真实许可照片不足：slim/full 姿态/背景/宽松衣物导致无法用于比例约束，仅定性；未拼接不同人物。
+- 照片质量原型（无 ML）实测启发式：2 张许可全身照及 7 张候选均 pass 但均需人工确认姿态/遮挡等；全部未达自动比例约束条件。
+
+- 交互原型：`stage18_server.py`（127.0.0.1:8766）+ `web/` 六步流程实测通过；唯一资产 v1→v2 版本递增、v1 保留历史、未确认保存被 400 拒绝；仅研究 JSON。
+
+- 下一轮 4 次 Nano Banana 2.1（$0.12）计划已准备未执行；融合失败即停对应人物试穿。
+

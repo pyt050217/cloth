@@ -1,0 +1,36 @@
+{
+ "slim": {
+  "meta": {
+   "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/source_photos/slim_front_a_raw.jpg",
+   "title": "File:Woman in white Shirt and black pants on August 2009 01.jpg",
+   "license": "CC BY 2.0",
+   "artist": "gcardinal from Norway",
+   "page": "https://commons.wikimedia.org/wiki/File:Woman_in_white_Shirt_and_black_pants_on_August_2009_01.jpg"
+  },
+  "mask_stats": {
+   "bbox_top": 4,
+   "bbox_bottom": 695,
+   "height_px": 692,
+   "note": "naive border-color mask includes shadow; pose is not neutral standing (slim: crossed legs/head tilt; full: walking in auditorium with shadow) -> ratio extraction is NOT reliable for these photos and is reported as failed/qualitative only"
+  },
+  "usable_for_constraints": false,
+  "why": "real photos have non-uniform backgrounds, non-neutral poses (tilted head, crossed legs / walking, arm occlusion by loose clothing) and no side/back view; photo quality check marks them usable_for_appearance_only, not for full_body_proportion_assist"
+ },
+ "full": {
+  "meta": {
+   "path": "/home/pyt/workspace/ai-wardrobe/research/v14-photo-avatar/out/source_photos/full_front_raw.jpg",
+   "title": "File:Plus Size Model.jpg",
+   "license": "CC BY 2.0",
+   "artist": "Michael Oh",
+   "page": "https://commons.wikimedia.org/wiki/File:Plus_Size_Model.jpg"
+  },
+  "mask_stats": {
+   "bbox_top": 56,
+   "bbox_bottom": 672,
+   "height_px": 617,
+   "note": "naive border-color mask includes shadow; pose is not neutral standing (slim: crossed legs/head tilt; full: walking in auditorium with shadow) -> ratio extraction is NOT reliable for these photos and is reported as failed/qualitative only"
+  },
+  "usable_for_constraints": false,
+  "why": "real photos have non-uniform backgrounds, non-neutral poses (tilted head, crossed legs / walking, arm occlusion by loose clothing) and no side/back view; photo quality check marks them usable_for_appearance_only, not for full_body_proportion_assist"
+ }
+}

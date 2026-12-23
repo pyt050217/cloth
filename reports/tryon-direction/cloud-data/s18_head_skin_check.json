@@ -1,0 +1,166 @@
+{
+ "heads": {
+  "rb01": {
+   "rb_id": "rb01",
+   "body_height_m": 1.673,
+   "head_top_m": 1.673,
+   "head_top_minus_body_height_mm": 0.0,
+   "cut_z_m": 1.3866,
+   "stub_z_m": 1.3266,
+   "body_neck_ring_width_cm": 38.14,
+   "body_neck_ring_depth_cm": 17.32,
+   "head_stub_width_cm": 20.44,
+   "head_stub_depth_cm": 25.71,
+   "head_height_m": 0.286,
+   "head_to_height_ratio": 0.171,
+   "head_to_body_height_percent": 17.1,
+   "head_bbox_cm": [
+    -10.22,
+    -19.38,
+    129.92,
+    10.22,
+    13.24,
+    167.26
+   ],
+   "body_scaled": false,
+   "note": "Head translated only (no scaling); stub extends 6 cm below cut plane and is inflated 1.04x inside collar. Head-to-height ratio varies by Rocketbox head source (all ~23-24% incl. neck stub/cut at H-0.286m).",
+   "head_tex_neck_patch_rgb": [
+    188.3,
+    136.7,
+    105.2
+   ],
+   "skin_texture_l2_to_head_patch": {
+    "light": 65.2,
+    "warm": 34.9,
+    "tan": 122.2
+   },
+   "closest_skin_by_texture_average": "warm"
+  },
+  "rb08": {
+   "rb_id": "rb08",
+   "body_height_m": 1.673,
+   "head_top_m": 1.673,
+   "head_top_minus_body_height_mm": 0.0,
+   "cut_z_m": 1.3866,
+   "stub_z_m": 1.3266,
+   "body_neck_ring_width_cm": 38.14,
+   "body_neck_ring_depth_cm": 17.32,
+   "head_stub_width_cm": 22.55,
+   "head_stub_depth_cm": 22.59,
+   "head_height_m": 0.286,
+   "head_to_height_ratio": 0.171,
+   "head_to_body_height_percent": 17.1,
+   "head_bbox_cm": [
+    -11.67,
+    -20.41,
+    122.78,
+    11.59,
+    7.44,
+    167.26
+   ],
+   "body_scaled": false,
+   "note": "Head translated only (no scaling); stub extends 6 cm below cut plane and is inflated 1.04x inside collar. Head-to-height ratio varies by Rocketbox head source (all ~23-24% incl. neck stub/cut at H-0.286m).",
+   "head_tex_neck_patch_rgb": [
+    190.2,
+    142.1,
+    111.0
+   ],
+   "skin_texture_l2_to_head_patch": {
+    "light": 57.6,
+    "warm": 27.3,
+    "tan": 129.5
+   },
+   "closest_skin_by_texture_average": "warm"
+  },
+  "rb13": {
+   "rb_id": "rb13",
+   "body_height_m": 1.673,
+   "head_top_m": 1.673,
+   "head_top_minus_body_height_mm": 0.0,
+   "cut_z_m": 1.3866,
+   "stub_z_m": 1.3266,
+   "body_neck_ring_width_cm": 38.14,
+   "body_neck_ring_depth_cm": 17.32,
+   "head_stub_width_cm": 21.62,
+   "head_stub_depth_cm": 15.71,
+   "head_height_m": 0.286,
+   "head_to_height_ratio": 0.171,
+   "head_to_body_height_percent": 17.1,
+   "head_bbox_cm": [
+    -10.81,
+    -18.86,
+    128.67,
+    10.81,
+    4.72,
+    167.26
+   ],
+   "body_scaled": false,
+   "note": "Head translated only (no scaling); stub extends 6 cm below cut plane and is inflated 1.04x inside collar. Head-to-height ratio varies by Rocketbox head source (all ~23-24% incl. neck stub/cut at H-0.286m).",
+   "head_tex_neck_patch_rgb": [
+    203.1,
+    152.7,
+    119.7
+   ],
+   "skin_texture_l2_to_head_patch": {
+    "light": 39.1,
+    "warm": 9.5,
+    "tan": 148.3
+   },
+   "closest_skin_by_texture_average": "warm"
+  },
+  "rb17": {
+   "rb_id": "rb17",
+   "body_height_m": 1.673,
+   "head_top_m": 1.673,
+   "head_top_minus_body_height_mm": 0.0,
+   "cut_z_m": 1.3866,
+   "stub_z_m": 1.3266,
+   "body_neck_ring_width_cm": 38.14,
+   "body_neck_ring_depth_cm": 17.32,
+   "head_stub_width_cm": 24.44,
+   "head_stub_depth_cm": 15.87,
+   "head_height_m": 0.286,
+   "head_to_height_ratio": 0.171,
+   "head_to_body_height_percent": 17.1,
+   "head_bbox_cm": [
+    -12.22,
+    -19.26,
+    129.0,
+    12.22,
+    8.19,
+    167.26
+   ],
+   "body_scaled": false,
+   "note": "Head translated only (no scaling); stub extends 6 cm below cut plane and is inflated 1.04x inside collar. Head-to-height ratio varies by Rocketbox head source (all ~23-24% incl. neck stub/cut at H-0.286m).",
+   "head_tex_neck_patch_rgb": [
+    199.1,
+    152.0,
+    120.7
+   ],
+   "skin_texture_l2_to_head_patch": {
+    "light": 41.1,
+    "warm": 11.1,
+    "tan": 145.9
+   },
+   "closest_skin_by_texture_average": "warm"
+  }
+ },
+ "skin_patches_rgb": {
+  "light": [
+   222.5,
+   178.2,
+   142.1
+  ],
+  "warm": [
+   206.7,
+   155.6,
+   128.0
+  ],
+  "tan": [
+   110.5,
+   64.9,
+   44.2
+  ]
+ },
+ "note": "Texture patch comparison is rough; actual rendered neck seam assessed visually (s4_head_options). Body region rendered with skin texture; Rocketbox head uses own head color texture; color consistency depends on selected skin (warm tint darker than rb01 light blonde)."
+}

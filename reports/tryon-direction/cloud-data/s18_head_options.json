@@ -1,0 +1,138 @@
+{
+ "rb01": {
+  "scene": "/home/pyt/workspace/ai-wardrobe/research/v17-stage18/out/appearance/scenes/head_rb01",
+  "info": {
+   "height": 1.672629952430725,
+   "rb_id": "rb01",
+   "cut_z": 1.386629952430725,
+   "neck_y": -0.07805032283067703,
+   "head_dy": -0.11779010854496273,
+   "head_dz": -0.06614104756927497,
+   "head_top": 1.672629952430725,
+   "stub_z": 1.326629952430725,
+   "phenotypes": {
+    "gender": 1.0,
+    "age": 0.6667,
+    "muscle": 0.5,
+    "weight": 0.5,
+    "height": 0.5,
+    "proportions": 0.5,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "african": 0.0,
+    "asian": 1.0,
+    "caucasian": 0.0
+   },
+   "local_changes": {},
+   "pose": "natural"
+  },
+  "textures": {
+   "head_tex": "/mnt/e/ai-wardrobe-work/rocketbox/rb01/f001_head_color.tga",
+   "head_nrm": "/mnt/e/ai-wardrobe-work/rocketbox/rb01/f001_head_normal.tga",
+   "hair_tex": "/mnt/e/ai-wardrobe-work/rocketbox/rb01/f001_opacity_color.tga"
+  },
+  "tag": "f001"
+ },
+ "rb08": {
+  "scene": "/home/pyt/workspace/ai-wardrobe/research/v17-stage18/out/appearance/scenes/head_rb08",
+  "info": {
+   "height": 1.672629952430725,
+   "rb_id": "rb08",
+   "cut_z": 1.386629952430725,
+   "neck_y": -0.07805032283067703,
+   "head_dy": -0.12924679341891232,
+   "head_dz": -0.06190504756927484,
+   "head_top": 1.672629952430725,
+   "stub_z": 1.326629952430725,
+   "phenotypes": {
+    "gender": 1.0,
+    "age": 0.6667,
+    "muscle": 0.5,
+    "weight": 0.5,
+    "height": 0.5,
+    "proportions": 0.5,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "african": 0.0,
+    "asian": 1.0,
+    "caucasian": 0.0
+   },
+   "local_changes": {},
+   "pose": "natural"
+  },
+  "textures": {
+   "head_tex": "/mnt/e/ai-wardrobe-work/rocketbox/rb08/f008_head_color.tga",
+   "head_nrm": "/mnt/e/ai-wardrobe-work/rocketbox/rb08/f008_head_normal.tga",
+   "hair_tex": "/mnt/e/ai-wardrobe-work/rocketbox/rb08/f008_opacity_color.tga"
+  },
+  "tag": "f008"
+ },
+ "rb13": {
+  "scene": "/home/pyt/workspace/ai-wardrobe/research/v17-stage18/out/appearance/scenes/head_rb13",
+  "info": {
+   "height": 1.672629952430725,
+   "rb_id": "rb13",
+   "cut_z": 1.386629952430725,
+   "neck_y": -0.07805032283067703,
+   "head_dy": -0.11506378436913858,
+   "head_dz": -0.07860004756927497,
+   "head_top": 1.672629952430725,
+   "stub_z": 1.326629952430725,
+   "phenotypes": {
+    "gender": 1.0,
+    "age": 0.6667,
+    "muscle": 0.5,
+    "weight": 0.5,
+    "height": 0.5,
+    "proportions": 0.5,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "african": 0.0,
+    "asian": 1.0,
+    "caucasian": 0.0
+   },
+   "local_changes": {},
+   "pose": "natural"
+  },
+  "textures": {
+   "head_tex": "/mnt/e/ai-wardrobe-work/rocketbox/rb13/f019_head_color.tga",
+   "head_nrm": "/mnt/e/ai-wardrobe-work/rocketbox/rb13/f019_head_normal.tga",
+   "hair_tex": "/mnt/e/ai-wardrobe-work/rocketbox/rb13/f019_opacity_color.tga"
+  },
+  "tag": "f019"
+ },
+ "rb17": {
+  "scene": "/home/pyt/workspace/ai-wardrobe/research/v17-stage18/out/appearance/scenes/head_rb17",
+  "info": {
+   "height": 1.672629952430725,
+   "rb_id": "rb17",
+   "cut_z": 1.386629952430725,
+   "neck_y": -0.07805032283067703,
+   "head_dy": -0.11796146568781989,
+   "head_dz": -0.07827304756927478,
+   "head_top": 1.672629952430725,
+   "stub_z": 1.326629952430725,
+   "phenotypes": {
+    "gender": 1.0,
+    "age": 0.6667,
+    "muscle": 0.5,
+    "weight": 0.5,
+    "height": 0.5,
+    "proportions": 0.5,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "african": 0.0,
+    "asian": 1.0,
+    "caucasian": 0.0
+   },
+   "local_changes": {},
+   "pose": "natural"
+  },
+  "textures": {
+   "head_tex": "/mnt/e/ai-wardrobe-work/rocketbox/rb17/f006_head_color.tga",
+   "head_nrm": "/mnt/e/ai-wardrobe-work/rocketbox/rb17/f006_head_normal.tga",
+   "hair_tex": "/mnt/e/ai-wardrobe-work/rocketbox/rb17/f006_opacity_color.tga"
+  },
+  "tag": "f006"
+ }
+}

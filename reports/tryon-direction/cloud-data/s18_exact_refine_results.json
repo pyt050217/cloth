@@ -1,0 +1,1076 @@
+[
+ {
+  "case": "M2_h168",
+  "source_type": "synthetic_controlled",
+  "targets": {
+   "height_cm": 168.0,
+   "bust_cm": 84.0,
+   "waist_cm": 68.0,
+   "hip_cm": 92.0
+  },
+  "s17_errors_cm": {
+   "height_cm": -0.028,
+   "bust_cm": 1.905,
+   "waist_cm": -0.637,
+   "hip_cm": -0.638
+  },
+  "s17_all_pass": false,
+  "new_exact_before_errors_cm": {
+   "height_cm": -0.028,
+   "bust_cm": 1.905,
+   "waist_cm": -0.637,
+   "hip_cm": -0.638
+  },
+  "new_exact_before_pass": false,
+  "after_errors_cm": {
+   "height_cm": 0.11,
+   "bust_cm": -0.091,
+   "waist_cm": 0.087,
+   "hip_cm": 0.039
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "bust_cm": true,
+   "waist_cm": true,
+   "hip_cm": true
+  },
+  "evals": 74,
+  "elapsed_s": 33.24,
+  "final_x_after": [
+   0.4856,
+   0.4503,
+   0.5687,
+   0.6818,
+   -0.1503,
+   0.0576,
+   -0.1229,
+   0.0787,
+   -0.1707,
+   0.1512,
+   0.1109,
+   0.0472,
+   -0.0552
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 1.978,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.2015,
+    "step": 0.1,
+    "evals": 24
+   },
+   {
+    "round": 2,
+    "loss": 0.1815,
+    "step": 0.05,
+    "evals": 50
+   },
+   {
+    "round": 3,
+    "loss": 0.0557,
+    "step": 0.025,
+    "evals": 74
+   }
+  ],
+  "exact_after": {
+   "height_cm": 168.11,
+   "bust_cm": 83.91,
+   "waist_cm": 68.09,
+   "hip_cm": 92.04,
+   "shoulder_width_cm": 38.81,
+   "thigh_cm": 49.09,
+   "leg_length_cm": 83.01,
+   "bust_width_cm": 26.83,
+   "bust_depth_cm": 20.51,
+   "waist_width_cm": 25.37,
+   "waist_depth_cm": 16.32,
+   "hip_width_cm": 35.24,
+   "hip_depth_cm": 19.01,
+   "pelvis_width_cm": 35.24
+  }
+ },
+ {
+  "case": "M1_a_hourglass",
+  "source_type": "synthetic_controlled",
+  "targets": {
+   "height_cm": 160.0,
+   "bust_cm": 88.0,
+   "waist_cm": 64.0,
+   "hip_cm": 94.0,
+   "shoulder_width_cm": 37.0
+  },
+  "s17_errors_cm": {
+   "height_cm": 0.074,
+   "bust_cm": -0.208,
+   "waist_cm": -0.255,
+   "hip_cm": -0.079,
+   "shoulder_width_cm": 0.034
+  },
+  "s17_all_pass": true,
+  "new_exact_before_errors_cm": {
+   "height_cm": 0.076,
+   "bust_cm": -0.207,
+   "waist_cm": -0.255,
+   "hip_cm": -0.079,
+   "shoulder_width_cm": 0.035
+  },
+  "new_exact_before_pass": true,
+  "after_errors_cm": {
+   "height_cm": 0.076,
+   "bust_cm": 0.319,
+   "waist_cm": 0.051,
+   "hip_cm": -0.079,
+   "shoulder_width_cm": 0.035
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "bust_cm": true,
+   "waist_cm": true,
+   "hip_cm": true,
+   "shoulder_width_cm": true
+  },
+  "evals": 26,
+  "elapsed_s": 11.68,
+  "final_x_after": [
+   0.439,
+   0.5328,
+   0.6725,
+   0.5375,
+   0.0959,
+   -0.188,
+   0.0909,
+   0.2725,
+   0.0127,
+   -0.0625,
+   -0.0283,
+   -0.0083,
+   0.0434
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 0.0752,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.0736,
+    "step": 0.1,
+    "evals": 26
+   }
+  ],
+  "exact_after": {
+   "height_cm": 160.08,
+   "bust_cm": 88.32,
+   "waist_cm": 64.05,
+   "hip_cm": 93.92,
+   "shoulder_width_cm": 37.03,
+   "thigh_cm": 51.68,
+   "leg_length_cm": 77.11,
+   "bust_width_cm": 28.79,
+   "bust_depth_cm": 21.51,
+   "waist_width_cm": 24.39,
+   "waist_depth_cm": 14.74,
+   "hip_width_cm": 35.64,
+   "hip_depth_cm": 19.56,
+   "pelvis_width_cm": 35.64
+  }
+ },
+ {
+  "case": "M2_h160",
+  "source_type": "synthetic_controlled",
+  "targets": {
+   "height_cm": 160.0,
+   "bust_cm": 84.0,
+   "waist_cm": 68.0,
+   "hip_cm": 92.0
+  },
+  "s17_errors_cm": {
+   "height_cm": -0.022,
+   "bust_cm": 0.309,
+   "waist_cm": -0.463,
+   "hip_cm": -0.674
+  },
+  "s17_all_pass": true,
+  "new_exact_before_errors_cm": {
+   "height_cm": -0.026,
+   "bust_cm": 0.309,
+   "waist_cm": -0.463,
+   "hip_cm": -0.674
+  },
+  "new_exact_before_pass": true,
+  "after_errors_cm": {
+   "height_cm": -0.013,
+   "bust_cm": 0.35,
+   "waist_cm": 0.165,
+   "hip_cm": -0.034
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "bust_cm": true,
+   "waist_cm": true,
+   "hip_cm": true
+  },
+  "evals": 26,
+  "elapsed_s": 11.5,
+  "final_x_after": [
+   0.4404,
+   0.4096,
+   0.3695,
+   0.6492,
+   -0.0446,
+   0.0703,
+   -0.0975,
+   -0.1425,
+   0.0311,
+   -0.0565,
+   -0.0425,
+   0.1058,
+   0.0157
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 0.3425,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.0679,
+    "step": 0.1,
+    "evals": 26
+   }
+  ],
+  "exact_after": {
+   "height_cm": 159.99,
+   "bust_cm": 84.35,
+   "waist_cm": 68.17,
+   "hip_cm": 91.97,
+   "shoulder_width_cm": 34.1,
+   "thigh_cm": 49.82,
+   "leg_length_cm": 76.56,
+   "bust_width_cm": 26.57,
+   "bust_depth_cm": 20.85,
+   "waist_width_cm": 25.11,
+   "waist_depth_cm": 16.51,
+   "hip_width_cm": 35.02,
+   "hip_depth_cm": 19.11,
+   "pelvis_width_cm": 35.02
+  }
+ },
+ {
+  "case": "M5_bust_plus6",
+  "source_type": "synthetic_controlled",
+  "targets": {
+   "height_cm": 160.0,
+   "bust_cm": 93.0,
+   "waist_cm": 69.0,
+   "hip_cm": 93.0
+  },
+  "s17_errors_cm": {
+   "height_cm": -0.051,
+   "bust_cm": -0.057,
+   "waist_cm": -0.571,
+   "hip_cm": 0.101
+  },
+  "s17_all_pass": true,
+  "new_exact_before_errors_cm": {
+   "height_cm": -0.048,
+   "bust_cm": -0.056,
+   "waist_cm": -0.571,
+   "hip_cm": 0.103
+  },
+  "new_exact_before_pass": true,
+  "after_errors_cm": {
+   "height_cm": 0.031,
+   "bust_cm": 0.077,
+   "waist_cm": 0.076,
+   "hip_cm": -0.068
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "bust_cm": true,
+   "waist_cm": true,
+   "hip_cm": true
+  },
+  "evals": 51,
+  "elapsed_s": 22.12,
+  "final_x_after": [
+   0.4407,
+   0.5939,
+   0.4715,
+   0.3303,
+   0.2348,
+   0.1759,
+   -0.0429,
+   0.164,
+   -0.0851,
+   -0.0929,
+   -0.0855,
+   0.1813,
+   -0.1183
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 0.1602,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.0781,
+    "step": 0.1,
+    "evals": 26
+   },
+   {
+    "round": 2,
+    "loss": 0.0111,
+    "step": 0.05,
+    "evals": 51
+   }
+  ],
+  "exact_after": {
+   "height_cm": 160.03,
+   "bust_cm": 93.08,
+   "waist_cm": 69.08,
+   "hip_cm": 92.93,
+   "shoulder_width_cm": 35.24,
+   "thigh_cm": 49.62,
+   "leg_length_cm": 78.6,
+   "bust_width_cm": 29.46,
+   "bust_depth_cm": 23.27,
+   "waist_width_cm": 24.85,
+   "waist_depth_cm": 17.19,
+   "hip_width_cm": 35.36,
+   "hip_depth_cm": 19.46,
+   "pelvis_width_cm": 35.36
+  }
+ },
+ {
+  "case": "M7_apple",
+  "source_type": "synthetic_controlled",
+  "targets": {
+   "height_cm": 160.0,
+   "bust_cm": 92.0,
+   "waist_cm": 80.0,
+   "hip_cm": 92.0,
+   "shoulder_width_cm": 38.0
+  },
+  "s17_errors_cm": {
+   "height_cm": -0.222,
+   "bust_cm": -0.432,
+   "waist_cm": -0.424,
+   "hip_cm": -0.221,
+   "shoulder_width_cm": -0.117
+  },
+  "s17_all_pass": true,
+  "new_exact_before_errors_cm": {
+   "height_cm": -0.226,
+   "bust_cm": -0.432,
+   "waist_cm": -0.425,
+   "hip_cm": -0.222,
+   "shoulder_width_cm": -0.118
+  },
+  "new_exact_before_pass": true,
+  "after_errors_cm": {
+   "height_cm": -0.079,
+   "bust_cm": -0.112,
+   "waist_cm": -0.018,
+   "hip_cm": 0.026,
+   "shoulder_width_cm": 0.035
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "bust_cm": true,
+   "waist_cm": true,
+   "hip_cm": true,
+   "shoulder_width_cm": true
+  },
+  "evals": 70,
+  "elapsed_s": 30.02,
+  "final_x_after": [
+   0.4335,
+   0.5829,
+   0.347,
+   0.775,
+   0.0093,
+   0.6345,
+   -0.4754,
+   0.4194,
+   -0.4037,
+   -0.0087,
+   0.0364,
+   0.5333,
+   -0.0812
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 0.4039,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.3821,
+    "step": 0.1,
+    "evals": 24
+   },
+   {
+    "round": 2,
+    "loss": 0.169,
+    "step": 0.05,
+    "evals": 46
+   },
+   {
+    "round": 3,
+    "loss": 0.0321,
+    "step": 0.025,
+    "evals": 70
+   }
+  ],
+  "exact_after": {
+   "height_cm": 159.92,
+   "bust_cm": 91.89,
+   "waist_cm": 79.98,
+   "hip_cm": 92.03,
+   "shoulder_width_cm": 38.04,
+   "thigh_cm": 50.01,
+   "leg_length_cm": 75.34,
+   "bust_width_cm": 28.23,
+   "bust_depth_cm": 24.07,
+   "waist_width_cm": 27.55,
+   "waist_depth_cm": 22.16,
+   "hip_width_cm": 35.53,
+   "hip_depth_cm": 18.84,
+   "pelvis_width_cm": 35.53
+  }
+ },
+ {
+  "case": "M8_height_waist",
+  "source_type": "synthetic_controlled",
+  "targets": {
+   "height_cm": 162.0,
+   "waist_cm": 68.0
+  },
+  "s17_errors_cm": {
+   "height_cm": 0.118,
+   "waist_cm": -0.475
+  },
+  "s17_all_pass": true,
+  "new_exact_before_errors_cm": {
+   "height_cm": 0.117,
+   "waist_cm": -0.476
+  },
+  "new_exact_before_pass": true,
+  "after_errors_cm": {
+   "height_cm": -0.042,
+   "waist_cm": 0.082
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "waist_cm": true
+  },
+  "evals": 26,
+  "elapsed_s": 11.52,
+  "final_x_after": [
+   0.4561,
+   0.5078,
+   0.4936,
+   0.6165,
+   -0.0672,
+   0.0357,
+   0.0022,
+   0.0022,
+   0.0022,
+   -0.0476,
+   -0.0176,
+   0.0352,
+   0.0359
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 0.1554,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.01,
+    "step": 0.1,
+    "evals": 26
+   }
+  ],
+  "exact_after": {
+   "height_cm": 161.96,
+   "bust_cm": 84.33,
+   "waist_cm": 68.08,
+   "hip_cm": 94.47,
+   "shoulder_width_cm": 35.77,
+   "thigh_cm": 50.85,
+   "leg_length_cm": 78.95,
+   "bust_width_cm": 26.9,
+   "bust_depth_cm": 20.57,
+   "waist_width_cm": 25.03,
+   "waist_depth_cm": 16.52,
+   "hip_width_cm": 35.76,
+   "hip_depth_cm": 20.18,
+   "pelvis_width_cm": 35.76
+  }
+ },
+ {
+  "case": "R_aist_mean_marginals",
+  "source_type": "aist_1991_92_marginal_mean",
+  "targets": {
+   "height_cm": 159.13,
+   "bust_cm": 83.3,
+   "waist_cm": 65.79,
+   "hip_cm": 89.84,
+   "thigh_cm": 52.79
+  },
+  "s17_errors_cm": {
+   "height_cm": -0.044,
+   "bust_cm": -0.349,
+   "waist_cm": -0.305,
+   "hip_cm": 0.549,
+   "thigh_cm": -0.206
+  },
+  "s17_all_pass": true,
+  "new_exact_before_errors_cm": {
+   "height_cm": -0.042,
+   "bust_cm": -0.349,
+   "waist_cm": -0.305,
+   "hip_cm": 0.549,
+   "thigh_cm": -0.205
+  },
+  "new_exact_before_pass": true,
+  "after_errors_cm": {
+   "height_cm": -0.042,
+   "bust_cm": -0.019,
+   "waist_cm": -0.154,
+   "hip_cm": -0.245,
+   "thigh_cm": 0.322
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "bust_cm": true,
+   "waist_cm": true,
+   "hip_cm": true,
+   "thigh_cm": true
+  },
+  "evals": 50,
+  "elapsed_s": 22.22,
+  "final_x_after": [
+   0.4344,
+   0.5193,
+   0.8384,
+   0.6653,
+   -0.1478,
+   0.121,
+   -0.3791,
+   -0.0964,
+   0.2358,
+   -0.1059,
+   -0.0413,
+   -0.1936,
+   0.0641
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 0.2554,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.1319,
+    "step": 0.1,
+    "evals": 24
+   },
+   {
+    "round": 2,
+    "loss": 0.0905,
+    "step": 0.05,
+    "evals": 50
+   }
+  ],
+  "exact_after": {
+   "height_cm": 159.09,
+   "bust_cm": 83.28,
+   "waist_cm": 65.64,
+   "hip_cm": 89.6,
+   "shoulder_width_cm": 35.77,
+   "thigh_cm": 53.11,
+   "leg_length_cm": 75.55,
+   "bust_width_cm": 27.22,
+   "bust_depth_cm": 20.12,
+   "waist_width_cm": 24.93,
+   "waist_depth_cm": 15.72,
+   "hip_width_cm": 34.25,
+   "hip_depth_cm": 18.17,
+   "pelvis_width_cm": 34.25
+  }
+ },
+ {
+  "case": "M5_hip_plus6",
+  "source_type": "synthetic_controlled",
+  "targets": {
+   "height_cm": 160.0,
+   "bust_cm": 87.0,
+   "waist_cm": 69.0,
+   "hip_cm": 99.0
+  },
+  "s17_errors_cm": {
+   "height_cm": 0.047,
+   "bust_cm": -0.671,
+   "waist_cm": -0.452,
+   "hip_cm": -0.398
+  },
+  "s17_all_pass": true,
+  "new_exact_before_errors_cm": {
+   "height_cm": 0.051,
+   "bust_cm": -0.67,
+   "waist_cm": -0.451,
+   "hip_cm": -0.395
+  },
+  "new_exact_before_pass": true,
+  "after_errors_cm": {
+   "height_cm": 0.051,
+   "bust_cm": -0.008,
+   "waist_cm": -0.112,
+   "hip_cm": -0.264
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "bust_cm": true,
+   "waist_cm": true,
+   "hip_cm": true
+  },
+  "evals": 24,
+  "elapsed_s": 10.84,
+  "final_x_after": [
+   0.4392,
+   0.6032,
+   0.4821,
+   0.5363,
+   0.0329,
+   0.0494,
+   0.131,
+   0.1102,
+   0.2627,
+   -0.0509,
+   -0.0415,
+   0.0009,
+   0.1115
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 0.3693,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.047,
+    "step": 0.1,
+    "evals": 24
+   }
+  ],
+  "exact_after": {
+   "height_cm": 160.05,
+   "bust_cm": 86.99,
+   "waist_cm": 68.89,
+   "hip_cm": 98.74,
+   "shoulder_width_cm": 35.54,
+   "thigh_cm": 55.01,
+   "leg_length_cm": 77.22,
+   "bust_width_cm": 27.95,
+   "bust_depth_cm": 21.14,
+   "waist_width_cm": 25.19,
+   "waist_depth_cm": 16.89,
+   "hip_width_cm": 37.04,
+   "hip_depth_cm": 21.25,
+   "pelvis_width_cm": 37.04
+  }
+ },
+ {
+  "case": "M1_c_pear",
+  "source_type": "synthetic_controlled",
+  "targets": {
+   "height_cm": 160.0,
+   "bust_cm": 88.0,
+   "waist_cm": 69.0,
+   "hip_cm": 102.0,
+   "shoulder_width_cm": 36.0
+  },
+  "s17_errors_cm": {
+   "height_cm": -0.048,
+   "bust_cm": -0.237,
+   "waist_cm": -0.037,
+   "hip_cm": 0.38,
+   "shoulder_width_cm": 0.025
+  },
+  "s17_all_pass": true,
+  "new_exact_before_errors_cm": {
+   "height_cm": -0.053,
+   "bust_cm": -0.238,
+   "waist_cm": -0.039,
+   "hip_cm": 0.379,
+   "shoulder_width_cm": 0.023
+  },
+  "new_exact_before_pass": true,
+  "after_errors_cm": {
+   "height_cm": -0.053,
+   "bust_cm": -0.238,
+   "waist_cm": -0.039,
+   "hip_cm": 0.242,
+   "shoulder_width_cm": 0.023
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "bust_cm": true,
+   "waist_cm": true,
+   "hip_cm": true,
+   "shoulder_width_cm": true
+  },
+  "evals": 27,
+  "elapsed_s": 12.0,
+  "final_x_after": [
+   0.4385,
+   0.6068,
+   0.3979,
+   0.5137,
+   0.0309,
+   -0.1176,
+   0.2334,
+   0.1788,
+   0.142,
+   -0.0731,
+   -0.0372,
+   -0.0232,
+   0.1632
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 0.1015,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.0635,
+    "step": 0.1,
+    "evals": 27
+   }
+  ],
+  "exact_after": {
+   "height_cm": 159.95,
+   "bust_cm": 87.76,
+   "waist_cm": 68.96,
+   "hip_cm": 102.24,
+   "shoulder_width_cm": 36.02,
+   "thigh_cm": 55.69,
+   "leg_length_cm": 77.37,
+   "bust_width_cm": 28.43,
+   "bust_depth_cm": 21.29,
+   "waist_width_cm": 25.38,
+   "waist_depth_cm": 16.71,
+   "hip_width_cm": 37.91,
+   "hip_depth_cm": 22.46,
+   "pelvis_width_cm": 37.91
+  }
+ },
+ {
+  "case": "M4_wide_shoulder_wide_hip",
+  "source_type": "synthetic_controlled",
+  "targets": {
+   "height_cm": 160.0,
+   "waist_cm": 72.0,
+   "shoulder_width_cm": 42.0,
+   "hip_cm": 100.0
+  },
+  "s17_errors_cm": {
+   "height_cm": 0.067,
+   "waist_cm": -0.979,
+   "shoulder_width_cm": -0.074,
+   "hip_cm": -0.01
+  },
+  "s17_all_pass": true,
+  "new_exact_before_errors_cm": {
+   "height_cm": 0.07,
+   "waist_cm": -0.978,
+   "shoulder_width_cm": -0.073,
+   "hip_cm": -0.01
+  },
+  "new_exact_before_pass": true,
+  "after_errors_cm": {
+   "height_cm": 0.07,
+   "waist_cm": -0.066,
+   "shoulder_width_cm": -0.073,
+   "hip_cm": -0.01
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "waist_cm": true,
+   "shoulder_width_cm": true,
+   "hip_cm": true
+  },
+  "evals": 24,
+  "elapsed_s": 11.04,
+  "final_x_after": [
+   0.3908,
+   0.7509,
+   0.327,
+   0.8,
+   -0.1165,
+   -0.1698,
+   0.0635,
+   0.8449,
+   0.1448,
+   0.2465,
+   0.2552,
+   -0.2633,
+   -0.0546
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 0.4505,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.027,
+    "step": 0.1,
+    "evals": 24
+   }
+  ],
+  "exact_after": {
+   "height_cm": 160.07,
+   "bust_cm": 85.26,
+   "waist_cm": 71.93,
+   "hip_cm": 99.99,
+   "shoulder_width_cm": 41.93,
+   "thigh_cm": 56.67,
+   "leg_length_cm": 71.3,
+   "bust_width_cm": 28.35,
+   "bust_depth_cm": 20.6,
+   "waist_width_cm": 27.21,
+   "waist_depth_cm": 17.34,
+   "hip_width_cm": 38.13,
+   "hip_depth_cm": 21.16,
+   "pelvis_width_cm": 38.13
+  }
+ },
+ {
+  "case": "M6_deep",
+  "source_type": "synthetic_controlled",
+  "targets": {
+   "height_cm": 160.0,
+   "bust_width_cm": 28.0,
+   "waist_width_cm": 25.0,
+   "hip_width_cm": 35.0,
+   "bust_depth_cm": 25.5,
+   "waist_depth_cm": 19.5,
+   "hip_depth_cm": 24.5
+  },
+  "s17_errors_cm": {
+   "height_cm": 0.004,
+   "bust_width_cm": 0.084,
+   "waist_width_cm": -0.438,
+   "hip_width_cm": 0.262,
+   "bust_depth_cm": -0.483,
+   "waist_depth_cm": 0.283,
+   "hip_depth_cm": -0.414
+  },
+  "s17_all_pass": true,
+  "new_exact_before_errors_cm": {
+   "height_cm": 0.007,
+   "bust_width_cm": 0.084,
+   "waist_width_cm": -0.437,
+   "hip_width_cm": 0.263,
+   "bust_depth_cm": -0.483,
+   "waist_depth_cm": 0.283,
+   "hip_depth_cm": -0.414
+  },
+  "new_exact_before_pass": true,
+  "after_errors_cm": {
+   "height_cm": 0.007,
+   "bust_width_cm": -0.074,
+   "waist_width_cm": -0.437,
+   "hip_width_cm": 0.229,
+   "bust_depth_cm": -0.483,
+   "waist_depth_cm": 0.283,
+   "hip_depth_cm": -0.418
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "bust_width_cm": true,
+   "waist_width_cm": true,
+   "hip_width_cm": true,
+   "bust_depth_cm": true,
+   "waist_depth_cm": true,
+   "hip_depth_cm": true
+  },
+  "evals": 27,
+  "elapsed_s": 12.05,
+  "final_x_after": [
+   0.437,
+   0.6432,
+   0.552,
+   0.4129,
+   0.1728,
+   -0.1515,
+   0.0165,
+   -0.6613,
+   -0.6338,
+   -0.0414,
+   -0.0471,
+   0.5233,
+   0.6164
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 0.1882,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.1844,
+    "step": 0.1,
+    "evals": 27
+   }
+  ],
+  "exact_after": {
+   "height_cm": 160.01,
+   "bust_cm": 94.65,
+   "waist_cm": 71.95,
+   "hip_cm": 100.32,
+   "shoulder_width_cm": 33.27,
+   "thigh_cm": 52.65,
+   "leg_length_cm": 77.67,
+   "bust_width_cm": 27.93,
+   "bust_depth_cm": 25.02,
+   "waist_width_cm": 24.56,
+   "waist_depth_cm": 19.78,
+   "hip_width_cm": 35.23,
+   "hip_depth_cm": 24.08,
+   "pelvis_width_cm": 35.23
+  }
+ },
+ {
+  "case": "M7_hourglass",
+  "source_type": "synthetic_controlled",
+  "targets": {
+   "height_cm": 160.0,
+   "bust_cm": 92.0,
+   "waist_cm": 64.0,
+   "hip_cm": 96.0,
+   "shoulder_width_cm": 37.0
+  },
+  "s17_errors_cm": {
+   "height_cm": 0.079,
+   "bust_cm": -0.43,
+   "waist_cm": -0.205,
+   "hip_cm": -0.107,
+   "shoulder_width_cm": 0.009
+  },
+  "s17_all_pass": true,
+  "new_exact_before_errors_cm": {
+   "height_cm": 0.08,
+   "bust_cm": -0.429,
+   "waist_cm": -0.204,
+   "hip_cm": -0.107,
+   "shoulder_width_cm": 0.01
+  },
+  "new_exact_before_pass": true,
+  "after_errors_cm": {
+   "height_cm": 0.04,
+   "bust_cm": 0.067,
+   "waist_cm": 0.117,
+   "hip_cm": 0.036,
+   "shoulder_width_cm": 0.044
+  },
+  "after_all_pass": true,
+  "after_passed": {
+   "height_cm": true,
+   "bust_cm": true,
+   "waist_cm": true,
+   "hip_cm": true,
+   "shoulder_width_cm": true
+  },
+  "evals": 74,
+  "elapsed_s": 30.49,
+  "final_x_after": [
+   0.4377,
+   0.5543,
+   0.6491,
+   0.4866,
+   0.2237,
+   -0.1747,
+   0.2408,
+   0.2997,
+   0.2611,
+   -0.0648,
+   -0.0237,
+   0.1135,
+   -0.0876
+  ],
+  "history": [
+   {
+    "round": 0,
+    "loss": 0.1313,
+    "step": 0.1
+   },
+   {
+    "round": 1,
+    "loss": 0.1313,
+    "step": 0.1,
+    "evals": 27
+   },
+   {
+    "round": 2,
+    "loss": 0.1035,
+    "step": 0.05,
+    "evals": 51
+   },
+   {
+    "round": 3,
+    "loss": 0.017,
+    "step": 0.025,
+    "evals": 74
+   }
+  ],
+  "exact_after": {
+   "height_cm": 160.04,
+   "bust_cm": 92.07,
+   "waist_cm": 64.12,
+   "hip_cm": 96.04,
+   "shoulder_width_cm": 37.04,
+   "thigh_cm": 53.35,
+   "leg_length_cm": 77.31,
+   "bust_width_cm": 29.6,
+   "bust_depth_cm": 22.94,
+   "waist_width_cm": 24.49,
+   "waist_depth_cm": 14.63,
+   "hip_width_cm": 36.9,
+   "hip_depth_cm": 19.48,
+   "pelvis_width_cm": 36.9
+  }
+ }
+]
