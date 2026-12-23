@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>研究页 · 亚洲女性参数化人体标定与反向拟合（Stage 17 本地实验）</title>
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e6e9ef; --muted:#9aa3b2; --accent:#4da3ff; --ok:#3ddc97; --bad:#ff6b6b; --warn:#ffb347; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  header { padding:10px 16px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  header h1 { font-size:15px; margin:0; font-weight:600; }
+  header .tag { font-size:12px; color:var(--warn); border:1px solid #5a4520; padding:2px 8px; border-radius:999px; }
+  main { display:grid; grid-template-columns: 300px 1fr; min-height: calc(100vh - 46px); }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  aside { border-right:1px solid var(--line); padding:12px; overflow:auto; }
+  aside h2 { font-size:12px; color:var(--muted); margin:14px 0 6px; letter-spacing:.04em; font-weight:600; }
+  .field { display:grid; grid-template-columns: 84px 1fr 54px; gap:6px; align-items:center; margin:5px 0; }
+  .field label { font-size:12px; color:var(--muted); }
+  .field input, aside select { width:100%; background:#0c0e12; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 7px; font-size:13px; }
+  .field input.empty { border-style:dashed; border-color:#4a5264; }
+  .field .unit { font-size:11px; color:var(--muted); }
+  .hint { font-size:11px; color:var(--muted); margin:4px 0 8px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  button { background:#202634; color:var(--text); border:1px solid var(--line); padding:7px 11px; border-radius:7px; cursor:pointer; font-size:13px; }
+  button.primary { background:var(--accent); color:#07131f; border-color:transparent; font-weight:600; }
+  button:disabled { opacity:.5; cursor:wait; }
+  button.active { outline:2px solid var(--accent); }
+  section.view { display:flex; flex-direction:column; }
+  .toolbar { display:flex; gap:6px; flex-wrap:wrap; padding:8px 12px; border-bottom:1px solid var(--line); align-items:center; }
+  .toolbar .spacer { flex:1; }
+  .toolbar .status { font-size:12px; color:var(--muted); }
+  #stage { position:relative; flex:1; min-height:520px; background:radial-gradient(circle at 50% 35%, #1c212b 0%, #10131a 70%); }
+  #stage canvas { display:block; width:100%; height:100%; }
+  .overlay { position:absolute; left:12px; top:10px; font-size:12px; color:var(--muted); background:rgba(10,12,16,.6); padding:4px 8px; border-radius:6px; pointer-events:none; }
+  .legend { position:absolute; right:12px; top:10px; font-size:12px; color:var(--muted); text-align:right; background:rgba(10,12,16,.6); padding:4px 8px; border-radius:6px; pointer-events:none; }
+  .results { border-top:1px solid var(--line); padding:10px 12px 16px; background:var(--panel); max-height:42vh; overflow:auto; }
+  table { border-collapse:collapse; width:100%; font-size:12px; }
+  th, td { border-bottom:1px solid var(--line); padding:4px 6px; text-align:right; }
+  th:first-child, td:first-child { text-align:left; }
+  th { color:var(--muted); font-weight:500; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
+  .kv { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-bottom:8px; }
+  .kv b { color:var(--text); font-weight:600; }
+  .sub { font-size:11px; color:var(--muted); margin-top:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>个性化三维人体建模 · 本地研究实验页</h1>
+  <span class="tag">本地研究版 · 未上线正式网站 · Anny 参数拟合</span>
+</header>
+<main>
+  <aside>
+    <h2>基础参数（cm / kg）</h2>
+    <div class="field"><label>身高 *</label><input id="height_cm" type="number" step="0.5" value="160" /></div>
+    <div class="field"><label>体重（辅助）</label><input id="weight_kg" type="number" step="0.5" placeholder="辅助/初始化" class="empty" /></div>
+    <div class="field"><label>胸围</label><input id="bust_cm" type="number" step="0.5" value="88" /></div>
+    <div class="field"><label>腰围</label><input id="waist_cm" type="number" step="0.5" value="69" /></div>
+    <div class="field"><label>臀围</label><input id="hip_cm" type="number" step="0.5" value="93" /></div>
+
+    <h2>高级参数（留空 = 估计值）</h2>
+    <div class="field"><label>肩宽</label><input id="shoulder_width_cm" type="number" step="0.5" placeholder="估计值" class="empty" /></div>
+    <div class="field"><label>大腿围</label><input id="thigh_cm" type="number" step="0.5" placeholder="估计值" class="empty" /></div>
+    <div class="field"><label>腿长</label><input id="leg_length_cm" type="number" step="0.5" placeholder="估计值" class="empty" /></div>
+    <div class="field"><label>躯干长度</label><input id="torso_length_cm" type="number" step="0.5" placeholder="估计值" class="empty" /></div>
+    <div class="hint">虚线框为未填写字段：拟合时会自由调整，并在结果中标为“估计值”。体重不与模型 weight 参数等同，仅作辅助记录。</div>
+
+    <h2>拟合方法</h2>
+    <select id="method">
+      <option value="C" selected>Method C：Anny 拟合 + AIST 1991-92 女性边际统计弱先验</option>
+      <option value="B">Method B：Anny 拟合（无亚洲统计先验）</option>
+    </select>
+    <div class="row">
+      <button id="fitBtn" class="primary">拟合生成 3D 人体</button>
+      <button id="sampleBtn">载入示例</button>
+    </div>
+    <div class="hint" id="fitMsg">修改参数后点击“拟合生成”，页面会调用本地拟合引擎生成真实 3D 网格（非预设图片）。首次加载模型约 5–10 秒。</div>
+  </aside>
+  <section class="view">
+    <div class="toolbar">
+      <button data-view="front">正面</button>
+      <button data-view="side">侧面</button>
+      <button data-view="back">背面</button>
+      <button data-view="quarter">45°</button>
+      <button id="resetBtn">重置视角</button>
+      <span class="spacer"></span>
+      <button data-mode="new" class="active">新拟合模型</button>
+      <button data-mode="v9">v9 手工映射</button>
+      <button data-mode="compare">并排对比</button>
+      <span class="status" id="viewStatus">等待拟合</span>
+    </div>
+    <div id="stage">
+      <div class="overlay" id="overlay">拖拽旋转 · 滚轮缩放</div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="results">
+      <div class="kv" id="summary"></div>
+      <table id="dimTable">
+        <thead><tr><th>尺寸</th><th>目标 (cm)</th><th>新拟合实测</th><th>误差</th><th>达标</th><th>v9 基线实测</th><th>v9 误差</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="sub" id="subInfo"></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
