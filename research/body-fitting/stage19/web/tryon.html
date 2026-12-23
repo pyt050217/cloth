@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>虚拟试穿 · 研究原型（Stage 19）</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<header class="top">
+  <h1>虚拟试穿</h1>
+  <span class="tag">研究原型 · 本地环境 · 未上线正式网站 · mock 交互 / 不产生付费调用</span>
+  <nav class="tabs">
+    <a class="nav" href="./avatar.html">我的个人形象</a>
+    <a class="nav active" href="./tryon.html">虚拟试穿</a>
+    <span class="badge" id="bindingBadge">人物资产：—</span>
+  </nav>
+</header>
+<main>
+  <aside class="panel">
+    <h2>衣橱服装选择</h2>
+    <div class="hint" id="garmentHint">加载衣物…</div>
+    <div class="garment-grid" id="garmentGrid"></div>
+    <div class="hint" style="margin-top:6px">可多选组合（上衣 / 裤子 / 裙子 / 连衣裙 / 外套）。当前研究衣橱来自项目合法测试服装（见 ATTRIBUTION.md）。</div>
+    <h3>视角</h3>
+    <select id="viewSel"><option value="front">正面（当前标准参考视角）</option><option value="side">侧面</option><option value="back">背面</option></select>
+    <div class="grid2" style="margin-top:10px">
+      <button class="btn primary" id="btnGenerate">生成试穿（mock）</button>
+      <button class="btn" id="btnSaveLook">保存搭配</button>
+    </div>
+    <div class="hint" id="genMsg" style="margin-top:6px"></div>
+    <div class="hint" id="statusMsg"></div>
+    <details style="margin-top:10px">
+      <summary>异常/约束验证（研究用开关）</summary>
+      <label class="hint"><input type="checkbox" id="chkStale"/> 用旧 avatar_version 请求（应被拒绝）</label><br/>
+      <label class="hint"><input type="checkbox" id="chkChain"/> 模拟以上一次试穿结果作为人物参考（应被拒绝）</label>
+      <div class="hint" style="margin-top:4px">这些开关只用于验证版本隔离与禁止链式输入的契约，不会调用付费 API。</div>
+    </details>
+    <h3>当前绑定信息</h3>
+    <table id="bindingTable"><tbody></tbody></table>
+    <div class="hint" id="consentNotes" style="margin-top:6px"></div>
+  </aside>
+
+  <section class="panel">
+    <h2>当前用户标准形象（唯一人物参考）</h2>
+    <div class="imgrow">
+      <div class="imgcard" id="personRefCard"><img src="./data/demo/demo_front.png" style="max-height:280px"/><div id="personRefLabel">当前 avatar_version 标准三维参考</div></div>
+      <div class="imgcard" id="resultCard" style="min-width:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:260px">
+        <div class="hint">当前试穿结果将显示在这里</div>
+      </div>
+    </div>
+    <div class="hint" style="margin-top:6px" id="resultMeta"></div>
+
+    <h2 style="margin-top:14px">本次选择服装参考</h2>
+    <div class="imgrow" id="chosenRefs"><div class="hint">尚未选择服装</div></div>
+
+    <h2 style="margin-top:14px">历史试穿（按 avatar_version 标记）</h2>
+    <div class="hist" id="history"></div>
+    <div class="hint" style="margin-top:6px">历史实验真实试穿图（Stage 13/14，legacy v9 人物资产；仅作交互展示，不属于当前 avatar_version）</div>
+    <div class="hist" id="legacyHistory"></div>
+    <h2 style="margin-top:14px">已保存搭配</h2>
+    <div class="hint" id="savedLooks"></div>
+  </section>
+</main>
+<script type="module" src="./tryon.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Stage 17 research code dependency snapshot (existing research venv; NOT installed into project)
+# Python 3.12.3 (WSL), CPU only
+anny==0.6.2
+clad-body==0.6.1
+torch==2.16.0+cpu
+numpy==2.5.5
+scipy==1.18.1
+Pillow==13.0.0
+safetensors==8.0.8
+warp-lang==1.20.1
+roma==1.8.1
+trimesh==5.2.5
+networkx==3.7
+matplotlib==3.11.2

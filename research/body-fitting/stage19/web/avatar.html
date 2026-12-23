@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>我的个人形象 · 研究原型（Stage 19）</title>
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<header class="top">
+  <h1>我的个人形象</h1>
+  <span class="tag">研究原型 · 本地环境 · 未上线正式网站 · 无自动付费生图</span>
+  <nav class="tabs">
+    <a class="nav active" href="./avatar.html">我的个人形象</a>
+    <a class="nav" href="./tryon.html">虚拟试穿</a>
+    <span class="badge" id="curAvatarBadge">当前资产：—</span>
+  </nav>
+</header>
+<main>
+  <aside class="panel">
+    <div class="seg">
+      <button id="modeRealistic" class="on">我的个人形象</button>
+      <button id="mode3d">三维身材编辑</button>
+    </div>
+
+    <!-- 模式一：我的个人形象 -->
+    <section id="paneRealistic">
+      <h2>标准写实个人形象</h2>
+      <div id="realisticState" class="hint">加载中…</div>
+      <div class="imgrow" id="realisticImages" style="margin-top:8px"></div>
+      <p class="hint">正面为当前确认的标准人物图；侧面/背面若未取得真实照片参考，将明确标注「AI 推测视角」，不会自动生成未批准的付费图片。</p>
+      <div class="grid2" style="margin-top:8px">
+        <button class="btn" id="btnEdit3d">编辑个人信息 / 修改形象</button>
+        <button class="btn primary" id="btnGoTryon">进入虚拟试穿 →</button>
+      </div>
+      <h3>缺失与限制</h3>
+      <div class="hint" id="realisticLimit"></div>
+    </section>
+
+    <!-- 模式二：三维身材编辑 -->
+    <section id="pane3d" style="display:none">
+      <h2>三维身材编辑</h2>
+      <div class="field"><label>身高 cm</label><input id="p_height_cm" type="number" step="0.5" value="160" /></div>
+      <div class="field"><label>体重 kg（辅助）</label><input id="p_weight_kg" type="number" step="0.5" placeholder="辅助" /></div>
+      <div class="field"><label>胸围 cm</label><input id="p_bust_cm" type="number" step="0.5" value="88" /></div>
+      <div class="field"><label>腰围 cm</label><input id="p_waist_cm" type="number" step="0.5" value="64" /></div>
+      <div class="field"><label>臀围 cm</label><input id="p_hip_cm" type="number" step="0.5" value="94" /></div>
+      <details>
+        <summary>高级参数（肩宽 / 腿长 / 躯干比例）</summary>
+        <div class="field"><label>肩宽 cm</label><input id="p_shoulder_width_cm" type="number" step="0.5" placeholder="估计" /></div>
+        <div class="field"><label>腿长 cm</label><input id="p_leg_length_cm" type="number" step="0.5" placeholder="估计" /></div>
+        <div class="field"><label>躯干长度 cm</label><input id="p_torso_length_cm" type="number" step="0.5" placeholder="估计" /></div>
+        <div class="field"><label>大腿围 cm</label><input id="p_thigh_cm" type="number" step="0.5" placeholder="估计" /></div>
+      </details>
+      <h3>外观（实时作用于当前三维模型）</h3>
+      <div class="hint">肤色（材质颜色实时变化）</div>
+      <div style="display:flex;gap:6px;margin:4px 0 8px" id="skinBtns"></div>
+      <div class="hint">发型（三维头发网格实时切换）</div>
+      <div class="thumbrow" id="hairBtns" style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px"></div>
+      <div class="hint">发色（材质乘色实时变化）</div>
+      <div style="display:flex;gap:6px;margin:4px 0 8px" id="colorBtns"></div>
+      <div class="grid2">
+        <button class="btn primary" id="btnFit3d">重新拟合三维人体</button>
+        <button class="btn" id="btnSaveAttr">保存外观配置</button>
+      </div>
+      <div class="hint" id="fitMsg" style="margin-top:6px">修改参数后点击重新拟合（本地 CPU 10–30 秒，真实网格）；肤色/发型/发色即时改变当前三维预览。</div>
+      <div class="hint warn" id="dirtyNote" style="display:none;margin-top:6px">三维身材/外观已变化：标准写实个人形象需要更新（不会自动发起付费生图）。更新会生成新的 avatar_version。</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="btnConfirmUpdate" disabled>主动确认是否重新生成写实形象</button>
+      </div>
+      <div class="hint" id="updateOut" style="margin-top:6px"></div>
+    </section>
+  </aside>
+
+  <section class="panel">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+      <h2 style="margin:0">三维身材编辑预览（真实拟合网格）</h2>
+      <span class="badge" id="viewerBadge">示例</span>
+      <span class="hint" style="margin-left:auto" id="viewerHint">拖拽旋转 · 滚轮缩放</span>
+    </div>
+    <div class="viewer-wrap">
+      <canvas id="c3d"></canvas>
+      <div class="viewer-ctrl">
+        <button class="btn" data-view="front">正面</button>
+        <button class="btn" data-view="side">侧面</button>
+        <button class="btn" data-view="back">背面</button>
+        <button class="btn" data-view="quarter">45°</button>
+        <button class="btn" id="btnResetView">重置</button>
+      </div>
+    </div>
+    <div class="hint" id="geoStatus" style="margin-top:6px"></div>
+  </section>
+</main>
+
+<!-- 主动确认弹窗：是否重新生成写实形象 -->
+<div class="modal" id="regenModal">
+  <div class="box">
+    <h2>是否重新生成标准写实个人形象？</h2>
+    <p class="hint">你已修改三维身材或外观（例如参数变化）。标准写实个人形象仍对应旧版本；重新生成需要调用 Nano Banana 2.1（$0.03/次）。本轮研究环境不自动发起付费调用。</p>
+    <ul class="hint">
+      <li>确认后会创建一个新的 <code>avatar_version</code>，旧版本保留历史并标记旧试穿记录。</li>
+      <li>当前因东亚测试人物肖像/第三方 AI 授权缺口，付费生图处于暂停状态：点击“确认并记录更新请求”只保存新版本骨架与待生成状态，不产生费用。</li>
+    </ul>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn" id="regenCancel">暂不更新</button>
+      <button class="btn primary" id="regenOk">确认并记录更新请求（不自动扣费）</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="./avatar.js"></script>
+</body>
+</html>
