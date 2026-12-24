@@ -550,3 +550,40 @@ def test_a_garment_prefix_with_a_non_deletion_reason_is_still_refused(conn, stor
 
     assert report.files_failed == 1
     assert storage.exists(formal)
+
+
+# ---- Stage 20C: avatar paths are dispatched by reason, never deleted by generic reasons ----
+
+
+def test_avatar_photo_reason_deletes_only_photo_not_mesh(conn, storage):
+    user_id = _user(conn, "avatar_clean")
+    photo = f"avatars/{user_id}/photos/p.png"
+    mesh = f"avatars/{user_id}/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/1/mesh/mesh.glb"
+    realistic = f"avatars/{user_id}/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/1/realistic/standard.png"
+    for path in (photo, mesh, realistic):
+        storage.write_bytes(path, _png() if not path.endswith(".glb") else b"glTF")
+    _enqueue(conn, photo, reason="avatar_photo_deleted")
+    _enqueue(conn, mesh, reason="avatar_asset_discarded")
+    _enqueue(conn, realistic, reason="avatar_asset_discarded")
+
+    report = run_cleanup(conn, storage)
+
+    assert report.files_deleted == 3
+    assert not storage.exists(photo)
+    assert not storage.exists(mesh)
+    assert not storage.exists(realistic)
+
+
+def test_cross_reason_avatar_queue_rows_are_rejected_by_database(conn, storage):
+    """Defense in depth: DB constraint refuses a photo reason on a mesh path and vice versa."""
+    user_id = _user(conn, "avatar_clean2")
+    mesh = f"avatars/{user_id}/aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa/1/mesh/mesh.glb"
+    photo = f"avatars/{user_id}/photos/p.png"
+    storage.write_bytes(mesh, b"glTF")
+    storage.write_bytes(photo, _png())
+    for path, reason in ((photo, "avatar_asset_discarded"), (mesh, "avatar_photo_deleted")):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            _enqueue(conn, path, reason=reason)
+        conn.rollback()
+    assert storage.exists(mesh)
+    assert storage.exists(photo)

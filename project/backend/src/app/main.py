@@ -25,6 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from app import __version__
 from app.api.advisor import router as advisor_router
 from app.api.auth import router as auth_router
+from app.api.avatar import router as avatar_router
 from app.api.errors import register_error_handlers
 from app.api.garments import router as garments_router
 from app.api.locations import router as locations_router
@@ -97,6 +98,7 @@ def create_app(
     application.include_router(advisor_router)
     application.include_router(wears_router)
     application.include_router(photos_router)
+    application.include_router(avatar_router)
 
     if weather_provider is None:
         from app.ai.weather_provider import open_meteo_provider
