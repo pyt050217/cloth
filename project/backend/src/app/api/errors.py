@@ -26,6 +26,18 @@ ERROR_PAYLOAD_TOO_LARGE = "payload_too_large"
 ERROR_PHOTO_REQUIRED = "photo_required"
 #: 模型接口被按访客限流（部署准备：成本保护）。
 ERROR_RATE_LIMITED = "rate_limited"
+#: 个人形象：当前没有已确认的 avatar_version（不能试穿/读取当前形象）。
+ERROR_AVATAR_NOT_CONFIRMED = "avatar_not_confirmed"
+#: 个人形象：请求绑定的 avatar_version 已不是当前已确认版本（旧缓存/旧页面）。
+ERROR_AVATAR_VERSION_STALE = "avatar_version_stale"
+#: 个人形象：请求试图使用上一次试穿结果作为人物参考（禁止链式换装）。
+ERROR_CHAINED_PERSON_INPUT = "rejected_chained_person_input"
+#: 个人形象：版本状态不允许该操作（例如未拟合完成就确认）。
+ERROR_AVATAR_STATE_CONFLICT = "avatar_state_conflict"
+#: 个人形象：目标尺寸超出支持范围（明确拒绝，不静默裁剪）。
+ERROR_AVATAR_OUT_OF_RANGE = "avatar_out_of_range"
+#: 个人形象：同一版本已有进行中的拟合任务。
+ERROR_AVATAR_FIT_IN_PROGRESS = "avatar_fit_in_progress"
 
 #: 契约内的固定集合。
 ERROR_CODES = frozenset(
@@ -42,6 +54,12 @@ ERROR_CODES = frozenset(
         ERROR_PAYLOAD_TOO_LARGE,
         ERROR_PHOTO_REQUIRED,
         ERROR_RATE_LIMITED,
+        ERROR_AVATAR_NOT_CONFIRMED,
+        ERROR_AVATAR_VERSION_STALE,
+        ERROR_CHAINED_PERSON_INPUT,
+        ERROR_AVATAR_STATE_CONFLICT,
+        ERROR_AVATAR_OUT_OF_RANGE,
+        ERROR_AVATAR_FIT_IN_PROGRESS,
     }
 )
 
@@ -58,6 +76,12 @@ STATUS_BY_CODE = {
     ERROR_PAYLOAD_TOO_LARGE: 413,
     ERROR_PHOTO_REQUIRED: 422,
     ERROR_RATE_LIMITED: 429,
+    ERROR_AVATAR_NOT_CONFIRMED: 409,
+    ERROR_AVATAR_VERSION_STALE: 409,
+    ERROR_CHAINED_PERSON_INPUT: 400,
+    ERROR_AVATAR_STATE_CONFLICT: 409,
+    ERROR_AVATAR_OUT_OF_RANGE: 422,
+    ERROR_AVATAR_FIT_IN_PROGRESS: 409,
 }
 
 

@@ -104,7 +104,7 @@ def _batch_paths(
 def _enqueue_with_reason(
     conn: psycopg.Connection, storage: PhotoStorage, path: str, reason: str
 ) -> None:
-    if storage.is_garment_photo(path):
+    if storage.is_garment_photo(path) or storage.is_avatar_path(path):
         return
     try:
         storage.ensure_cleanable(path)
@@ -191,6 +191,17 @@ def _drain_queue(
                 if reason != "garment_deleted":
                     raise UnsafePath("正式照片不在临时清理范围内")
                 storage.delete_formal(path)
+            elif storage.is_avatar_path(path):
+                # 私有形象文件按 reason 分派：
+                #   - 照片清理 reason 只删 avatars/<u>/photos/…；
+                #   - 资产 reason 只删 avatars/<u>/<a>/<v>/{mesh,views,realistic}/…；
+                #   - 普通 reason 一律拒绝，照片清理队列不会误删历史版本网格/写实图。
+                if reason in ("avatar_photo_deleted", "avatar_photo_expired"):
+                    storage.delete_avatar_photo(path)
+                elif reason == "avatar_asset_discarded":
+                    storage.delete_avatar_asset(path)
+                else:
+                    raise UnsafePath("私有形象文件不在普通清理范围内")
             else:
                 storage.ensure_cleanable(path)
                 storage.delete(path)
