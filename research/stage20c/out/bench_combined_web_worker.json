@@ -1,0 +1,54 @@
+{
+  "web_idle_rss": {
+    "VmHWM": 60.9,
+    "VmRSS": 60.9
+  },
+  "worker_samples": 64,
+  "web_worker_sum_rss_peak_mb": 993.8,
+  "worker_peak_hwm_mb": 933.2,
+  "web_sum_with_worker_hwm_mb": 994.1,
+  "health_latency_ms": {
+    "count": 64,
+    "max": 41.3,
+    "median": 24.5,
+    "failures": 0
+  },
+  "samples_tail": [
+    {
+      "t": 1798080229.4,
+      "web_rss": 60.9,
+      "worker_rss": 895.4,
+      "worker_hwm": 897.5,
+      "sum_rss": 956.3
+    },
+    {
+      "t": 1798080229.9,
+      "web_rss": 60.9,
+      "worker_rss": 913.0,
+      "worker_hwm": 913.0,
+      "sum_rss": 973.9
+    },
+    {
+      "t": 1798080230.4,
+      "web_rss": 60.9,
+      "worker_rss": 932.9,
+      "worker_hwm": 932.9,
+      "sum_rss": 993.8
+    },
+    {
+      "t": 1798080231.0,
+      "web_rss": 60.9,
+      "worker_rss": 925.3,
+      "worker_hwm": 933.2,
+      "sum_rss": 986.2
+    },
+    {
+      "t": 1798080231.5,
+      "web_rss": 60.9,
+      "worker_rss": 925.4,
+      "worker_hwm": 933.2,
+      "sum_rss": 986.3
+    }
+  ],
+  "fits_in_1gb": true
+}

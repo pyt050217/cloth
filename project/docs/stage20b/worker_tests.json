@@ -1,0 +1,119 @@
+{
+  "race": {
+    "exit": [
+      0,
+      0
+    ],
+    "stdout": [
+      [
+        "{\"worker\": \"race-A\", \"claimed\": \"c1baa8ad-1d9d-4c83-8eaa-6fbcbc6c177c\", \"attempt\": 1}",
+        "Warp 1.20.1 initialized:",
+        "   CUDA Toolkit 13.4, CUDA driver not available (NVRTC compilation available)"
+      ],
+      [
+        "{\"worker\": \"race-B\", \"claimed\": \"f559a308-65af-4428-ab01-81fb95cb00a8\", \"attempt\": 1}",
+        "Warp 1.20.1 initialized:",
+        "   CUDA Toolkit 13.4, CUDA driver not available (NVRTC compilation available)"
+      ]
+    ],
+    "jobs": {
+      "j1": {
+        "status": "succeeded",
+        "attempts": 1,
+        "worker_id": "race-B",
+        "error_code": null,
+        "result_summary": {
+          "all_pass": true,
+          "elapsed_s": 56.33,
+          "errors_cm": {
+            "hip_cm": -0.063,
+            "bust_cm": -0.212,
+            "waist_cm": -0.242,
+            "height_cm": 0.076,
+            "shoulder_width_cm": 0.027
+          },
+          "iterations": 87
+        },
+        "started_at": "2026-12-24 10:47:28.263287+08:00",
+        "finished_at": "2026-12-24 10:48:25.871353+08:00",
+        "heartbeat_at": "2026-12-24 10:48:25.871353+08:00"
+      },
+      "j2": {
+        "status": "succeeded",
+        "attempts": 1,
+        "worker_id": "race-A",
+        "error_code": null,
+        "result_summary": {
+          "all_pass": true,
+          "elapsed_s": 56.6,
+          "errors_cm": {
+            "hip_cm": -0.063,
+            "bust_cm": -0.212,
+            "waist_cm": -0.242,
+            "height_cm": 0.076,
+            "shoulder_width_cm": 0.027
+          },
+          "iterations": 87
+        },
+        "started_at": "2026-12-24 10:47:28.266496+08:00",
+        "finished_at": "2026-12-24 10:48:26.140167+08:00",
+        "heartbeat_at": "2026-12-24 10:48:26.140167+08:00"
+      }
+    },
+    "claimed_ids": [
+      "c1baa8ad-1d9d-4c83-8eaa-6fbcbc6c177c",
+      "f559a308-65af-4428-ab01-81fb95cb00a8"
+    ],
+    "third_worker_stdout": [
+      "{\"worker\": \"race-C\", \"claimed\": null}"
+    ]
+  },
+  "crash_recovery": {
+    "crash_exit": -9,
+    "after_crash": {
+      "status": "running",
+      "attempts": 1,
+      "worker_id": "crash-worker",
+      "error_code": null,
+      "result_summary": {},
+      "started_at": "2026-12-24 10:48:35.122247+08:00",
+      "finished_at": "None",
+      "heartbeat_at": "2026-12-24 10:48:35.122247+08:00"
+    },
+    "no_reclaim_stdout": [
+      "{\"worker\": \"no-reclaim\", \"claimed\": null}"
+    ],
+    "recover_exit": 0,
+    "recover_stdout": [
+      "{\"worker\": \"recover-worker\", \"claimed\": \"2906f3a5-56c7-40ff-bd91-f2b54725b619\", \"attempt\": 3}",
+      "Warp 1.20.1 initialized:",
+      "   CUDA Toolkit 13.4, CUDA driver not available (NVRTC compilation available)"
+    ],
+    "after_recovery": {
+      "status": "succeeded",
+      "attempts": 3,
+      "worker_id": "recover-worker",
+      "error_code": null,
+      "result_summary": {
+        "all_pass": true,
+        "elapsed_s": 26.57,
+        "errors_cm": {
+          "hip_cm": -0.063,
+          "bust_cm": -0.212,
+          "waist_cm": -0.242,
+          "height_cm": 0.076,
+          "shoulder_width_cm": 0.027
+        },
+        "iterations": 87
+      },
+      "started_at": "2026-12-24 10:48:41.401980+08:00",
+      "finished_at": "2026-12-24 10:49:08.518785+08:00",
+      "heartbeat_at": "2026-12-24 10:49:08.518785+08:00"
+    }
+  },
+  "idempotency": {
+    "duplicate_raise": true,
+    "matching_job_count": 1,
+    "job_id": "6635b8af-d5f3-4426-974c-6bd057675efc"
+  }
+}

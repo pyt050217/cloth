@@ -1,0 +1,48 @@
+{
+  "python": "3.12.3",
+  "torch": "2.16.0+cpu",
+  "anny": "0.6.2",
+  "import_anny_torch_s": 2.87,
+  "model_load_s": 1.5,
+  "first_forward_s": 1.597,
+  "rss_mb": {
+    "start": {
+      "VmSize": 16.5,
+      "VmHWM": 11.6,
+      "VmRSS": 11.6
+    },
+    "after_import": {
+      "VmSize": 1404.2,
+      "VmHWM": 228.5,
+      "VmRSS": 228.5
+    },
+    "after_load": {
+      "VmSize": 3033.9,
+      "VmHWM": 398.6,
+      "VmRSS": 398.6
+    },
+    "after_forward": {
+      "VmSize": 3203.4,
+      "VmHWM": 821.7,
+      "VmRSS": 821.7
+    }
+  },
+  "anny_package_total_mb": 103.61,
+  "anny_data_assets_mb": {
+    "data/cached": 17.06,
+    "data/faceunits01": 0.96,
+    "data/keypoints": 1.69,
+    "data/mpfb2": 64.52,
+    "data/segmentation": 0.24,
+    "data/shape_calibration": 0.01,
+    "data/soma": 16.56,
+    "data/template_mesh_internal_cavities.pth": 0.0,
+    "data/topology": 1.77
+  },
+  "retained_model_labels": {
+    "phenotypes": 11,
+    "local_changes": 256
+  },
+  "torch_num_threads": 10,
+  "anny_cache_env": ""
+}

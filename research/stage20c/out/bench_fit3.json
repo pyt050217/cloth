@@ -1,0 +1,127 @@
+{
+  "python": "3.12.3",
+  "torch": "2.16.0+cpu",
+  "torch_threads": 1,
+  "cpu_affinity": [
+    0
+  ],
+  "model_load_s": 0.7,
+  "fits": [
+    {
+      "case": "M1_a_hourglass",
+      "targets": {
+        "height_cm": 160.0,
+        "bust_cm": 88.0,
+        "waist_cm": 64.0,
+        "hip_cm": 94.0,
+        "shoulder_width_cm": 37.0
+      },
+      "guard": "ok",
+      "elapsed_s": 31.18,
+      "iterations": 87,
+      "all_pass": true,
+      "errors_cm": {
+        "height_cm": 0.076,
+        "bust_cm": -0.212,
+        "waist_cm": -0.242,
+        "hip_cm": -0.063,
+        "shoulder_width_cm": 0.027
+      },
+      "exact_measurements_cm": {
+        "height_cm": 160.08,
+        "bust_cm": 87.79,
+        "waist_cm": 63.76,
+        "hip_cm": 93.94,
+        "shoulder_width_cm": 37.03
+      },
+      "geometry": {
+        "watertight": true,
+        "euler": 2,
+        "degenerate_faces": 0,
+        "finite": true
+      },
+      "rss_mb": {
+        "VmHWM": 919.0,
+        "VmRSS": 910.9
+      },
+      "process_elapsed_s": 31.88
+    },
+    {
+      "case": "M2_h152",
+      "targets": {
+        "height_cm": 152.0,
+        "bust_cm": 84.0,
+        "waist_cm": 68.0,
+        "hip_cm": 92.0
+      },
+      "guard": "ok",
+      "elapsed_s": 20.39,
+      "iterations": 68,
+      "all_pass": true,
+      "errors_cm": {
+        "height_cm": 0.134,
+        "bust_cm": -0.364,
+        "waist_cm": -0.159,
+        "hip_cm": -0.285
+      },
+      "exact_measurements_cm": {
+        "height_cm": 152.13,
+        "bust_cm": 83.64,
+        "waist_cm": 67.84,
+        "hip_cm": 91.71
+      },
+      "geometry": {
+        "watertight": true,
+        "euler": 2,
+        "degenerate_faces": 0,
+        "finite": true
+      },
+      "rss_mb": {
+        "VmHWM": 926.7,
+        "VmRSS": 918.5
+      },
+      "process_elapsed_s": 52.27
+    },
+    {
+      "case": "M5_waist_plus6",
+      "targets": {
+        "height_cm": 160.0,
+        "bust_cm": 87.0,
+        "waist_cm": 75.0,
+        "hip_cm": 93.0
+      },
+      "guard": "ok",
+      "elapsed_s": 29.03,
+      "iterations": 95,
+      "all_pass": true,
+      "errors_cm": {
+        "height_cm": -0.054,
+        "bust_cm": -0.307,
+        "waist_cm": -0.19,
+        "hip_cm": -0.225
+      },
+      "exact_measurements_cm": {
+        "height_cm": 159.95,
+        "bust_cm": 86.69,
+        "waist_cm": 74.81,
+        "hip_cm": 92.77
+      },
+      "geometry": {
+        "watertight": true,
+        "euler": 2,
+        "degenerate_faces": 0,
+        "finite": true
+      },
+      "rss_mb": {
+        "VmHWM": 927.1,
+        "VmRSS": 919.1
+      },
+      "process_elapsed_s": 81.3
+    }
+  ],
+  "total_elapsed_s": 81.3,
+  "final_rss": {
+    "VmHWM": 927.1,
+    "VmRSS": 919.1
+  }
+}
