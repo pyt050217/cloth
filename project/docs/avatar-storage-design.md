@@ -8,9 +8,10 @@ Stage 20A 审计结论、Stage 17–19 研究代码与报告第 17–19 节
 
 > 本阶段不安装依赖、不下载模型、不调用付费 API、不修改 `TRYON_ENABLED`，
 > 不改变已有 `users / garments / photo_batches / garment_photos / photo_file_deletions` 等表的行为。
-> 迁移草案位于 `docs/stage20b/008_avatar_schema.sql`（**不放在 `backend/src/app/db/migrations/`，
-> 不会被 `python -m app migrate` 自动发现或执行**）。审批并进入 Stage 20C 后，再将其移入迁移目录、
-> 同步 `schema.sql` baseline 与测试。
+> **2026-12-24 Stage 20B 审批更新**：`008_avatar_schema.sql` 已移入
+> `backend/src/app/db/migrations/` 并同步到 `schema.sql`，仅在标准 PG16 测试库 `ai_wardrobe_test`
+> 完成迁移/回滚/幂等测试；生产数据库未执行迁移。回滚演练脚本仍保存在
+> `docs/stage20b/008_avatar_schema_rollback.sql`。
 
 ---
 
@@ -204,7 +205,7 @@ erDiagram
 
 ## 3. 四张核心表字段、类型、约束与索引
 
-> 迁移草案 `docs/stage20b/008_avatar_schema.sql` 是权威 DDL；本节为设计说明。
+> 正式 DDL 为 `backend/src/app/db/migrations/008_avatar_schema.sql`（已同步 `schema.sql`）；本节为设计说明。
 
 ### 3.1 `avatars`
 

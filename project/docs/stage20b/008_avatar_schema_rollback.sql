@@ -1,5 +1,5 @@
--- 008_avatar_schema_rollback.sql  （Stage 20B 设计草案；仅用于测试库回滚演练，不执行于生产）
--- 对应 docs/stage20b/008_avatar_schema.sql。
+-- 008_avatar_schema_rollback.sql  （测试库回滚演练脚本；不执行于生产）
+-- 对应 backend/src/app/db/migrations/008_avatar_schema.sql。
 --
 -- 注意：
 --   * 项目迁移框架是前向迁移；生产回滚应恢复迁移前的 backup-db 备份，而不是直接执行本文件。
@@ -11,6 +11,8 @@ begin;
 
 -- 1. 撤销删除队列 reason 扩展，恢复 005 的取值集合。
 --    若已有 avatar_* 队列行需先处理（删除或迁移），否则 ALTER 会失败并整体回滚。
+alter table photo_file_deletions
+    drop constraint if exists photo_file_deletions_avatar_path_check;
 alter table photo_file_deletions
     drop constraint if exists photo_file_deletions_reason_check;
 
