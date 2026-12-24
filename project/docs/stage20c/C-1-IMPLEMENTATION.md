@@ -144,7 +144,9 @@ Dockerfile、未部署、未开启 TRYON_ENABLED、未调用任何付费 API**�
 独立运行、不加载 Anny。相比 Stage 20C 可行性的同容器 994 MB 方案，安全性显著提高。
 
 ### 5.5 全量后端测试
-生产 venv 全量运行结果见下文补记（worker 测试按设计在研究 venv 中运行；生产 venv 下自动 skip）。
+生产 Web venv（无 Anny/torch）全量运行：**1440 passed, 8 skipped**（8 项为 `test_avatar_worker.py`，
+在设计上需研究 venv 真实 Anny 运行时执行，已在 5.3 单独通过 8/8；965.96 s）。
+`test_api_avatar.py`、`test_avatar_storage_cleanup.py`、`test_cleanup_photos.py` 与既有全部测试均通过。
 
 ---
 
