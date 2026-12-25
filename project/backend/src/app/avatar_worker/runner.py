@@ -280,15 +280,164 @@ def run_one_job(
         )
 
 
+# ---- Stage 20C-2 Phase 1: HTTP bridge mode (Option A) ----
+# The appdeploy worker project does not receive the Web project's DATABASE_URL and
+# cannot read its $DATA_DIR.  In bridge mode the worker talks only to the Web app's
+# service-token-protected internal API: claim, heartbeat, upload GLB, complete/fail.
+
+
+class _HttpHeartbeat:
+    def __init__(self, bridge, job_id: str, worker_id: str, interval: float) -> None:
+        self._bridge = bridge
+        self._job_id = job_id
+        self._worker_id = worker_id
+        self._interval = interval
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self.failed = False
+
+    def __enter__(self) -> "_HttpHeartbeat":
+        self._thread = threading.Thread(target=self._run, name="avatar-http-heartbeat", daemon=True)
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=5)
+
+    def _run(self) -> None:
+        while not self._stop.wait(self._interval):
+            try:
+                ok = self._bridge.heartbeat(job_id=self._job_id, worker_id=self._worker_id)
+                if not ok:
+                    self.failed = True
+                    return
+            except Exception:  # noqa: BLE001
+                self.failed = True
+                continue
+
+
+def run_one_job_http(bridge, *, settings: WorkerSettings) -> FitOutcome | None:
+    """Claim and run one job through the Web bridge (no local DB/file access)."""
+    job = bridge.claim(
+        worker_id=settings.worker_id,
+        max_attempts=settings.max_attempts,
+        reclaim_stale_seconds=settings.reclaim_stale_seconds,
+    )
+    if job is None:
+        return None
+    job_id = str(job["id"])
+    version = job.get("version") or {}
+    version_id = str(job.get("avatar_version_id") or version.get("id") or "")
+    _log.info(
+        "avatar fit claimed (http) job=%s version=%s attempt=%s worker=%s",
+        job_id,
+        version_id,
+        job.get("attempts"),
+        settings.worker_id,
+    )
+    started = time.monotonic()
+
+    payload = job.get("input_payload") or {}
+    validation = validate_targets(payload.get("targets"))
+    if validation.status != "ok":
+        try:
+            bridge.fail(
+                job_id=job_id,
+                worker_id=settings.worker_id,
+                error_code="out_of_range",
+                result_summary={"validation_status": validation.status, "errors": validation.errors},
+            )
+        except Exception:  # noqa: BLE001
+            pass
+        return FitOutcome(
+            job_id=job_id,
+            version_id=version_id,
+            status="input_rejected",
+            error_code="out_of_range",
+            elapsed_s=round(time.monotonic() - started, 2),
+        )
+
+    try:
+        with _HttpHeartbeat(bridge, job_id, settings.worker_id, settings.heartbeat_seconds):
+            result, vertices, ph, lc, _out = engine.fit(
+                validation.targets_cm,
+                staged=True,
+                max_stage_iters=(25, 25, 20, 25),
+            )
+            glb, _mesh_info = engine.export_glb_bytes(vertices)
+            bridge.upload_glb(job_id=job_id, worker_id=settings.worker_id, glb=glb)
+
+            anny_parameters = {
+                "topology": "makehuman",
+                "skinning_method": "lbs",
+                "method": "C_staged",
+                "phenotypes": result["final_params"]["phenotypes"],
+                "local_changes": result["final_params"]["local_changes"],
+                "final_x": result["final_x"],
+                "seed": 0,
+                "note": "deterministic Anny parameter vector; re-run engine.fit with same targets",
+            }
+            summary = {
+                "method": "C_staged",
+                "iterations": result["iterations"],
+                "all_pass": result["all_pass"],
+                "passed": result["passed"],
+                "errors_cm": result["errors_cm"],
+                "elapsed_s": result["elapsed_s"],
+                "geometry": result["geometry"],
+                "contour_measurements_cm": result["contour_measurements_cm"],
+                "finished_unix": time.time(),
+            }
+            bridge.complete(
+                job_id=job_id,
+                worker_id=settings.worker_id,
+                payload={
+                    "fitted_dimensions_cm": result["exact_measurements_cm"],
+                    "fitting_errors_cm": result["errors_cm"],
+                    "anny_parameters": anny_parameters,
+                    "result_summary": summary,
+                },
+            )
+            elapsed = round(time.monotonic() - started, 2)
+            _log.info(
+                "avatar fit succeeded (http) job=%s version=%s elapsed_s=%s",
+                job_id,
+                version_id,
+                elapsed,
+            )
+            return FitOutcome(
+                job_id=job_id, version_id=version_id, status="succeeded", elapsed_s=elapsed
+            )
+    except Exception as exc:  # noqa: BLE001 - fixed error code only
+        if os.environ.get("AVATAR_WORKER_DEBUG"):
+            import traceback
+
+            traceback.print_exc()
+        _log.error("avatar fit failed (http) job=%s error_class=%s", job_id, type(exc).__name__)
+        try:
+            bridge.fail(job_id=job_id, worker_id=settings.worker_id, error_code="internal_error")
+        except Exception:  # noqa: BLE001
+            _log.error("avatar fit job=%s could not be marked failed (http)", job_id)
+        return FitOutcome(
+            job_id=job_id,
+            version_id=version_id,
+            status="failed",
+            error_code="internal_error",
+            elapsed_s=round(time.monotonic() - started, 2),
+        )
+
+
 def run_worker(
     settings: WorkerSettings,
     *,
     once: bool = False,
     stop_event: threading.Event | None = None,
+    bridge=None,
 ) -> list[FitOutcome]:
     """Run the claim→fit loop until stopped (or one job when `once`)."""
     engine.configure_runtime(torch_threads=settings.torch_threads)
-    storage = _storage(settings)
     outcomes: list[FitOutcome] = []
     stop = stop_event or threading.Event()
 
@@ -302,6 +451,32 @@ def run_worker(
         except (ValueError, OSError):  # pragma: no cover
             pass
 
+    if settings.transport == "http":
+        if bridge is None:
+            from app.avatar_worker.http_transport import HttpBridge
+
+            assert settings.web_base_url and settings.worker_token
+            bridge = HttpBridge(settings.web_base_url, settings.worker_token)
+        while not stop.is_set():
+            try:
+                outcome = run_one_job_http(bridge, settings=settings)
+            except Exception as exc:  # noqa: BLE001 - transient bridge outage should not crash loop
+                _log.error("worker bridge loop error class=%s", type(exc).__name__)
+                if once:
+                    break
+                stop.wait(settings.poll_interval_seconds)
+                continue
+            if outcome is not None:
+                outcomes.append(outcome)
+                if once:
+                    break
+                continue
+            if once:
+                break
+            stop.wait(settings.poll_interval_seconds)
+        return outcomes
+
+    storage = _storage(settings)
     with connect(settings.database_url) as conn:
         while not stop.is_set():
             outcome = run_one_job(
@@ -322,4 +497,4 @@ def cli_settings_from_env() -> WorkerSettings:
     return load_worker_settings()
 
 
-__all__ = ["FitOutcome", "Heartbeat", "run_one_job", "run_worker"]
+__all__ = ["FitOutcome", "Heartbeat", "run_one_job", "run_one_job_http", "run_worker"]

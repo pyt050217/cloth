@@ -961,8 +961,8 @@ def geometry_summary(v) -> dict[str, Any]:
     }
 
 
-def export_glb(v, path: str) -> dict[str, Any]:
-    """Write the fitted body mesh as GLB (metres, Y-up for three.js display)."""
+def export_glb_bytes(v) -> tuple[bytes, dict[str, Any]]:
+    """Return the fitted body mesh as GLB bytes (metres, glTF Y-up for three.js)."""
     import trimesh
 
     faces = topology()["body_f"]
@@ -970,8 +970,18 @@ def export_glb(v, path: str) -> dict[str, Any]:
     verts = v[:, [0, 2, 1]].copy()
     verts[:, 2] *= -1.0
     tm = trimesh.Trimesh(vertices=verts, faces=faces, process=False)
-    tm.export(path)
-    return {"vertex_count": int(len(verts)), "face_count": int(len(faces))}
+    data = tm.export(file_type="glb")
+    if not isinstance(data, (bytes, bytearray)) or bytes(data[:4]) != b"glTF":
+        raise RuntimeError("GLB export produced invalid bytes")
+    return bytes(data), {"vertex_count": int(len(verts)), "face_count": int(len(faces))}
+
+
+def export_glb(v, path: str) -> dict[str, Any]:
+    """Write the fitted body mesh as GLB to a local file."""
+    data, info = export_glb_bytes(v)
+    with open(path, "wb") as handle:
+        handle.write(data)
+    return info
 
 
 __all__ = [
@@ -981,6 +991,7 @@ __all__ = [
     "configure_runtime",
     "exact_measure",
     "export_glb",
+    "export_glb_bytes",
     "fit",
     "geometry_summary",
     "get_model",

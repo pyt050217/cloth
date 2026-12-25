@@ -39,10 +39,33 @@ def _request_id(request: Request) -> str:
     return uuid.uuid4().hex
 
 
+WORKER_BRIDGE_PREFIX = "/api/internal/worker/"
+WORKER_TOKEN_HEADER = "X-Worker-Token"
+
+
+def _worker_token_ok(request: Request) -> bool:
+    """内部 Worker 桥接：只认环境变量配置的服务令牌（恒定时间比较）。"""
+    import hmac as _hmac
+
+    from app.settings import load_worker_bridge_token
+
+    expected = load_worker_bridge_token()
+    supplied = request.headers.get(WORKER_TOKEN_HEADER) or ""
+    if not expected or not supplied:
+        return False
+    return _hmac.compare_digest(supplied, expected)
+
+
 class CsrfMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next) -> Response:
         if request.method in UNSAFE_METHODS and not _csrf_ok(request):
-            return JSONResponse(status_code=403, content=CSRF_FAILED_BODY)
+            # 独立 Worker 的内部桥接接口不使用浏览器 Cookie，改用服务令牌认证；
+            # 仅当路径前缀匹配且令牌正确时放行，否则仍按 CSRF 失败拒绝。
+            if not (
+                request.url.path.startswith(WORKER_BRIDGE_PREFIX)
+                and _worker_token_ok(request)
+            ):
+                return JSONResponse(status_code=403, content=CSRF_FAILED_BODY)
         return await call_next(request)
 
 

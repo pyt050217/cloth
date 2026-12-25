@@ -462,3 +462,202 @@ def test_worker_cli_runs_as_separate_process(api, worker_env):
         )
         assert probe.returncode == 0, probe.stderr[-500:]
         assert probe.stdout.strip() == "True True"
+
+
+# ---- Stage 20C-2 Phase 1: HTTP bridge mode (worker without shared DB/files) ----
+
+class _InProcessBridge:
+    """Adapter over FastAPI TestClient to mimic HttpBridge (same API surface)."""
+
+    def __init__(self, client, token):
+        self._client = client
+        self._headers = {"X-Worker-Token": token}
+
+    def health(self):
+        return self._client.get("/api/internal/worker/health", headers=self._headers).json()
+
+    def claim(self, *, worker_id, max_attempts, reclaim_stale_seconds):
+        resp = self._client.post(
+            "/api/internal/worker/jobs/claim",
+            params={
+                "worker_id": worker_id,
+                "max_attempts": max_attempts,
+                "reclaim_stale_seconds": reclaim_stale_seconds,
+            },
+            headers=self._headers,
+        )
+        return resp.json().get("job")
+
+    def heartbeat(self, *, job_id, worker_id):
+        resp = self._client.post(
+            f"/api/internal/worker/jobs/{job_id}/heartbeat",
+            json={"worker_id": worker_id},
+            headers=self._headers,
+        )
+        return bool(resp.json().get("ok"))
+
+    def upload_glb(self, *, job_id, worker_id, glb):
+        resp = self._client.post(
+            f"/api/internal/worker/jobs/{job_id}/glb",
+            params={"worker_id": worker_id},
+            content=glb,
+            headers=self._headers,
+        )
+        assert resp.status_code == 200, resp.text
+        return resp.json()
+
+    def complete(self, *, job_id, worker_id, payload):
+        resp = self._client.post(
+            f"/api/internal/worker/jobs/{job_id}/complete",
+            json={"worker_id": worker_id, **payload},
+            headers=self._headers,
+        )
+        assert resp.status_code == 200, resp.text
+
+    def fail(self, *, job_id, worker_id, error_code, result_summary=None):
+        self._client.post(
+            f"/api/internal/worker/jobs/{job_id}/fail",
+            json={"worker_id": worker_id, "error_code": error_code, "result_summary": result_summary or {}},
+            headers=self._headers,
+        )
+
+
+def test_http_bridge_real_fit_without_db_access(api, monkeypatch):
+    """Worker in HTTP mode (no DB conn, no shared UPLOAD_ROOT) fits via Web bridge."""
+    from fastapi.testclient import TestClient
+
+    from app.avatar_worker import runner
+    from app.avatar_worker.settings import WorkerSettings
+
+    token = "bridge-test-token-0123456789abcdef"
+    monkeypatch.setenv("AVATAR_WORKER_TOKEN", token)
+    client, user = _sign_in(api.app, "worker_http_bridge")
+    version, job = _create_and_queue(
+        client, {"height_cm": 160, "bust_cm": 88, "waist_cm": 64, "hip_cm": 94, "shoulder_width_cm": 37}, "http-1"
+    )
+    settings = WorkerSettings(
+        database_url="",  # no DB in HTTP mode
+        worker_id="http-w",
+        max_attempts=3,
+        reclaim_stale_seconds=180,
+        poll_interval_seconds=0.1,
+        heartbeat_seconds=2.0,
+        torch_threads=1,
+        cache_dir=os.environ.get("ANNY_CACHE_DIR"),
+        anny_model_dir=None,
+        upload_root="/nonexistent-must-not-be-used",
+        web_base_url="http://testserver",
+        worker_token=token,
+    )
+    assert settings.transport == "http"
+    raw_client = TestClient(api.app)
+    raw_client.__enter__()
+    try:
+        bridge = _InProcessBridge(raw_client, token)
+        outcomes = runner.run_worker(settings, once=True, bridge=bridge)
+    finally:
+        raw_client.__exit__(None, None, None)
+    assert len(outcomes) == 1 and outcomes[0].status == "succeeded", outcomes
+    detail = client.get(f"/api/avatars/versions/{version['id']}").json()
+    assert detail["version"]["status"] == "fit_ready"
+    assert abs(detail["version"]["fitted_dimensions_cm"]["height_cm"] - 160.0) <= 0.5
+    assert detail["version"]["fitting_errors_cm"]["bust_cm"] is not None
+    assert detail["version"]["anny_parameters"]["phenotypes"]["gender"] == 1.0
+    assets = detail["assets"]
+    assert [a["asset_kind"] for a in assets] == ["mesh_glb"]
+    glb = client.get(assets[0]["url"])
+    assert glb.status_code == 200
+    assert glb.content[:4] == b"glTF"
+    assert len(glb.content) > 100_000
+    # the worker's configured (nonexistent) upload root was never touched
+    assert not os.path.exists("/nonexistent-must-not-be-used")
+
+
+def test_http_bridge_worker_health_endpoint(monkeypatch):
+    from urllib.request import urlopen
+    import json as _json
+    import socket
+
+    from app.avatar_worker.health import start_health_server
+
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    sock.close()
+    server = start_health_server(port)
+    try:
+        with urlopen(f"http://127.0.0.1:{port}/health", timeout=2) as resp:
+            assert resp.status == 200
+            assert _json.loads(resp.read())["role"] == "avatar-worker"
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_http_bridge_real_network_worker_process(api, monkeypatch):
+    """Real HTTP transport: a separate process with only the bridge URL + token
+    (no DATABASE_URL, no UPLOAD_ROOT) fits a job through a live Web server."""
+    import socket
+
+    import uvicorn
+
+    from app.avatar_worker.http_transport import HttpBridge
+
+    token = "bridge-net-token-0123456789abcdef"
+    monkeypatch.setenv("AVATAR_WORKER_TOKEN", token)
+    client, _user = _sign_in(api.app, "worker_http_net")
+    version, job = _create_and_queue(client, {"height_cm": 162, "waist_cm": 68}, "http-net-1")
+
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    sock.close()
+    config = uvicorn.Config(api.app, host="127.0.0.1", port=port, log_level="warning")
+    server = uvicorn.Server(config)
+    import threading
+
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    import time
+
+    deadline = time.time() + 15
+    while not server.started and time.time() < deadline:
+        time.sleep(0.05)
+    assert server.started
+
+    env = os.environ.copy()
+    prod_sp = str(BACKEND_ROOT / ".venv/lib/python3.12/site-packages")
+    env.update(
+        {
+            "PYTHONPATH": os.pathsep.join([str(SRC), prod_sp, env.get("PYTHONPATH", "")]),
+            "AVATAR_WEB_BASE_URL": f"http://127.0.0.1:{port}",
+            "AVATAR_WORKER_TOKEN": token,
+            "AVATAR_WORKER_ID": "net-w",
+            "AVATAR_WORKER_TORCH_THREADS": "1",
+            "AVATAR_WORKER_HEALTH": "0",
+        }
+    )
+    env.pop("DATABASE_URL", None)
+    env.pop("UPLOAD_ROOT", None)
+    proc = subprocess.run(
+        [sys.executable, "-m", "app.avatar_worker", "--once"],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    try:
+        assert proc.returncode == 0, proc.stderr[-1200:]
+        lines = [l for l in proc.stdout.splitlines() if l.startswith("{")]
+        assert lines and json.loads(lines[-1])["status"] == "succeeded"
+        bridge = HttpBridge(f"http://127.0.0.1:{port}", token)
+        assert bridge.health()["ok"] is True
+    finally:
+        server.should_exit = True
+        thread.join(timeout=5)
+
+    detail = client.get(f"/api/avatars/versions/{version['id']}").json()
+    assert detail["version"]["status"] == "fit_ready"
+    assert detail["assets"][0]["asset_kind"] == "mesh_glb"
+    glb = client.get(detail["assets"][0]["url"])
+    assert glb.status_code == 200 and glb.content[:4] == b"glTF"
