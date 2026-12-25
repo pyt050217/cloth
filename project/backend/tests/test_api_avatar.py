@@ -699,3 +699,133 @@ def test_discard_confirmed_version_is_rejected(alice, api):
     )
     assert resp.status_code == 409
     assert resp.json()["error"] == "avatar_state_conflict"
+
+
+# ---- Stage 20C-2 Phase 2: photo upload acceptance (formats / size / EXIF / privacy) ----
+
+
+def _webp(size=(640, 960), color=(120, 160, 200)) -> bytes:
+    buffer = io.BytesIO()
+    Image.new("RGB", size, color).save(buffer, format="WEBP", quality=85)
+    return buffer.getvalue()
+
+
+def _jpeg_with_exif() -> bytes:
+    image = Image.new("RGB", (640, 960), (140, 120, 110))
+    exif = image.getexif()
+    exif[0x010F] = "PhoneMaker"
+    exif[0x0110] = "PhoneModel"
+    exif[0x8825] = {1: "GPSLatitudeRef"}
+    buffer = io.BytesIO()
+    image.save(buffer, format="JPEG", exif=exif, quality=85)
+    return buffer.getvalue()
+
+
+def test_upload_accepts_jpg_png_and_webp(alice, api):
+    client, user = alice
+    for data, filename, ctype, expected_mime in (
+        (_jpeg_gradient(), "p.jpg", "image/jpeg", "image/jpeg"),
+        (_png((640, 960)), "p.png", "image/png", "image/png"),
+        (_webp(), "p.webp", "image/webp", "image/webp"),
+    ):
+        resp = _upload_photo(client, data=data, filename=filename, content_type=ctype)
+        assert resp.status_code == 201, (filename, resp.text)
+        photo = resp.json()["photo"]
+        assert photo["mime_type"] == expected_mime
+        assert photo["width"] == 640 and photo["height"] == 960
+        assert photo["url"] == f"/api/avatars/photos/{photo['id']}"
+
+    photos = client.get("/api/avatars/photos").json()["photos"]
+    assert len(photos) == 3
+    # persisted under private avatars/<user>/photos/, readable after "refresh" via API
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "select photo_path from avatar_photos where user_id=%s", (user["id"],)
+        )
+        paths = [row[0] for row in cur.fetchall()]
+    assert all(p.startswith(f"avatars/{user['id']}/photos/") for p in paths)
+    assert all((api.app.state.upload_root / p).exists() for p in paths)
+
+
+def test_upload_rejects_non_image_and_oversize(alice):
+    client, _ = alice
+    # plain text pretending to be image
+    resp = _upload_photo(
+        client, data=b"hello this is not an image", filename="evil.jpg", content_type="image/jpeg"
+    )
+    assert resp.status_code == 400
+    assert resp.json()["error"] == "validation_error"
+    # SVG (not in allow list)
+    resp = _upload_photo(
+        client,
+        data=b"<svg xmlns='http://www.w3.org/2000/svg'/>",
+        filename="x.svg",
+        content_type="image/svg+xml",
+    )
+    assert resp.status_code == 400
+    # > 5 MB
+    too_big = _jpeg_gradient() + b"\x00" * (5 * 1024 * 1024)
+    resp = _upload_photo(client, data=too_big, filename="big.jpg", content_type="image/jpeg")
+    assert resp.status_code == 400
+    assert "5 MB" in resp.json()["message"]
+
+
+def test_upload_strips_exif_and_downstream_responses_have_no_metadata(alice, api):
+    client, _ = alice
+    resp = _upload_photo(client, data=_jpeg_with_exif())
+    assert resp.status_code == 201
+    photo_id = resp.json()["photo"]["id"]
+    stored = client.get(f"/api/avatars/photos/{photo_id}")
+    assert stored.status_code == 200
+    with Image.open(io.BytesIO(stored.content)) as im:
+        assert dict(im.getexif()) == {}
+        assert "exif" not in im.info
+    assert b"PhoneMaker" not in stored.content
+    assert b"GPSLatitudeRef" not in stored.content
+
+
+def test_upload_requires_login_and_owner_only_read_after_delete(alice, bob, api):
+    anon = TestClient(api.app)
+    anon.__enter__()
+    try:
+        token = anon.get("/api/auth/csrf").cookies.get("csrf_token")
+        resp = anon.post(
+            "/api/avatars/photos",
+            data={"photo_kind": "front_full_body"},
+            files={"image": ("f.jpg", _jpeg_gradient(), "image/jpeg")},
+            headers={"X-CSRF-Token": token},
+        )
+        assert resp.status_code == 401
+    finally:
+        anon.__exit__(None, None, None)
+
+    client, _ = alice
+    other, _ = bob
+    photo_id = _upload_photo(client).json()["photo"]["id"]
+    assert other.get(f"/api/avatars/photos/{photo_id}").status_code == 404
+    assert other.delete(f"/api/avatars/photos/{photo_id}", headers=_csrf(other)).status_code == 404
+    assert client.get(f"/api/avatars/photos/{photo_id}").status_code == 200
+    # owner deletes → read 404, list empty
+    assert client.delete(f"/api/avatars/photos/{photo_id}", headers=_csrf(client)).status_code == 200
+    assert client.get(f"/api/avatars/photos/{photo_id}").status_code == 404
+    assert client.get("/api/avatars/photos").json()["photos"] == []
+
+
+def test_upload_no_third_party_call_and_consent_default_false(alice, api):
+    """Upload path must never call any model/network; consent defaults off."""
+    client, _ = alice
+    # No vision/model client is configured in this test app; upload must still succeed.
+    assert not hasattr(api.app.state, "vision_client")
+    resp = _upload_photo(client, data=_jpeg_gradient())
+    assert resp.status_code == 201
+    photo = resp.json()["photo"]
+    assert photo["consent_third_party_ai"] is False
+    assert photo["consent_text_version"] is None
+    assert photo["consent_recorded_at"] is None
+    with connect(api.app.state.dsn) as conn, conn.cursor() as cur:
+        cur.execute(
+            "select consent_third_party_ai, consent_text_version, consent_text_sha256, "
+            "consent_recorded_at from avatar_photos where id=%s",
+            (photo["id"],),
+        )
+        assert cur.fetchone() == (False, None, None, None)

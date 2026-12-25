@@ -74,7 +74,7 @@ def _storage(request: Request) -> PhotoStorage:
 
 def _photo_metrics(image: Image.Image) -> dict[str, float]:
     """Cheap deterministic statistics on a downscaled grayscale copy."""
-    max_side = 256
+    max_side = 512
     scale = min(1.0, max_side / max(image.width, image.height))
     size = (max(1, int(image.width * scale)), max(1, int(image.height * scale)))
     gray = image.convert("L").resize(size)

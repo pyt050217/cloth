@@ -1879,3 +1879,426 @@ button.danger:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+/* ================= 个人形象 · 私有照片上传（Stage 20C-2 Phase 2） ================= */
+
+.avatar-upload-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.avatar-upload-header h2 {
+  margin: 2px 0 6px;
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.avatar-upload-header > .muted {
+  max-width: 720px;
+}
+
+.avatar-upload-steps {
+  display: flex;
+  gap: 8px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.avatar-upload-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #e4e7eb;
+  background: #ffffff;
+  color: #7b8794;
+  font-size: 13px;
+}
+
+.avatar-upload-steps li span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  background: #eef1f5;
+  color: #52606d;
+}
+
+.avatar-upload-steps li.active {
+  border-color: #2563eb;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.avatar-upload-steps li.active span {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.avatar-privacy-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.avatar-privacy-copy h3 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.avatar-privacy-copy ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: #52606d;
+  display: grid;
+  gap: 4px;
+}
+
+.avatar-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e4e7eb;
+  font-size: 13px;
+}
+
+.avatar-consent > input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: 0 0 auto;
+}
+
+.avatar-consent > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #3e4c59;
+}
+
+.avatar-consent-hint {
+  font-size: 12px;
+  color: #7b8794;
+}
+
+.avatar-upload-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.avatar-slot {
+  background: #ffffff;
+  border: 1px solid #e4e7eb;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.avatar-slot.has-photo {
+  border-color: #cbd5e1;
+}
+
+.avatar-slot-head h3 {
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.avatar-slot-head .muted {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.avatar-slot-badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eef1f5;
+  color: #52606d;
+}
+
+.avatar-slot-badge.recommended {
+  background: #e8eefc;
+  color: #1d4ed8;
+}
+
+.avatar-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.avatar-dropzone {
+  flex: 1;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  border: 1.5px dashed #cbd2d9;
+  background: #fafbfc;
+  color: #3e4c59;
+  padding: 16px;
+  text-align: center;
+}
+
+.avatar-dropzone:hover:not(:disabled) {
+  border-color: #2563eb;
+  background: #f5f8ff;
+}
+
+.avatar-dropzone-plus {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #e8eefc;
+  color: #1d4ed8;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.avatar-dropzone .muted {
+  font-size: 12px;
+}
+
+.avatar-slot-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.avatar-slot-preview > img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #eef1f5;
+  display: block;
+}
+
+.avatar-slot-preview > .muted {
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.avatar-slot-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #52606d;
+}
+
+.avatar-quality-chip {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.avatar-quality-chip.ok,
+.avatar-quality-badge.ok {
+  background: #e7f5ec;
+  color: #2f6b3f;
+}
+
+.avatar-quality-chip.warn,
+.avatar-quality-badge.warn {
+  background: #fff4df;
+  color: #8a5a1c;
+}
+
+.avatar-quality-chip.poor,
+.avatar-quality-badge.poor {
+  background: #fdecec;
+  color: #a61b1b;
+}
+
+.avatar-slot-consent {
+  font-size: 12px;
+}
+
+.avatar-slot-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.avatar-slot-actions button {
+  padding: 6px 10px;
+  font-size: 13px;
+  flex: 1 1 auto;
+}
+
+.avatar-slot-actions button.danger {
+  color: #a61b1b;
+  border-color: #f5b5b5;
+  background: #ffffff;
+}
+
+.avatar-upload-status {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.avatar-quality-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.avatar-quality-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.avatar-quality-head h3 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+
+.avatar-quality-head .muted {
+  font-size: 13px;
+}
+
+.avatar-quality-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.avatar-quality-badge {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.avatar-quality-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.avatar-quality-list li {
+  display: grid;
+  grid-template-columns: 10px 90px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 13px;
+}
+
+.avatar-quality-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2f9e5b;
+}
+
+.avatar-quality-list li.warn .avatar-quality-dot {
+  background: #d08a1f;
+}
+
+.avatar-quality-name {
+  color: #3e4c59;
+  font-weight: 500;
+}
+
+.avatar-quality-detail {
+  color: #52606d;
+}
+
+.avatar-quality-status {
+  font-size: 12px;
+  color: #7b8794;
+}
+
+.avatar-quality-warnings {
+  margin: 0;
+  padding-left: 18px;
+  color: #8a5a1c;
+  font-size: 13px;
+}
+
+.avatar-manual-checks {
+  border-top: 1px solid #eef1f5;
+  padding-top: 10px;
+  font-size: 13px;
+}
+
+.avatar-manual-checks ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #52606d;
+  display: grid;
+  gap: 2px;
+}
+
+@media (max-width: 1000px) {
+  .avatar-upload-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .avatar-privacy-card {
+    grid-template-columns: 1fr;
+  }
+  .avatar-upload-grid {
+    grid-template-columns: 1fr;
+  }
+  .avatar-slot-preview > img {
+    aspect-ratio: 4 / 3;
+    max-height: 300px;
+  }
+  .avatar-quality-list li {
+    grid-template-columns: 10px minmax(0, 1fr) auto;
+    row-gap: 2px;
+  }
+  .avatar-quality-name {
+    grid-column: 2;
+  }
+  .avatar-quality-status {
+    grid-column: 3;
+    white-space: nowrap;
+  }
+  .avatar-quality-detail {
+    grid-column: 2 / 4;
+  }
+}
