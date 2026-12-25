@@ -9,6 +9,7 @@ import {
   onUnauthorized,
 } from './api/client'
 import { ErrorBanner } from './components/Feedback'
+import { AvatarPhotoPage } from './pages/AvatarPhotoPage'
 import { CapturePage } from './pages/CapturePage'
 import { DailyOutfitPage } from './pages/DailyOutfitPage'
 import { LoginPage } from './pages/LoginPage'
@@ -62,6 +63,7 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [locationTried, setLocationTried] = useState(false)
+  const [avatarMode, setAvatarMode] = useState<'photos' | 'params'>('photos')
 
   // 会话失效时统一回到登录页。
   useEffect(() => {
@@ -190,13 +192,41 @@ export default function App() {
         ) : null}
 
         {tab === 'avatar' && user ? (
-          <p className="muted avatar-mode-hint">按身高、体重与三围生成近似人体，可旋转查看。</p>
+          <div className="avatar-mode-bar">
+            <div className="chip-row" role="tablist" aria-label="个人形象功能">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={avatarMode === 'photos'}
+                className={avatarMode === 'photos' ? 'chip active' : 'chip'}
+                onClick={() => setAvatarMode('photos')}
+              >
+                创建我的个人形象 · 上传照片
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={avatarMode === 'params'}
+                className={avatarMode === 'params' ? 'chip active' : 'chip'}
+                onClick={() => setAvatarMode('params')}
+              >
+                参数化人体预览（本机）
+              </button>
+            </div>
+          </div>
         ) : null}
 
-        {tab === 'avatar' && user ? (
-          <Suspense fallback={<p className="muted">正在加载个人形象…</p>}>
-            <ParamAvatarPage userId={user.id} />
-          </Suspense>
+        {tab === 'avatar' && user && avatarMode === 'photos' ? (
+          <AvatarPhotoPage />
+        ) : null}
+
+        {tab === 'avatar' && user && avatarMode === 'params' ? (
+          <>
+            <p className="muted avatar-mode-hint">按身高、体重与三围生成近似人体，可旋转查看。</p>
+            <Suspense fallback={<p className="muted">正在加载个人形象…</p>}>
+              <ParamAvatarPage userId={user.id} />
+            </Suspense>
+          </>
         ) : null}
 
         {tab === 'tryon2d' ? <TryOn2DPage /> : null}

@@ -15,8 +15,13 @@
   staging/<user_id>/<batch_id>/original/<photo_id>.<ext>
   staging/<user_id>/<batch_id>/crop/<photo_id>.<ext>
   garments/<user_id>/<garment_id>/<photo_id>.<ext>
+  avatars/<user_id>/photos/<photo_id>.<ext>                    # 私有形象照片
+  avatars/<user_id>/<avatar_id>/<version_no>/mesh|views|realistic/<file>
   .tmp/<random>.part
 ```
+
+`avatars/` 是**私有**托管：只经会话鉴权接口读取，绝不走公开静态目录；
+临时清理（`ensure_cleanable` / 普通 reason）一律拒绝该目录。
 """
 
 from __future__ import annotations
@@ -28,6 +33,9 @@ from pathlib import Path
 
 STAGING_DIR = "staging"
 GARMENTS_DIR = "garments"
+AVATARS_DIR = "avatars"
+AVATAR_ASSET_SUBDIRS = frozenset({"mesh", "views", "realistic"})
+AVATAR_ASSET_EXTENSIONS = frozenset({".glb", ".obj", ".png", ".jpg", ".jpeg", ".webp"})
 TMP_DIR = ".tmp"
 
 ALLOWED_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp"})
@@ -65,6 +73,38 @@ class PhotoStorage:
         return self._compose(
             GARMENTS_DIR, user_id, garment_id, photo_id, extension
         )
+
+    def avatar_photo_path(
+        self, *, user_id: str, photo_id: str, extension: str
+    ) -> str:
+        return self._compose(AVATARS_DIR, user_id, "photos", photo_id, extension)
+
+    def avatar_asset_path(
+        self,
+        *,
+        user_id: str,
+        avatar_id: str,
+        version_no: int,
+        subdir: str,
+        filename: str,
+    ) -> str:
+        """资产路径：`avatars/<user>/<avatar>/<version>/(mesh|views|realistic)/<file>`。"""
+        if subdir not in AVATAR_ASSET_SUBDIRS:
+            raise UnsafePath(f"非法资产子目录：{subdir!r}")
+        if isinstance(version_no, bool) or not isinstance(version_no, int) or version_no < 1:
+            raise UnsafePath("版本号必须是正整数")
+        if not filename or "." not in filename:
+            raise UnsafePath("资产文件名必须带扩展名")
+        stem, extension = filename.rsplit(".", 1)
+        safe_stem = self._safe_segment(stem)
+        safe_ext = extension.lower()
+        if f".{safe_ext}" not in AVATAR_ASSET_EXTENSIONS:
+            raise UnsafePath(f"不支持的资产扩展名：{extension!r}")
+        checked = [
+            self._safe_segment(segment)
+            for segment in (AVATARS_DIR, user_id, avatar_id, str(version_no), subdir)
+        ]
+        return str(Path(*checked) / f"{safe_stem}.{safe_ext}")
 
     def _compose(self, *segments: str) -> str:
         """把目录段与最后一段「文件名 + 扩展名」拼成相对路径。
@@ -115,10 +155,40 @@ class PhotoStorage:
         normalised = Path(relative)
         return bool(normalised.parts) and normalised.parts[0] == GARMENTS_DIR
 
+    def is_avatar_path(self, relative: str) -> bool:
+        """任何 `avatars/…` 路径（私有形象照片或派生资产）。"""
+        normalised = Path(relative)
+        return bool(normalised.parts) and normalised.parts[0] == AVATARS_DIR
+
+    def is_avatar_photo(self, relative: str) -> bool:
+        """`avatars/<uuid>/photos/<file>`。"""
+        parts = Path(relative).parts
+        return (
+            len(parts) == 4
+            and parts[0] == AVATARS_DIR
+            and parts[2] == "photos"
+            and bool(parts[3])
+        )
+
+    def is_avatar_asset(self, relative: str) -> bool:
+        """`avatars/<uuid>/<uuid>/<version>/(mesh|views|realistic)/<file>`。"""
+        parts = Path(relative).parts
+        return (
+            len(parts) == 6
+            and parts[0] == AVATARS_DIR
+            and parts[1] != "photos"
+            and parts[2] not in ("photos",)
+            and parts[3].isdigit()
+            and parts[4] in AVATAR_ASSET_SUBDIRS
+            and bool(parts[5])
+        )
+
     def ensure_cleanable(self, relative: str) -> Path:
-        """清理前的守卫：正式照片永不允许被临时清理删除。"""
+        """清理前的守卫：正式照片与私有 avatars 都不允许被临时清理删除。"""
         if self.is_garment_photo(relative):
             raise UnsafePath(f"正式照片不在临时清理范围内：{relative}")
+        if self.is_avatar_path(relative):
+            raise UnsafePath(f"私有形象文件不在临时清理范围内：{relative}")
         return self.resolve_inside(relative)
 
     # ---- 读写 ----
@@ -195,6 +265,32 @@ class PhotoStorage:
         except FileNotFoundError:
             return True
 
+    def delete_avatar_photo(self, relative: str) -> bool:
+        """删除一张私有形象照片：仅 `avatars/<user>/photos/…`。
+
+        必须由 `avatar_photo_deleted` / `avatar_photo_expired` 清理队列项调用，
+        且先入队再删除；永远不会删除版本网格或写实图。
+        """
+        if not self.is_avatar_photo(relative):
+            raise UnsafePath(f"只接受私有形象照片路径：{relative}")
+        target = self.resolve_inside(relative)
+        try:
+            target.unlink()
+            return True
+        except FileNotFoundError:
+            return True
+
+    def delete_avatar_asset(self, relative: str) -> bool:
+        """删除一个废弃版本的派生资产：仅 `avatars/<u>/<a>/<v>/<subdir>/…`。"""
+        if not self.is_avatar_asset(relative):
+            raise UnsafePath(f"只接受私有形象资产路径：{relative}")
+        target = self.resolve_inside(relative)
+        try:
+            target.unlink()
+            return True
+        except FileNotFoundError:
+            return True
+
     def exists(self, relative: str) -> bool:
         return self.resolve_inside(relative).exists()
 
@@ -209,6 +305,8 @@ def _safe_extension(extension: str) -> str:
 
 __all__ = [
     "ALLOWED_EXTENSIONS",
+    "AVATARS_DIR",
+    "AVATAR_ASSET_SUBDIRS",
     "GARMENTS_DIR",
     "STAGING_DIR",
     "PhotoStorage",

@@ -10,6 +10,9 @@
 
 import type {
   AdvisorResult,
+  AvatarConsentNotice,
+  AvatarPhoto,
+  AvatarPhotoKind,
   Batch,
   DetectResult,
   Garment,
@@ -569,4 +572,42 @@ export async function updateGarmentPrice(
     { price_cents: priceCents },
   )
   return data.garment
+}
+
+// ---- 个人形象 · 私有照片（Stage 20C-2 Phase 2） ----
+
+export async function getAvatarConsentNotice(): Promise<AvatarConsentNotice> {
+  return request<AvatarConsentNotice>('GET', '/api/avatars/consent-notice')
+}
+
+export async function listAvatarPhotos(): Promise<AvatarPhoto[]> {
+  const data = await request<{ photos: AvatarPhoto[] }>('GET', '/api/avatars/photos')
+  return data.photos
+}
+
+export interface UploadAvatarPhotoOptions {
+  /** 独立勾选的第三方 AI 处理授权（默认 false）。 */
+  consentThirdPartyAi?: boolean
+  consentVersion?: string
+}
+
+/** 上传一张私有个人照片；服务端做规范化、去 EXIF、质量检查与私有保存。 */
+export async function uploadAvatarPhoto(
+  file: File,
+  photoKind: AvatarPhotoKind,
+  options: UploadAvatarPhotoOptions = {},
+): Promise<AvatarPhoto> {
+  const form = new FormData()
+  form.append('photo_kind', photoKind)
+  form.append('image', file)
+  if (options.consentThirdPartyAi) {
+    form.append('consent_third_party_ai', 'true')
+    if (options.consentVersion) form.append('consent_version', options.consentVersion)
+  }
+  const data = await sendForm<{ photo: AvatarPhoto }>('/api/avatars/photos', form)
+  return data.photo
+}
+
+export async function deleteAvatarPhoto(photoId: string): Promise<void> {
+  await sendJson<void>('DELETE', `/api/avatars/photos/${photoId}`)
 }

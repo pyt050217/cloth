@@ -322,3 +322,19 @@ def parse_trusted_networks(
                 f"TRUSTED_PROXY_CIDRS 含非法网段：{entry!r}"
             ) from None
     return tuple(networks)
+
+
+def load_worker_bridge_token(env: Mapping[str, str] | None = None) -> str | None:
+    """`AVATAR_WORKER_TOKEN`：Web ↔ 独立 Worker 的内部服务令牌。
+
+    - 未设置时返回 None（内部桥接接口关闭，返回 404/503，不影响普通用户 API）。
+    - 只从环境变量读取；比较时必须用 `hmac.compare_digest`。
+    - 长度不足 16 字符视为未配置（避免弱令牌）。
+    """
+    source = os.environ if env is None else env
+    value = (source.get("AVATAR_WORKER_TOKEN") or "").strip()
+    if not value:
+        return None
+    if len(value) < 16:
+        return None
+    return value

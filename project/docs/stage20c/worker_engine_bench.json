@@ -1,0 +1,59 @@
+{
+  "load_s": 0.09,
+  "after_load": {
+    "VmHWM": 263.3,
+    "VmRSS": 263.3
+  },
+  "fits": [
+    {
+      "case": "M1_hourglass",
+      "elapsed_s": 18.65,
+      "iterations": 87,
+      "all_pass": true,
+      "errors_cm": {
+        "height_cm": 0.076,
+        "bust_cm": -0.212,
+        "waist_cm": -0.242,
+        "hip_cm": -0.063,
+        "shoulder_width_cm": 0.027
+      },
+      "rss": {
+        "VmHWM": 579.2,
+        "VmRSS": 571.2
+      }
+    },
+    {
+      "case": "M2_h152",
+      "elapsed_s": 11.95,
+      "iterations": 68,
+      "all_pass": true,
+      "errors_cm": {
+        "height_cm": 0.134,
+        "bust_cm": -0.364,
+        "waist_cm": -0.159,
+        "hip_cm": -0.285
+      },
+      "rss": {
+        "VmHWM": 584.3,
+        "VmRSS": 576.3
+      }
+    },
+    {
+      "case": "M5_waist_plus6",
+      "elapsed_s": 17.01,
+      "iterations": 95,
+      "all_pass": true,
+      "errors_cm": {
+        "height_cm": -0.054,
+        "bust_cm": -0.307,
+        "waist_cm": -0.19,
+        "hip_cm": -0.225
+      },
+      "rss": {
+        "VmHWM": 585.8,
+        "VmRSS": 577.8
+      }
+    }
+  ],
+  "total_s": 49.7
+}

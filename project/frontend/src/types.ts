@@ -228,3 +228,53 @@ export interface AdvisorResult {
   suggestions: ShoppingSuggestion[]
   note: string | null
 }
+
+// ---- 个人形象 · 私有照片（Stage 20C-2 Phase 2） ----
+
+export type AvatarPhotoKind =
+  | 'face'
+  | 'front_full_body'
+  | 'side_full_body'
+  | 'back_full_body'
+
+export interface AvatarQualityCheck {
+  id: string
+  status: 'ok' | 'warn'
+  detail: string
+}
+
+export interface AvatarManualCheck {
+  id: string
+  label: string
+}
+
+export interface AvatarQualityReport {
+  method: string
+  photo_kind: string
+  overall: 'ok' | 'warn' | 'poor'
+  checks: AvatarQualityCheck[]
+  warnings: string[]
+  manual_checks_required: AvatarManualCheck[]
+  note: string
+}
+
+export interface AvatarPhoto {
+  id: string
+  photo_kind: AvatarPhotoKind
+  url: string
+  mime_type: string
+  width: number
+  height: number
+  byte_size: number
+  sha256: string
+  quality_report: AvatarQualityReport
+  consent_third_party_ai: boolean
+  consent_text_version: string | null
+  consent_recorded_at: string | null
+  created_at: string
+}
+
+export interface AvatarConsentNotice {
+  version: string
+  text: string
+}
